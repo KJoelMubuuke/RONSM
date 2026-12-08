@@ -1,0 +1,583 @@
+# Test-Driven Development
+
+Every module was built test-first. This file records how it was done, the red and green evidence per
+module, and a catalogue of every test grouped by module. The catalogue is the readable list of rules
+the code follows.
+
+## The cycle used
+
+1. **Red.** Write the tests for one slice of a module (a few rules of the SRS) before any production code
+   for that slice exists. Run them and see them fail. A test written before its class exists fails by not
+   compiling, which is the first red.
+2. **Green.** Write the simplest production code that makes those tests pass, then run the module's tests
+   with Maven.
+3. **Refactor.** Tidy names and remove duplication while the tests stay green.
+4. Log the red and green results (table below), then move to the next slice.
+
+A slice was finished only when Maven reported it green. A test was never claimed to pass without a run.
+
+## Running the tests
+
+```bash
+mvn test                                  # every module, every test
+mvn -pl commerce -am test                 # one module (and what it needs)
+mvn -pl commerce -am test -Dtest='PurchaseServiceTest' -Dsurefire.failIfNoSpecifiedTests=false
+```
+
+Tests run in a few seconds. There is no database, network or framework to start.
+
+## How the tests are organised
+
+Each module's tests mirror its production packages. Every test class tests one class or one use-case service.
+
+| Kind | Where | What it uses | Example |
+|---|---|---|---|
+| **Domain tests** | `<module>/src/test/.../domain` | Plain objects only: no mocks, fakes or clocks. | [PurchaseTest](../commerce/src/test/java/com/learningplatform/commerce/domain/PurchaseTest.java) |
+| **Use-case tests** | `<module>/src/test/.../application` | A *fixture* that wires the real service with in-memory adapters, a test clock (`MutableClock`), and small stubs for other modules' `api` interfaces. | [CommerceFixture](../commerce/src/test/java/com/learningplatform/commerce/application/CommerceFixture.java) |
+| **Adapter tests** | `<module>/src/test/.../infrastructure` | The adapter on its own. | [Pbkdf2PasswordHasherTest](../accounts/src/test/java/com/learningplatform/accounts/infrastructure/Pbkdf2PasswordHasherTest.java) |
+| **Journey tests** | `bootstrap/src/test` | The whole platform wired exactly as in production (`Platform.inMemory`), driven only through public use cases. | [PremiumGuideJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java) |
+| **Architecture tests** | `bootstrap/src/test` | The source files and the poms themselves. | [ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java), [DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java) |
+
+Conventions that make failures easy to read:
+
+- **Test names are sentences** about behaviour, for example `aFailedPaymentGrantsNothingAndTheStudentCanRetry`.
+  The catalogue below is generated from those names.
+- **SRS references sit next to the test.** A trailing comment such as `// FR-070` or `// A-22` names the
+  requirement or assumption ([assumptions.md](assumptions.md)) the test pins down.
+- **`@Nested` groups** follow the SRS's own grouping, for example *Starting a purchase*, *Paying*, *Retrying*.
+- **Time is controlled.** Services take a `java.time.Clock`, and tests pass a `MutableClock` they can move
+  forward. Expiry and ordering rules are tested without waiting.
+- **Test doubles are written by hand and kept small.** Examples: `StubCatalog`, `FakePaymentGateway`,
+  `RecordingPushSender`, `audit::add`, `events::add`. You can step into any of them in a debugger. No
+  mocking library is used.
+
+## Red and green log
+
+"Red" is what the tests reported before the production code for the slice existed. "Green" is the Maven
+result once it did. The last row is the final run of every module together from an empty build
+(`target/` folders deleted first).
+
+| Module | Slice | Red (before production code) | Green |
+|---|---|---|---|
+| shared-kernel | Money, Actor | compile error: cannot find symbol Actor, Role, UserId, Money | 8 tests, 0 failures |
+| curriculum | Levels, subjects, topics, CurriculumService | compile error: package `com.learningplatform.curriculum.api` does not exist | green (26 tests in the final run) |
+| entitlements | Entitlement, EntitlementService | compile error: package `com.learningplatform.entitlements.infrastructure` does not exist | 10 tests, 0 failures |
+| accounts | Contacts, accounts, sessions, reset codes, AuthenticationService, ProfileService, PBKDF2 | compile error: package `com.learningplatform.accounts.api` does not exist | 56 tests, 0 failures |
+| content | Resource workflow (generalised from Lesson), Lesson, AcademicMaterial, QuestionPaper, PremiumGuide | compile error: package `com.learningplatform.content.api` does not exist | verified with the next slice |
+| content | Authoring, publication workflow, access control, catalogue queries | compile error: ContentAuthoringService, PublicationService, ContentAccessService, ContentQueryService, ResourceSummary, InMemoryResourceRepository not found | 94 tests, 0 failures |
+| commerce | Payment status machine, Purchase, verification, retries, refunds, sales report | compile error: package `com.learningplatform.commerce.api` does not exist; PaymentStatus, Purchase, FakePaymentGateway, PurchaseService, TransactionAdminService not found | 54 tests, 0 failures |
+| learning | Lesson progress, access history, saved resources, purchased library, dashboard, usage report | compile error: package `com.learningplatform.learning.infrastructure` does not exist; LessonProgress, ProgressService, LibraryService, DashboardService, UsageReportService not found | 35 tests, 0 failures |
+| support | Guide errors, payment problems, feedback; administrator queue and resolution | compile error: package `com.learningplatform.support.api` does not exist; SupportRequest, SupportService not found | 14 tests, 0 failures |
+| notifications | Inbox, read state, opt-in new-content alerts, announcements, event-driven confirmations and alerts | compile error: package `com.learningplatform.notifications.infrastructure` does not exist; Notification, Notifier, NotificationEventHandlers, NotificationService not found | 15 tests, 0 failures |
+| bootstrap | Event bus, composition root, curriculum seed, architecture rules, dependency stability, SRS journeys | compile error: Platform, InMemoryEventBus, CurriculumSeed, SeededCurriculum not found | 25 tests, 0 failures (see note) |
+| **all** | `mvn test` from an empty build | | **337 tests, 0 failures, 0 errors** |
+
+Notes, so the record is complete:
+
+- **What red means here.** Red was checked when a slice's tests were first compiled: they failed because
+  the classes they describe did not exist yet. Individual assertions were not run red one at a time.
+- **The Lesson module** came from the first version of the project, which was written before the TDD rule
+  was adopted. Its 32 tests were kept and adapted when Lesson moved into the Content module. Three new
+  rules were added to it test-first: lessons need a topic, a positive duration, and are streamed.
+- **Bootstrap's first green run** reported four `ClassNotFoundException` errors for classes that had been
+  compiled. Re-running with no change to production code passed, as did the final full run. The cause
+  looked like a stale build state.
+- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (337). The catalogue
+  below counts test methods (307).
+
+## Test catalogue
+
+Generated from the test sources. Each line is one test method; brackets hold the SRS section,
+requirement (FR-…) or assumption (A-…) it checks, where one is noted.
+<!-- generated from the test sources: 307 test methods -->
+
+### shared-kernel (8 tests)
+
+
+**[ActorTest](../shared-kernel/src/test/java/com/learningplatform/sharedkernel/ActorTest.java)** (3)
+
+- An actor holding one of the allowed roles may proceed
+- An actor without an allowed role is denied
+- An actor must have an identity and a role
+
+**[MoneyTest](../shared-kernel/src/test/java/com/learningplatform/sharedkernel/MoneyTest.java)** (5)
+
+- Ugandan shillings cannot have a fractional part
+- Equal amounts are equal whatever their written scale
+- Adds amounts of the same currency
+- Refuses to add different currencies
+- Only amounts above zero are positive
+
+### curriculum (24 tests)
+
+
+**[CurriculumServiceTest](../curriculum/src/test/java/com/learningplatform/curriculum/application/CurriculumServiceTest.java)** (14)
+
+- *Permissions*
+  - Only administrators may change the curriculum
+  - Curriculum changes are audited
+- *Subjects*
+  - An administrator can add a subject beyond the initial four
+  - Subject names are unique ignoring case
+  - A subject cannot be renamed to another subjects name
+  - Renaming a subject to its own name is allowed
+- *Topics*
+  - A topic is created under an existing subject
+  - A topic belongs only to its own subject
+  - A topic cannot be created for an unknown subject
+  - Topic names are unique within a subject only
+- *Education levels*
+  - Lower and upper secondary levels can both be added
+  - An education level can be edited
+  - Education level codes are unique
+  - Unknown levels do not exist
+
+**[EducationLevelTest](../curriculum/src/test/java/com/learningplatform/curriculum/domain/EducationLevelTest.java)** (3)
+
+- A level needs a code a name and a stage
+- Editing changes code name and stage
+- A rejected edit changes nothing
+
+**[SubjectTest](../curriculum/src/test/java/com/learningplatform/curriculum/domain/SubjectTest.java)** (4)
+
+- A subject must have a name
+- Surrounding spaces are not part of the name
+- Renaming replaces the name
+- A rejected rename keeps the old name
+
+**[TopicTest](../curriculum/src/test/java/com/learningplatform/curriculum/domain/TopicTest.java)** (3)
+
+- A topic must belong to a subject
+- A topic must have a name
+- Renaming keeps the topic under its subject
+
+### entitlements (10 tests)
+
+
+**[EntitlementServiceTest](../entitlements/src/test/java/com/learningplatform/entitlements/application/EntitlementServiceTest.java)** (7)
+
+- There is no access without an entitlement
+- A grant gives that user access to that resource only
+- Granting twice for the same purchase creates only one entitlement
+- Lists the resources a user is entitled to
+- Revoking the purchase removes the access it gave
+- Revoking a purchase that granted nothing is reported
+- Holders of a resource are the users with active access
+
+**[EntitlementTest](../entitlements/src/test/java/com/learningplatform/entitlements/domain/EntitlementTest.java)** (3)
+
+- A new entitlement is active
+- A revoked entitlement is no longer active
+- An entitlement needs a user a resource and the grant that created it
+
+### accounts (50 tests)
+
+
+**[AuthenticationServiceTest](../accounts/src/test/java/com/learningplatform/accounts/application/AuthenticationServiceTest.java)** (19)
+
+- *Registration*
+  - A student can register with an email address and sign in
+  - A student can register with a phone number and sign in
+  - Self registered accounts are students
+  - A contact can only be registered once
+  - The password is never stored as typed
+  - Registration is announced to other modules
+  - Only one first administrator can be created
+- *Sign in and sessions*
+  - Wrong password and unknown contact are denied alike
+  - A session token identifies the actor and role
+  - Sessions expire
+  - Signing out ends the session
+  - An unknown token is denied
+- *Password reset*
+  - A reset code is sent to the registered contact
+  - An unknown contact receives nothing
+  - The code replaces the password
+  - A code works only once
+  - An expired code is refused
+  - Resetting the password ends old sessions and is announced
+  - The new password must follow the password policy
+
+**[ProfileServiceTest](../accounts/src/test/java/com/learningplatform/accounts/application/ProfileServiceTest.java)** (10)
+
+- *Profile*
+  - A user can change their display name
+  - A student selects an existing education level
+  - An unknown education level is rejected
+  - A student selects preferred subjects
+  - One unknown subject rejects the whole selection
+- *Account deletion*
+  - Requesting deletion ends sessions and blocks sign in
+  - Administrators see pending deletion requests
+- *Roles*
+  - An administrator can make a user a content creator
+  - Only administrators can assign roles
+  - Role changes are audited
+
+**[ContactIdentifierTest](../accounts/src/test/java/com/learningplatform/accounts/domain/ContactIdentifierTest.java)** (4)
+
+- An email address is recognised and stored in lower case
+- A phone number is recognised with spaces removed
+- Malformed email addresses are rejected
+- Phone numbers without an international prefix or digits are rejected
+
+**[PasswordPolicyTest](../accounts/src/test/java/com/learningplatform/accounts/domain/PasswordPolicyTest.java)** (3)
+
+- Passwords shorter than eight characters are rejected
+- An eight character password is accepted
+- A missing password is rejected
+
+**[SessionAndResetTokenTest](../accounts/src/test/java/com/learningplatform/accounts/domain/SessionAndResetTokenTest.java)** (5)
+
+- *Sessions*
+  - A session is active until it expires
+  - A revoked session is no longer active
+  - A session must expire after it is issued
+- *Password reset tokens*
+  - A reset code can be used only once
+  - An expired reset code cannot be used
+
+**[UserAccountTest](../accounts/src/test/java/com/learningplatform/accounts/domain/UserAccountTest.java)** (6)
+
+- A new account is active and can sign in
+- Requesting deletion stops the account from signing in
+- Deletion can only be requested once
+- An account pending deletion cannot be changed
+- A display name must not be blank
+- Preferred subjects are copied
+
+**[Pbkdf2PasswordHasherTest](../accounts/src/test/java/com/learningplatform/accounts/infrastructure/Pbkdf2PasswordHasherTest.java)** (3)
+
+- The right password matches its hash
+- The same password hashes differently each time because of the salt
+- A malformed stored hash never matches
+
+### content (77 tests)
+
+
+**[ContentAccessServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentAccessServiceTest.java)** (12)
+
+- A student opens a published free resource
+- Unpublished resources are invisible to students
+- Premium content needs an entitlement
+- An entitled student opens premium content
+- Purchased content stays available after archiving
+- Archived free content is no longer offered
+- Administrators preview unpublished content
+- Creators open their own drafts but not others
+- Lessons cannot be downloaded
+- Free question papers can be downloaded
+- Opening by a student is announced
+- A guide preview needs no purchase
+
+**[ContentAuthoringServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentAuthoringServiceTest.java)** (7)
+
+- Students cannot upload content
+- An upload starts as the creators draft
+- The classification must use an existing level and subject
+- The topic must belong to the chosen subject
+- Creators edit only their own drafts
+- Administrators can correct a published resource
+- A guide can only be linked to an existing question paper
+
+**[ContentQueryServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentQueryServiceTest.java)** (14)
+
+- *Lessons*
+  - Lessons are browsed by subject and level
+  - Lessons are filtered by topic
+  - A lesson summary shows what the app displays
+  - Only published resources appear
+- *Question papers and guides*
+  - Papers are filtered by subject level and year
+  - A paper summary shows year and source
+  - A paper links to its guides
+  - Guides show their price before purchase
+- *Search and discovery*
+  - Keyword search covers every resource type
+  - Search results can be filtered by subject and level
+  - Recently added resources come newest first
+  - Featured resources are listed
+  - Recommendations match the students level and subjects
+  - Free and premium are distinguished
+
+**[PublicationServiceTest](../content/src/test/java/com/learningplatform/content/application/PublicationServiceTest.java)** (10)
+
+- A creator submits their own draft for review
+- A creator cannot submit someone elses draft
+- Only administrators approve and publish
+- Publishing makes the resource visible and is announced
+- Review and publication steps are audited
+- Requested changes send the resource back to its creator
+- Archiving hides the resource and is announced
+- Only administrators set prices
+- The review queue lists submitted resources
+- Unknown resources are reported
+
+**[PublicationRulesTest](../content/src/test/java/com/learningplatform/content/domain/PublicationRulesTest.java)** (8)
+
+- Publishing requires confirmed distribution rights
+- A premium resource cannot be published without a price
+- Publishing records the publication date
+- Editing records the update date
+- A price must be above zero
+- Only premium resources have a price
+- Making a resource free removes its price
+- Archived resources cannot be edited
+
+**[PremiumGuideTest](../content/src/test/java/com/learningplatform/content/domain/guide/PremiumGuideTest.java)** (5)
+
+- Premium guides are always paid
+- A guide can be published once it has a price
+- A guide may belong to a question paper
+- The preview is optional
+- Guides can be downloaded once access is granted
+
+**[LessonTest](../content/src/test/java/com/learningplatform/content/domain/lesson/LessonTest.java)** (18)
+
+- *Creation*
+  - New lesson is a draft with the given id and title
+  - Rejects null id
+  - Rejects null title
+  - Rejects blank title
+  - A lesson must be classified under a topic
+  - A lesson must have a positive duration
+  - Lessons are streamed not downloaded
+- *Valid transitions*
+  - Submit for review moves draft to submitted for review
+  - Approve moves submitted for review to approved
+  - Request changes returns submitted for review to draft
+  - Publish moves approved to published
+  - Archive moves published to archived
+  - Lesson returned for changes can be resubmitted and published
+- *Invalid transitions*
+  - Submit for review is only allowed from draft
+  - Approve is only allowed from submitted for review
+  - Request changes is only allowed from submitted for review
+  - Publish is only allowed from approved
+  - Archive is only allowed from published
+
+**[QuestionPaperTest](../content/src/test/java/com/learningplatform/content/domain/paper/QuestionPaperTest.java)** (3)
+
+- Question papers are always free
+- Question papers can be downloaded
+- The year is optional
+
+### commerce (49 tests)
+
+
+**[PurchaseServiceTest](../commerce/src/test/java/com/learningplatform/commerce/application/PurchaseServiceTest.java)** (27)
+
+- *Starting a purchase*
+  - A student starts a purchase at the displayed price (FR-044, FR-064)
+  - Starting a purchase never grants access by itself (SRS 7.2)
+  - Only students buy resources (SRS 4.1)
+  - Unknown or unpublished resources cannot be bought
+  - Free resources are not sold (SRS 6.4: free papers stay free)
+  - A resource the student already owns is not sold again (prevents duplicate charges)
+  - A later price change does not change a started purchase (FR-049)
+- *Paying*
+  - A verified payment completes the purchase and grants access (SRS 12.1, FR-045, FR-046, FR-066)
+  - A completed purchase is confirmed (FR-067: Notifications sends the confirmation)
+  - A pending payment grants nothing until the provider confirms it (FR-069, SRS 7.2)
+  - A declined payment is recorded as failed and grants nothing (SRS 12.2 steps 11-12)
+  - A payment the provider cancelled is recorded as cancelled (FR-069)
+  - A transaction the provider does not know is treated as failed (SRS 7.3, 17.2: confirmations cannot be forged)
+  - A payment for the wrong amount is not accepted (A-22)
+  - One transaction cannot pay for two purchases (FR-070)
+  - Checking a completed purchase again grants and confirms nothing twice (FR-070)
+  - Only the buyer submits the payment
+  - An unknown purchase is not found
+- *Retrying* (SRS 12.2 steps 13-14)
+  - A student can retry after a failed payment
+  - Retrying cancels an earlier attempt that was never paid
+  - Retrying while a payment is still pending is refused after asking the provider
+  - Retrying after a pending payment went through grants access instead of charging again
+  - A student can cancel a purchase they have not paid for
+  - Nobody else can cancel a students purchase
+- *History* (FR-050, FR-068)
+  - Students see their own purchases newest first
+  - A purchase is visible to its buyer and to administrators only
+  - An administrator can recheck a students payment with the provider (FR-071, FR-072: corrections)
+
+**[TransactionAdminServiceTest](../commerce/src/test/java/com/learningplatform/commerce/application/TransactionAdminServiceTest.java)** (8)
+
+- Administrators see every transaction newest first (FR-068)
+- Only administrators see all transactions
+- A refund removes access and is audited (FR-072, A-20)
+- Only completed purchases can be refunded
+- Only administrators refund
+- The sales report counts completed purchases in the period (SRS 4.3, 14.1)
+- Only administrators see sales reports
+- A report period must not end before it starts
+
+**[PaymentStatusTest](../commerce/src/test/java/com/learningplatform/commerce/domain/PaymentStatusTest.java)** (3)
+
+- These transitions are allowed
+- Every other transition is refused
+- Only initiated and pending purchases are still open
+
+**[PurchaseTest](../commerce/src/test/java/com/learningplatform/commerce/domain/PurchaseTest.java)** (11)
+
+- A new purchase is initiated and records what was bought and when (FR-050, SRS 10.3)
+- The price must be positive
+- Recording the transaction reference makes the payment pending (FR-050)
+- The transaction reference must not be blank
+- A transaction reference is recorded only once
+- Completing records the completion time
+- A purchase cannot complete without a payment being recorded (SRS 7.2)
+- A student can cancel before paying
+- Failed purchases are final (FR-069: a retry is a new purchase)
+- Only a completed purchase can be refunded (FR-072)
+- The error names both statuses (easier debugging)
+
+### learning (35 tests)
+
+
+**[DashboardServiceTest](../learning/src/test/java/com/learningplatform/learning/application/DashboardServiceTest.java)** (4)
+
+- The dashboard shows recent saved and purchased resources
+- The dashboard shows at most five recent resources (A-30)
+- A new student has an empty dashboard
+- The dashboard is for students
+
+**[LibraryServiceTest](../learning/src/test/java/com/learningplatform/learning/application/LibraryServiceTest.java)** (9)
+
+- A student saves lessons and materials for later
+- Saving twice keeps one entry
+- A saved resource can be removed
+- Only published resources can be saved
+- A saved resource that is withdrawn leaves the list (A-29)
+- Saved lists are personal
+- Saving is for students
+- Purchased guides appear in the library (FR-046)
+- Purchased resources stay in the library after they are withdrawn (FR-047, A-18)
+
+**[ProgressServiceTest](../learning/src/test/java/com/learningplatform/learning/application/ProgressServiceTest.java)** (13)
+
+- *History* (FR-059, FR-060)
+  - Opening a resource records it
+  - Recent resources are newest first and listed once
+  - The list is limited
+  - Students see only their own history
+  - History belongs to students (FR-059 "a registered student")
+- *Resuming lessons* (FR-014)
+  - The last viewing position is remembered
+  - A position must lie within the lesson
+  - Progress is kept only for lessons
+  - A lesson must be opened before progress is saved (A-28: opening is where access is checked)
+  - A lesson without progress has none
+- *Completion* (FR-061)
+  - A student marks a lesson completed
+  - Opening a lesson does not complete it
+  - Another students completion is not mine
+
+**[UsageReportServiceTest](../learning/src/test/java/com/learningplatform/learning/application/UsageReportServiceTest.java)** (3)
+
+- The report counts opens and distinct students per resource in the period
+- Only administrators see usage reports
+- A report period must not end before it starts
+
+**[LessonProgressTest](../learning/src/test/java/com/learningplatform/learning/domain/LessonProgressTest.java)** (6)
+
+- Progress starts at the beginning and not completed
+- Only lessons have progress (FR-014, FR-061 are about lessons)
+- The last viewing position is remembered (FR-014)
+- A position cannot be negative
+- Completion is recorded once at the first time (FR-061)
+- Rewatching a completed lesson keeps it completed
+
+### support (14 tests)
+
+
+**[SupportServiceTest](../support/src/test/java/com/learningplatform/support/application/SupportServiceTest.java)** (8)
+
+- A student reports an error in a guide (FR-052)
+- A student reports a payment problem (FR-071)
+- A reported resource must exist
+- Students see their own requests newest first
+- A request is visible to its author and to administrators only
+- Administrators work through open requests oldest first (SRS 4.3)
+- Resolving a request is audited (SRS 7.3)
+- Only administrators manage requests
+
+**[SupportRequestTest](../support/src/test/java/com/learningplatform/support/domain/SupportRequestTest.java)** (6)
+
+- A new request is open
+- A request must say something
+- A guide error must name the premium guide (FR-052)
+- Resolving records who resolved it how and when
+- A resolution must explain what was done
+- A resolved request cannot be resolved again
+
+### notifications (15 tests)
+
+
+**[NotificationEventHandlersTest](../notifications/src/test/java/com/learningplatform/notifications/application/NotificationEventHandlersTest.java)** (5)
+
+- A completed purchase is confirmed to the buyer (FR-067)
+- A password change is a security alert (SRS 6.9 "account-security events")
+- New content is announced only to users who asked for it (SRS 6.9, A-33: promotional alerts are opt-in)
+- Withdrawing a resource tells those who bought it (SRS 6.9 "changes to purchased-resource availability")
+- Notifications are pushed to the device (SRS 9.3 push notification service)
+
+**[NotificationServiceTest](../notifications/src/test/java/com/learningplatform/notifications/application/NotificationServiceTest.java)** (6)
+
+- An announcement reaches every registered user (SRS 6.9 "platform announcements")
+- Only administrators announce (SRS 4.3 "Manage notifications")
+- The inbox is newest first and personal
+- A user marks a notification read
+- Nobody else can mark my notification read
+- New content alerts are off until the user turns them on (A-33)
+
+**[NotificationTest](../notifications/src/test/java/com/learningplatform/notifications/domain/NotificationTest.java)** (4)
+
+- A new notification is unread
+- Reading is recorded once at the first time
+- A notification needs a title and a body
+- Only new content alerts are promotional (SRS 6.9, A-33)
+
+### bootstrap (25 tests)
+
+
+**[AccountJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/AccountJourneyTest.java)** (3)
+
+- A forgotten password is reset and the student is alerted (FR-003)
+- The curriculum is seeded with ugandan secondary levels and core subjects (A-01, A-05)
+- A student chooses their level and subjects (FR-004, FR-005)
+
+**[ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java)** (7)
+
+- The sources were found
+- Modules use each other only through their api packages
+- The shared kernel depends on no other module
+- The domain does not depend on application or infrastructure
+- The application layer does not depend on infrastructure
+- The api exposes no internals
+- Domain and application code use no frameworks
+
+**[DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java)** (5)
+
+- Every module was read
+- Dependencies point towards more stable modules (SDP)
+- There are no dependency cycles (ADP (Maven also refuses cycles; this test explains it))
+- The shared kernel is maximally stable and bootstrap maximally unstable
+- Only bootstrap depends on every module (the composition root is the only place that sees everything)
+
+**[InMemoryEventBusTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/InMemoryEventBusTest.java)** (4)
+
+- An event reaches every handler of its type in subscription order
+- Handlers of other event types are not called
+- Handlers receive the event itself
+- Every published event is kept for debugging
+
+**[LessonJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/LessonJourneyTest.java)** (1)
+
+- A teacher uploads a lesson that students learn from
+
+**[PremiumGuideJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java)** (5)
+
+- The free paper never depends on buying the guide (SRS 6.4)
+- A student buys the guide for a paper (SRS 12.1)
+- A failed payment grants nothing and the student can retry (SRS 12.2)
+- A stuck payment is reported and corrected by an administrator (FR-069, FR-071, FR-072)
+- Withdrawing a guide keeps it for buyers and tells them (SRS 6.9, FR-047, A-18)
