@@ -94,4 +94,17 @@ class DependencyStabilityTest {
         }
         return List.of();
     }
+
+    @Test
+    void theSharedKernelIsMaximallyStableAndBootstrapMaximallyUnstable() {
+        assertEquals(0.0, instability("shared-kernel"), table());
+        assertEquals(1.0, instability("bootstrap"), table());
+    }
+
+    @Test
+    void onlyBootstrapDependsOnEveryModule() { // the composition root is the only place that sees everything
+        List<String> others = USES.keySet().stream().filter(module -> !module.equals("bootstrap")).toList();
+        assertEquals(Set.copyOf(others), Set.copyOf(USES.get("bootstrap")));
+        USES.forEach((module, used) -> assertTrue(!used.contains("bootstrap"), module + " must not depend on bootstrap"));
+    }
 }
