@@ -149,4 +149,42 @@ class CurriculumServiceTest {
             assertEquals(1, curriculum.topicsOf(chemistry).size());
         }
     }
+
+    @Nested
+    class EducationLevels {
+
+        /** SRS 5.1 / 17.4 #43: lower and upper secondary levels are both supported. */
+        @Test
+        void lowerAndUpperSecondaryLevelsCanBothBeAdded() {
+            curriculum.addEducationLevel(ADMIN, "S4", "Senior Four", SecondaryStage.LOWER_SECONDARY);
+            curriculum.addEducationLevel(ADMIN, "S5", "Senior Five", SecondaryStage.UPPER_SECONDARY);
+
+            assertEquals(List.of(SecondaryStage.LOWER_SECONDARY, SecondaryStage.UPPER_SECONDARY),
+                    curriculum.educationLevels().stream().map(level -> level.stage()).toList());
+        }
+
+        /** SRS 6.10: "add and edit education levels". */
+        @Test
+        void anEducationLevelCanBeEdited() {
+            EducationLevelId level = curriculum.addEducationLevel(ADMIN, "S6", "Senior 6", SecondaryStage.UPPER_SECONDARY);
+
+            curriculum.editEducationLevel(ADMIN, level, "S6", "Senior Six", SecondaryStage.UPPER_SECONDARY);
+
+            assertEquals("Senior Six", curriculum.educationLevels().getFirst().name());
+        }
+
+        /** Assumption A-02: level codes identify a level in filters, so they must be unique. */
+        @Test
+        void educationLevelCodesAreUnique() {
+            curriculum.addEducationLevel(ADMIN, "S1", "Senior One", SecondaryStage.LOWER_SECONDARY);
+
+            assertThrows(ConflictException.class,
+                    () -> curriculum.addEducationLevel(ADMIN, "s1", "Senior 1", SecondaryStage.LOWER_SECONDARY));
+        }
+
+        @Test
+        void unknownLevelsDoNotExist() {
+            assertFalse(curriculum.educationLevelExists(EducationLevelId.generate()));
+        }
+    }
 }
