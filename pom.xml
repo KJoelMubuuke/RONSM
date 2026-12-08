@@ -23,6 +23,7 @@
         <module>entitlements</module>
         <module>accounts</module>
         <module>content</module>
+        <module>commerce</module>
     </modules>
 
     <properties>
