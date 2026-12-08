@@ -51,4 +51,14 @@ class EntitlementServiceTest {
 
         assertEquals(1, repository.findByUser(student).size());
     }
+
+    /** FR-046: purchased guides are placed in the student's library. */
+    @Test
+    void listsTheResourcesAUserIsEntitledTo() {
+        entitlements.grantForPurchase(student, GUIDE, "purchase-1");
+        entitlements.grantForPurchase(student, OTHER_GUIDE, "purchase-2");
+
+        assertEquals(2, entitlements.resourcesOf(student).size());
+        assertTrue(entitlements.resourcesOf(student).containsAll(List.of(GUIDE, OTHER_GUIDE)));
+    }
 }
