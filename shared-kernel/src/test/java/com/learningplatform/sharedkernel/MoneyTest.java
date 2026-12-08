@@ -24,4 +24,20 @@ class MoneyTest {
     void equalAmountsAreEqualWhateverTheirWrittenScale() {
         assertEquals(Money.of(1000, "UGX"), new Money(new BigDecimal("1000.00"), UGX));
     }
+
+    @Test
+    void addsAmountsOfTheSameCurrency() {
+        assertEquals(Money.of(3000, "UGX"), Money.of(1000, "UGX").plus(Money.of(2000, "UGX")));
+    }
+
+    @Test
+    void refusesToAddDifferentCurrencies() {
+        assertThrows(IllegalArgumentException.class, () -> Money.of(1000, "UGX").plus(Money.of(10, "KES")));
+    }
+
+    @Test
+    void onlyAmountsAboveZeroArePositive() {
+        assertFalse(Money.zero(UGX).isPositive());
+        assertTrue(Money.of(1, "UGX").isPositive());
+    }
 }
