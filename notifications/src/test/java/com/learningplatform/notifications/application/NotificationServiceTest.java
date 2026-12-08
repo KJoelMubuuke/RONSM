@@ -48,4 +48,36 @@ class NotificationServiceTest {
         assertEquals(List.of(NotificationCategory.ANNOUNCEMENT, NotificationCategory.ACCOUNT_SECURITY),
                 fx.inboxCategories(fx.student));
     }
+
+    @Test
+    void aUserMarksANotificationRead() {
+        securityAlertFor(fx.student);
+        NotificationView alert = notifications.inbox(fx.student).getFirst();
+        assertEquals(1, notifications.unreadCount(fx.student));
+
+        notifications.markRead(fx.student, alert.id());
+
+        assertTrue(notifications.inbox(fx.student).getFirst().read());
+        assertEquals(0, notifications.unreadCount(fx.student));
+    }
+
+    @Test
+    void nobodyElseCanMarkMyNotificationRead() {
+        securityAlertFor(fx.student);
+        NotificationView alert = notifications.inbox(fx.student).getFirst();
+
+        assertThrows(NotFoundException.class, () -> notifications.markRead(fx.otherStudent, alert.id()));
+        assertFalse(notifications.inbox(fx.student).getFirst().read());
+    }
+
+    @Test
+    void newContentAlertsAreOffUntilTheUserTurnsThemOn() { // A-33
+        assertFalse(notifications.preferences(fx.student).newContentAlerts());
+
+        notifications.setNewContentAlerts(fx.student, true);
+        assertTrue(notifications.preferences(fx.student).newContentAlerts());
+
+        notifications.setNewContentAlerts(fx.student, false);
+        assertFalse(notifications.preferences(fx.student).newContentAlerts());
+    }
 }
