@@ -19,6 +19,7 @@
     -->
     <modules>
         <module>shared-kernel</module>
+        <module>curriculum</module>
     </modules>
 
     <properties>
