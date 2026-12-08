@@ -18,6 +18,7 @@
         Maven rejects dependency cycles between modules, which enforces the Acyclic Dependencies Principle.
     -->
     <modules>
+        <module>shared-kernel</module>
     </modules>
 
     <properties>
