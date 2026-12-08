@@ -133,4 +133,20 @@ class PremiumGuideJourneyTest {
         assertEquals(guide, platform.contentAccess().open(fx.student, guide).resource());
         assertEquals(List.of(), platform.support().openRequests(fx.admin));
     }
+
+    @Test
+    void withdrawingAGuideKeepsItForBuyersAndTellsThem() { // SRS 6.9, FR-047, A-18
+        fx.platform.paymentGateway().succeeded("MTN-0005", PRICE);
+        pay(fx.student, "MTN-0005");
+        Actor otherStudent = fx.newUser("+256700000002", Role.STUDENT);
+        fx.clock.advance(Duration.ofDays(1));
+
+        platform.publication().archive(fx.admin, guide);
+
+        assertEquals(NotificationCategory.PURCHASED_RESOURCE_CHANGE,
+                platform.notifications().inbox(fx.student).getFirst().category());
+        assertEquals(guide, platform.contentAccess().open(fx.student, guide).resource());
+        assertThrows(NotFoundException.class, () -> platform.contentAccess().open(otherStudent, guide));
+        assertEquals(List.of(), platform.catalog().guidesFor(new QuestionPaperId(paper.id())));
+    }
 }
