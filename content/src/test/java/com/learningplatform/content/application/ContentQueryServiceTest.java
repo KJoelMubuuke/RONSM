@@ -1,0 +1,133 @@
+package com.learningplatform.content.application;
+
+import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.ContentQuery;
+import com.learningplatform.content.api.MaterialType;
+import com.learningplatform.content.api.ResourceSummary;
+import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.sharedkernel.Money;
+import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.time.Year;
+import java.util.List;
+import java.util.Set;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class ContentQueryServiceTest {
+
+    private final ContentFixture fx = new ContentFixture();
+    private final ContentQueryService queries = fx.queries;
+
+    private static List<String> titles(List<ResourceSummary> results) {
+        return results.stream().map(ResourceSummary::title).toList();
+    }
+
+    @Nested
+    class Lessons {
+
+        /** FR-010: browse lessons by subject and education level. */
+        @Test
+        void lessonsAreBrowsedBySubjectAndLevel() {
+            fx.publishedFreeLesson("Ohm's law");
+            fx.publishedMaterial("Circuit symbols", MaterialType.DIAGRAM, AccessLevel.FREE);
+
+            List<ResourceSummary> results = queries.search(
+                    ContentQuery.everything().ofType(ResourceType.LESSON).inSubject(fx.physics).atLevel(fx.s4));
+
+            assertEquals(List.of("Ohm's law"), titles(results));
+            assertTrue(queries.search(ContentQuery.everything().ofType(ResourceType.LESSON).atLevel(fx.s6)).isEmpty());
+        }
+
+        /** FR-011. */
+        @Test
+        void lessonsAreFilteredByTopic() {
+            fx.publishedFreeLesson("Ohm's law");
+
+            assertEquals(1, queries.search(ContentQuery.everything().onTopic(fx.electricity)).size());
+            assertTrue(queries.search(ContentQuery.everything().onTopic(fx.probability)).isEmpty());
+        }
+
+        /** FR-012: title, subject, level, topic, duration and access status are displayed. */
+        @Test
+        void aLessonSummaryShowsWhatTheAppDisplays() {
+            ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", Money.of(2000, "UGX"));
+
+            ResourceSummary summary = queries.find(lesson).orElseThrow();
+
+            assertEquals("Circuits masterclass", summary.title());
+            assertEquals(fx.physics, summary.subject());
+            assertEquals(fx.s4, summary.educationLevel());
+            assertEquals(fx.electricity, summary.topic().orElseThrow());
+            assertEquals(Duration.ofMinutes(15), summary.duration().orElseThrow());
+            assertEquals(AccessLevel.PREMIUM, summary.accessLevel());
+        }
+
+        /** FR-038: only published resources reach students. */
+        @Test
+        void onlyPublishedResourcesAppear() {
+            fx.draftLesson("Draft", AccessLevel.FREE);
+            fx.publishedFreeLesson("Published");
+
+            assertEquals(List.of("Published"), titles(queries.search(ContentQuery.everything())));
+        }
+    }
+
+    @Nested
+    class QuestionPapersAndGuides {
+
+        /** FR-031, FR-032, FR-033. */
+        @Test
+        void papersAreFilteredBySubjectLevelAndYear() {
+            fx.publishedPaper("Maths 2022", fx.s4, fx.mathematics, Year.of(2022));
+            fx.publishedPaper("Maths 2023", fx.s4, fx.mathematics, Year.of(2023));
+            fx.publishedPaper("Physics 2023", fx.s4, fx.physics, Year.of(2023));
+
+            List<ResourceSummary> results = queries.search(ContentQuery.everything()
+                    .ofType(ResourceType.QUESTION_PAPER).inSubject(fx.mathematics).atLevel(fx.s4).inYear(Year.of(2023)));
+
+            assertEquals(List.of("Maths 2023"), titles(results));
+        }
+
+        /** FR-036: display subject, level, year and source. */
+        @Test
+        void aPaperSummaryShowsYearAndSource() {
+            QuestionPaperId paper = fx.publishedPaper("Maths 2023", fx.s4, fx.mathematics, Year.of(2023));
+
+            ResourceSummary summary = queries.find(paper.toRef()).orElseThrow();
+
+            assertEquals(Year.of(2023), summary.year().orElseThrow());
+            assertEquals("UNEB", summary.source());
+            assertEquals(AccessLevel.FREE, summary.accessLevel());
+        }
+
+        /** FR-039: the paper page links to its premium guide(s); SRS 10.2: there may be several. */
+        @Test
+        void aPaperLinksToItsGuides() {
+            QuestionPaperId paper = fx.publishedPaper("Maths 2023", fx.s6, fx.mathematics, Year.of(2023));
+            fx.publishedGuide("Maths 2023 - full solutions", paper, Money.of(1000, "UGX"));
+            fx.publishedGuide("Maths 2023 - exam tips", paper, Money.of(500, "UGX"));
+            fx.publishedGuide("Unrelated guide", null, Money.of(500, "UGX"));
+
+            assertEquals(Set.of("Maths 2023 - full solutions", "Maths 2023 - exam tips"),
+                    Set.copyOf(titles(queries.guidesFor(paper))));
+        }
+
+        /** FR-041, FR-042, FR-064: the guide library shows the price before purchase. */
+        @Test
+        void guidesShowTheirPriceBeforePurchase() {
+            fx.publishedGuide("Solutions", null, Money.of(1000, "UGX"));
+
+            ResourceSummary guide = queries.search(ContentQuery.everything().ofType(ResourceType.PREMIUM_GUIDE)).getFirst();
+
+            assertEquals(Money.of(1000, "UGX"), guide.price().orElseThrow());
+            assertTrue(guide.previewAvailable());
+        }
+    }
+}
