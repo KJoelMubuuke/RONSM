@@ -54,4 +54,27 @@ class SupportRequestTest {
                 SupportCategory.GUIDE_ERROR, "Wrong answer",
                 new ResourceRef(ResourceType.QUESTION_PAPER, UUID.randomUUID()), NOW));
     }
+
+    @Test
+    void resolvingRecordsWhoResolvedItHowAndWhen() {
+        SupportRequest request = feedback("The app is slow");
+
+        request.resolve(ADMIN, "Fixed in version 1.1", LATER);
+
+        assertEquals(SupportStatus.RESOLVED, request.status());
+        assertEquals(Optional.of(new Resolution(ADMIN, "Fixed in version 1.1", LATER)), request.resolution());
+    }
+
+    @Test
+    void aResolutionMustExplainWhatWasDone() {
+        assertThrows(IllegalArgumentException.class, () -> feedback("Slow").resolve(ADMIN, " ", LATER));
+    }
+
+    @Test
+    void aResolvedRequestCannotBeResolvedAgain() {
+        SupportRequest request = feedback("Slow");
+        request.resolve(ADMIN, "Fixed", LATER);
+
+        assertThrows(IllegalStateException.class, () -> request.resolve(ADMIN, "Fixed again", LATER));
+    }
 }
