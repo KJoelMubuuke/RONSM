@@ -102,4 +102,36 @@ class ArchitectureTest {
         assertEquals(List.of(), violations((file, imported) -> file.module().equals("sharedkernel")
                 && imported.startsWith(BASE) && !moduleOf(imported).equals("sharedkernel")));
     }
+
+    /** Clean Architecture dependency rule: the domain knows nothing about use cases or adapters. */
+    @Test
+    void theDomainDoesNotDependOnApplicationOrInfrastructure() {
+        assertEquals(List.of(), violations((file, imported) -> file.layer().equals("domain")
+                && (imported.startsWith(BASE + file.module() + ".application")
+                || imported.startsWith(BASE + file.module() + ".infrastructure"))));
+    }
+
+    /** Use cases talk to ports, never to the adapters that implement them. */
+    @Test
+    void theApplicationLayerDoesNotDependOnInfrastructure() {
+        assertEquals(List.of(), violations((file, imported) -> file.layer().equals("application")
+                && imported.startsWith(BASE + file.module() + ".infrastructure")));
+    }
+
+    /** The api is what other modules compile against, so it must not drag the module's internals with it. */
+    @Test
+    void theApiExposesNoInternals() {
+        assertEquals(List.of(), violations((file, imported) -> file.layer().equals("api")
+                && imported.startsWith(BASE + file.module() + ".")
+                && !imported.startsWith(BASE + file.module() + ".api.")));
+    }
+
+    /** Domain and use cases stay plain Java, so frameworks can be added later only in adapters. */
+    @Test
+    void domainAndApplicationCodeUseNoFrameworks() {
+        List<String> frameworks = List.of("javax.", "jakarta.", "org.springframework.", "java.sql.", "org.hibernate.");
+        assertEquals(List.of(), violations((file, imported) ->
+                (file.layer().equals("domain") || file.layer().equals("application"))
+                        && frameworks.stream().anyMatch(imported::startsWith)));
+    }
 }
