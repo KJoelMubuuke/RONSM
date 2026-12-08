@@ -41,4 +41,17 @@ class SupportRequestTest {
         assertThrows(IllegalArgumentException.class, () -> feedback("   "));
         assertThrows(NullPointerException.class, () -> feedback(null));
     }
+
+    @Test
+    void aGuideErrorMustNameThePremiumGuide() { // FR-052
+        SupportRequest report = new SupportRequest(SupportRequestId.generate(), STUDENT, SupportCategory.GUIDE_ERROR,
+                "Question 3 answer is wrong", GUIDE, NOW);
+
+        assertEquals(Optional.of(GUIDE), report.relatedResource());
+        assertThrows(IllegalArgumentException.class, () -> new SupportRequest(SupportRequestId.generate(), STUDENT,
+                SupportCategory.GUIDE_ERROR, "Wrong answer", null, NOW));
+        assertThrows(IllegalArgumentException.class, () -> new SupportRequest(SupportRequestId.generate(), STUDENT,
+                SupportCategory.GUIDE_ERROR, "Wrong answer",
+                new ResourceRef(ResourceType.QUESTION_PAPER, UUID.randomUUID()), NOW));
+    }
 }
