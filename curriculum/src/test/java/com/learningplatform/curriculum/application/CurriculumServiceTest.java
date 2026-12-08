@@ -107,4 +107,46 @@ class CurriculumServiceTest {
             assertEquals("Maths", curriculum.subjects().getFirst().name());
         }
     }
+
+    @Nested
+    class Topics {
+
+        /** SRS 10.2: one subject has many topics. */
+        @Test
+        void aTopicIsCreatedUnderAnExistingSubject() {
+            SubjectId physics = curriculum.createSubject(ADMIN, "Physics");
+
+            TopicId electricity = curriculum.createTopic(ADMIN, physics, "Electricity");
+
+            assertTrue(curriculum.topicBelongsToSubject(electricity, physics));
+            assertEquals(List.of("Electricity"), curriculum.topicsOf(physics).stream().map(TopicView::name).toList());
+        }
+
+        @Test
+        void aTopicBelongsOnlyToItsOwnSubject() {
+            SubjectId physics = curriculum.createSubject(ADMIN, "Physics");
+            SubjectId chemistry = curriculum.createSubject(ADMIN, "Chemistry");
+
+            TopicId electricity = curriculum.createTopic(ADMIN, physics, "Electricity");
+
+            assertFalse(curriculum.topicBelongsToSubject(electricity, chemistry));
+        }
+
+        @Test
+        void aTopicCannotBeCreatedForAnUnknownSubject() {
+            assertThrows(NotFoundException.class, () -> curriculum.createTopic(ADMIN, SubjectId.generate(), "Optics"));
+        }
+
+        /** Assumption A-04: unique within a subject; the same name may exist under different subjects. */
+        @Test
+        void topicNamesAreUniqueWithinASubjectOnly() {
+            SubjectId physics = curriculum.createSubject(ADMIN, "Physics");
+            SubjectId chemistry = curriculum.createSubject(ADMIN, "Chemistry");
+            curriculum.createTopic(ADMIN, physics, "Practical work");
+
+            assertThrows(ConflictException.class, () -> curriculum.createTopic(ADMIN, physics, "practical work"));
+            curriculum.createTopic(ADMIN, chemistry, "Practical work");
+            assertEquals(1, curriculum.topicsOf(chemistry).size());
+        }
+    }
 }
