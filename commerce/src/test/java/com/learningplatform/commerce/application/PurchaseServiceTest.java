@@ -269,4 +269,41 @@ class PurchaseServiceTest {
             assertEquals(PaymentStatus.INITIATED, purchases.purchase(fx.student, id).status());
         }
     }
+
+    @Nested
+    class History { // FR-050, FR-068
+
+        @Test
+        void studentsSeeTheirOwnPurchasesNewestFirst() {
+            ResourceRef secondGuide = fx.catalog.add(PublicationStatus.PUBLISHED, AccessLevel.PREMIUM, PRICE);
+            PurchaseId first = fx.buy(fx.student, fx.guide);
+            PurchaseId second = fx.buy(fx.student, secondGuide);
+            fx.buy(fx.otherStudent, fx.guide);
+
+            List<PurchaseId> history = purchases.history(fx.student).stream().map(PurchaseView::id).toList();
+
+            assertEquals(List.of(second, first), history);
+        }
+
+        @Test
+        void aPurchaseIsVisibleToItsBuyerAndToAdministratorsOnly() {
+            PurchaseId id = fx.buy(fx.student, fx.guide);
+
+            assertEquals(id, purchases.purchase(fx.admin, id).id());
+            assertThrows(AccessDeniedException.class, () -> purchases.purchase(fx.otherStudent, id));
+        }
+
+        @Test
+        void anAdministratorCanRecheckAStudentsPaymentWithTheProvider() { // FR-071, FR-072: corrections
+            PurchaseId id = fx.start(fx.student, fx.guide);
+            fx.gateway.pending("MM-30", PRICE);
+            purchases.submitPayment(fx.student, id, "MM-30");
+            fx.clock.advance(Duration.ofHours(2));
+            fx.gateway.succeeded("MM-30", PRICE);
+
+            assertEquals(PaymentStatus.COMPLETED, purchases.refreshStatus(fx.admin, id).status());
+            assertTrue(fx.entitlements.hasAccess(fx.student.userId(), fx.guide));
+            assertThrows(AccessDeniedException.class, () -> purchases.refreshStatus(fx.otherStudent, id));
+        }
+    }
 }
