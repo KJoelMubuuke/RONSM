@@ -130,4 +130,74 @@ class ContentQueryServiceTest {
             assertTrue(guide.previewAvailable());
         }
     }
+
+    @Nested
+    class SearchAndDiscovery {
+
+        /** FR-040, FR-053, FR-054: one search returns lessons, notes, papers and guides. */
+        @Test
+        void keywordSearchCoversEveryResourceType() {
+            fx.publishedFreeLesson("Electric circuits");
+            fx.publishedMaterial("Circuits summary", MaterialType.SUMMARY, AccessLevel.FREE);
+            fx.publishedPaper("Circuits test 2023", fx.s4, fx.physics, Year.of(2023));
+            fx.publishedFreeLesson("Magnetism");
+
+            assertEquals(Set.of("Electric circuits", "Circuits summary", "Circuits test 2023"),
+                    Set.copyOf(titles(queries.search(ContentQuery.everything().matching("CIRCUIT")))));
+        }
+
+        /** FR-055, FR-056: results filtered by subject, level and topic. */
+        @Test
+        void searchResultsCanBeFilteredBySubjectAndLevel() {
+            fx.publishedFreeLesson("Probability of circuits failing");
+            fx.publishedPaper("Probability 2023", fx.s6, fx.mathematics, Year.of(2023));
+
+            List<ResourceSummary> results = queries.search(
+                    ContentQuery.everything().matching("probability").inSubject(fx.mathematics).atLevel(fx.s6));
+
+            assertEquals(List.of("Probability 2023"), titles(results));
+        }
+
+        /** FR-057. */
+        @Test
+        void recentlyAddedResourcesComeNewestFirst() {
+            fx.publishedFreeLesson("First");
+            fx.publishedFreeLesson("Second");
+            fx.publishedFreeLesson("Third");
+
+            assertEquals(List.of("Third", "Second"), titles(queries.recentlyAdded(2)));
+        }
+
+        /** FR-057. */
+        @Test
+        void featuredResourcesAreListed() {
+            ResourceRef featured = fx.publishedFreeLesson("Featured");
+            fx.publishedFreeLesson("Ordinary");
+
+            fx.publication.setFeatured(fx.admin, featured, true);
+
+            assertEquals(List.of("Featured"), titles(queries.featured()));
+        }
+
+        /** FR-058 (Could have): recommendations follow the student's level and subjects. */
+        @Test
+        void recommendationsMatchTheStudentsLevelAndSubjects() {
+            fx.publishedFreeLesson("Physics S4");
+            fx.publishedPaper("Maths S6", fx.s6, fx.mathematics, Year.of(2023));
+
+            assertEquals(List.of("Physics S4"), titles(queries.recommendedFor(fx.s4, Set.of(fx.physics), 10)));
+        }
+
+        /** FR-028, SRS 7.4: free and premium are easy to tell apart. */
+        @Test
+        void freeAndPremiumAreDistinguished() {
+            fx.publishedFreeLesson("Free one");
+            fx.publishedPremiumLesson("Paid one", Money.of(1000, "UGX"));
+
+            List<ResourceSummary> premium = queries.search(ContentQuery.everything()).stream()
+                    .filter(summary -> summary.accessLevel() == AccessLevel.PREMIUM).toList();
+            assertEquals(List.of("Paid one"), titles(premium));
+            assertFalse(premium.getFirst().price().isEmpty());
+        }
+    }
 }
