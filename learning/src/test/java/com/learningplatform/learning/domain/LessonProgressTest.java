@@ -1,0 +1,50 @@
+package com.learningplatform.learning.domain;
+
+import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
+import com.learningplatform.sharedkernel.UserId;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Optional;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class LessonProgressTest {
+
+    private static final Instant NOW = Instant.parse("2026-03-01T08:00:00Z");
+    private static final Instant LATER = NOW.plus(Duration.ofHours(1));
+    private static final UserId STUDENT = UserId.generate();
+    private static final ResourceRef LESSON = new ResourceRef(ResourceType.LESSON, UUID.randomUUID());
+
+    @Test
+    void progressStartsAtTheBeginningAndNotCompleted() {
+        LessonProgress progress = new LessonProgress(STUDENT, LESSON, NOW);
+
+        assertEquals(Duration.ZERO, progress.position());
+        assertFalse(progress.isCompleted());
+        assertEquals(Optional.empty(), progress.completedAt());
+    }
+
+    @Test
+    void onlyLessonsHaveProgress() { // FR-014, FR-061 are about lessons
+        ResourceRef paper = new ResourceRef(ResourceType.QUESTION_PAPER, UUID.randomUUID());
+
+        assertThrows(IllegalArgumentException.class, () -> new LessonProgress(STUDENT, paper, NOW));
+    }
+
+    @Test
+    void theLastViewingPositionIsRemembered() { // FR-014
+        LessonProgress progress = new LessonProgress(STUDENT, LESSON, NOW);
+
+        progress.recordPosition(Duration.ofMinutes(7), LATER);
+
+        assertEquals(Duration.ofMinutes(7), progress.position());
+        assertEquals(LATER, progress.updatedAt());
+    }
+}
