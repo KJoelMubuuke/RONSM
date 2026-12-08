@@ -61,4 +61,20 @@ class EntitlementServiceTest {
         assertEquals(2, entitlements.resourcesOf(student).size());
         assertTrue(entitlements.resourcesOf(student).containsAll(List.of(GUIDE, OTHER_GUIDE)));
     }
+
+    /** FR-072 + assumption A-20: a refunded purchase no longer gives access. */
+    @Test
+    void revokingThePurchaseRemovesTheAccessItGave() {
+        entitlements.grantForPurchase(student, GUIDE, "purchase-1");
+
+        entitlements.revokeForPurchase("purchase-1");
+
+        assertFalse(entitlements.hasAccess(student, GUIDE));
+        assertTrue(entitlements.resourcesOf(student).isEmpty());
+    }
+
+    @Test
+    void revokingAPurchaseThatGrantedNothingIsReported() {
+        assertThrows(NotFoundException.class, () -> entitlements.revokeForPurchase("unknown"));
+    }
 }
