@@ -1,0 +1,97 @@
+# Assumptions
+
+The SRS says *what* the platform must do. In some places code cannot work without a more exact
+decision: a minimum password length, the order of payment statuses, who may edit a draft. Each such
+decision is listed here, so it is never hidden in the code.
+
+Rules for this list:
+
+- Every entry is the **smallest decision** that lets the code work, and points to the SRS text it fills in.
+- The code and tests mention the ID (for example `// A-21`), so `grep -rn "A-21"` finds every place it applies.
+- To change a decision: change the test first, watch it fail, then change the code (see [TDD.md](TDD.md)).
+
+Each table has these columns:
+
+- **ID**: the number to search for.
+- **Decision**: what the code does.
+- **Why / SRS**: the SRS text it fills in.
+- **Checked by**: the test that pins the decision.
+
+## Curriculum
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-01 | The first release serves one curriculum: Uganda (UNEB). It is seeded with levels S1–S6 and the subjects Mathematics, Physics, Chemistry and Biology. | SRS 2.1, 5.1, 5.2 and the closing "key decision" ask for one curriculum at launch. | `AccountJourneyTest.theCurriculumIsSeeded…` |
+| A-02 | Education-level codes are unique, ignoring case. | Needed so "S4" means one level (SRS 5.1). | `CurriculumServiceTest.EducationLevels` |
+| A-03 | Subject names are unique, ignoring case. | Avoids two "Physics" subjects (SRS 5.2). | `CurriculumServiceTest.Subjects` |
+| A-04 | Topic names are unique within their subject but may repeat across subjects. | SRS 5.3: topics sit under a subject. | `topicNamesAreUniqueWithinASubjectOnly` |
+| A-05 | S1–S4 are lower secondary; S5–S6 are upper secondary. | SRS 5.1 supports both stages but does not map the levels. This mapping follows Uganda's O-level and A-level split. | `AccountJourneyTest` |
+| A-06 | Names are stored without surrounding spaces. | Keeps "Physics " and "Physics" from being different. | `SubjectTest` |
+
+## Accounts
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-07 | Passwords need at least 8 characters. | SRS 7.3 asks for secure passwords. 8 is the NIST SP 800-63B minimum. | `PasswordPolicyTest` |
+| A-08 | Phone numbers use international E.164 form: `+` followed by 8–15 digits. Spaces and dashes are ignored. | FR-001 "supported phone number". | `ContactIdentifierTest` |
+| A-09 | A session expires after a configurable lifetime, 30 days by default. | SRS 7.3 "secure session/token management". | `AuthenticationServiceTest.sessionsExpire` |
+| A-10 | A password-reset code works once and expires, 1 hour by default. Asking for a reset for an unknown contact sends nothing and returns no error. | FR-003. Without the silence rule, the reset form would reveal who has an account. | `AuthenticationServiceTest.PasswordReset` |
+| A-11 | Requesting deletion closes the account at once: sign-in is refused and sessions end. The actual erasure is an administrator process. | FR-008. SRS 16.3 leaves retention open. | `ProfileServiceTest.AccountDeletion` |
+| A-12 | Self-registration always creates a student. Administrators give other roles. The first administrator is created once, at setup. | FR-009, SRS 4. | `selfRegisteredAccountsAreStudents`, `onlyOneFirstAdministratorCanBeCreated` |
+| A-13 | Email addresses are compared in lower case. Each email address or phone number has one account. | FR-001. | `aContactCanOnlyBeRegisteredOnce` |
+
+## Content
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-14 | Documents are PDF, PNG or JPEG. | FR-022 and FR-023 name PDF, "images" and "other approved formats". | `DocumentFormat` |
+| A-15 | A resource description is optional; a missing one is stored as empty. | SRS 14.2 step 28 asks for one, but nothing depends on it. | `ResourceDetails` |
+| A-16 | A creator may edit only their own resources, and only while they are drafts. Administrators may correct any resource that is not archived, and each correction is audited. | SRS 4.2, 4.3, FR-051. | `creatorsEditOnlyTheirOwnDrafts`, `administratorsCanCorrectAPublishedResource` |
+| A-17 | Archived resources are read-only. | SRS 6.10 lifecycle ends at Archived. | `archivedResourcesCannotBeEdited` |
+| A-18 | A student who bought a resource keeps access after it is archived. Nobody else can open it. | FR-047 "previously purchased guides subject to published terms". | `purchasedContentStaysAvailableAfterArchiving`, `withdrawingAGuideKeepsItForBuyersAndTellsThem` |
+| A-19 | To students, unpublished resources look like they do not exist ("not found"), so drafts do not leak. | SRS 6.10: only published content is offered. | `unpublishedResourcesAreInvisibleToStudents` |
+
+## Entitlements and commerce
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-20 | A refund revokes the access that its purchase granted. | FR-072. SRS 10.3 keeps purchases and entitlements separate. | `aRefundRemovesAccessAndIsAudited` |
+| A-21 | Payment status transitions:<br>• INITIATED → PENDING or CANCELLED<br>• PENDING → COMPLETED, FAILED or CANCELLED<br>• COMPLETED → REFUNDED<br>FAILED, CANCELLED and REFUNDED are final. A retry is a new purchase. | SRS 12.3 lists the statuses and says the exact transitions depend on the provider. | `PaymentStatusTest` |
+| A-22 | A payment is accepted only when the provider reports it completed, for exactly the price recorded when the purchase started. An unknown transaction or a different amount counts as failed. | FR-045, FR-066, SRS 7.3 "validate payment confirmations on the server", SRS 17.2. | `aPaymentForTheWrongAmountIsNotAccepted`, `aTransactionTheProviderDoesNotKnowIsTreatedAsFailed` |
+| A-23 | One purchase buys one resource. Bundles come later. | SRS 11.4: "Begin with individual guide purchases". | `Purchase` holds one `ResourceRef` |
+| A-24 | Only students buy, and free resources are never sold. | SRS 4.1, SRS 6.4. | `onlyStudentsBuyResources`, `freeResourcesAreNotSold` |
+| A-25 | Starting a new purchase does three things with the student's earlier attempts at the same resource:<br>• an attempt that was never paid is cancelled;<br>• a pending payment is first checked with the provider;<br>• if that payment is still pending, the new purchase is refused. | SRS 12.2 step 14: "Check transaction status before retries that could cause duplicate charges". | `PurchaseServiceTest.Retrying` |
+| A-26 | Recording a refund does not move money. The refund itself is made with the provider or app store, whose own policies apply. | FR-072 "under published policies and applicable rules". | `TransactionAdminService.refund` |
+| A-27 | The sales report counts purchases completed in the period [from, to) that were not refunded, grouped by resource and currency. | SRS 4.3, 14.1 "sales reports". | `theSalesReportCountsCompletedPurchasesInThePeriod` |
+
+## Learning
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-28 | Lesson position and completion are saved only for a lesson the student has opened. Opening is where Content checks access. | Keeps the premium check in one place (FR-048). | `aLessonMustBeOpenedBeforeProgressIsSaved` |
+| A-29 | Saved lists show only resources that are still published. Purchased resources stay in the library (A-18). | FR-063, FR-046. | `aSavedResourceThatIsWithdrawnLeavesTheList` |
+| A-30 | The dashboard shows the five most recently accessed resources. | SRS 6.7: "a simple dashboard". | `theDashboardShowsAtMostFiveRecentResources` |
+| A-31 | A lesson is marked completed by the student or by the player at the end. Once recorded, a completion is kept. | FR-061 does not say how completion is detected. | `completionIsRecordedOnceAtTheFirstTime` |
+
+## Support
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-32 | Support requests have four categories: GUIDE_ERROR (must name a premium guide), PAYMENT_PROBLEM, FEEDBACK and GENERAL. A request stays open until an administrator resolves it with a note. The optional support-staff role (SRS 4.4) is not modelled yet, so administrators handle requests. | FR-052, FR-071, SRS 4.3. | `SupportRequestTest`, `SupportServiceTest` |
+
+## Notifications
+
+| ID | Decision | Why / SRS | Checked by |
+|---|---|---|---|
+| A-33 | New-content alerts are the only optional (promotional) notifications. They are off until the user turns them on (opt-in, as app-store rules expect for promotional push). Announcements, purchase confirmations, security alerts and purchased-resource changes are always sent. | SRS 6.9: "Users should be able to control optional promotional notifications". | `newContentIsAnnouncedOnlyToUsersWhoAskedForIt`, `newContentAlertsAreOffUntilTheUserTurnsThemOn` |
+| A-34 | Announcements go to every registered user. Notifications learns about users from the `UserRegistered` event. | SRS 6.9 "platform announcements". | `anAnnouncementReachesEveryRegisteredUser` |
+
+## Not decided yet (left open on purpose)
+
+These are outside "domain + use cases" or need a business decision first:
+
+- **Which payment providers**: SRS 6.8 and 20 item 57 say to confirm app-store billing rules first. The code has a `PaymentGateway` port and a `FakePaymentGateway`.
+- **Storage and streaming** of videos and files: `StorageReference` is only a key. A storage adapter will turn it into a signed URL (SRS 9.3).
+- **Data retention** after account deletion: SRS 16.3.
+- **Parent or guardian accounts**: SRS 4.4, optional.
+- **Offline downloads on the device**: SRS 13. The backend says what *may* be downloaded; keeping files offline is the app's job.
