@@ -86,4 +86,57 @@ class AuthenticationServiceTest {
             assertThrows(ConflictException.class, () -> auth.registerFirstAdministrator("other@example.com", PASSWORD));
         }
     }
+
+    @Nested
+    class SignInAndSessions {
+
+        /** FR-002: wrong password and unknown contact look the same, so accounts cannot be discovered. */
+        @Test
+        void wrongPasswordAndUnknownContactAreDeniedAlike() {
+            auth.register("amina@example.com", PASSWORD);
+
+            AccessDeniedException wrongPassword =
+                    assertThrows(AccessDeniedException.class, () -> auth.signIn("amina@example.com", "wrong-password"));
+            AccessDeniedException unknown =
+                    assertThrows(AccessDeniedException.class, () -> auth.signIn("nobody@example.com", PASSWORD));
+
+            assertEquals(wrongPassword.getMessage(), unknown.getMessage());
+        }
+
+        /** FR-009: the session tells every use case who is acting and with which role. */
+        @Test
+        void aSessionTokenIdentifiesTheActorAndRole() {
+            UserId id = auth.register("amina@example.com", PASSWORD);
+            String token = auth.signIn("amina@example.com", PASSWORD).token();
+
+            assertEquals(new Actor(id, Role.STUDENT), auth.authenticate(token));
+        }
+
+        /** SRS 7.3 + assumption A-09. */
+        @Test
+        void sessionsExpire() {
+            auth.register("amina@example.com", PASSWORD);
+            String token = auth.signIn("amina@example.com", PASSWORD).token();
+
+            fx.clock.advance(SecuritySettings.defaults().sessionLifetime());
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(token));
+        }
+
+        /** FR-007: secure logout. */
+        @Test
+        void signingOutEndsTheSession() {
+            auth.register("amina@example.com", PASSWORD);
+            String token = auth.signIn("amina@example.com", PASSWORD).token();
+
+            auth.signOut(token);
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(token));
+        }
+
+        @Test
+        void anUnknownTokenIsDenied() {
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate("made-up"));
+        }
+    }
 }
