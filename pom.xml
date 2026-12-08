@@ -24,6 +24,7 @@
         <module>accounts</module>
         <module>content</module>
         <module>commerce</module>
+        <module>learning</module>
     </modules>
 
     <properties>
