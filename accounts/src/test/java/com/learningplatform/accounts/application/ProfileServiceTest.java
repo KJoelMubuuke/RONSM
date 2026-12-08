@@ -90,4 +90,67 @@ class ProfileServiceTest {
             assertTrue(profiles.profileOf(student).preferredSubjects().isEmpty());
         }
     }
+
+    @Nested
+    class AccountDeletion {
+
+        /** FR-008 + assumption A-11. */
+        @Test
+        void requestingDeletionEndsSessionsAndBlocksSignIn() {
+            Actor student = signedInStudent();
+            String token = fx.authentication.signIn("amina@example.com", PASSWORD).token();
+
+            profiles.requestAccountDeletion(student);
+
+            assertThrows(AccessDeniedException.class, () -> fx.authentication.authenticate(token));
+            assertThrows(AccessDeniedException.class, () -> fx.authentication.signIn("amina@example.com", PASSWORD));
+        }
+
+        @Test
+        void administratorsSeePendingDeletionRequests() {
+            Actor student = signedInStudent();
+            Actor admin = signedInAdmin();
+
+            profiles.requestAccountDeletion(student);
+
+            List<ProfileView> pending = profiles.pendingDeletionRequests(admin);
+            assertEquals(1, pending.size());
+            assertEquals(AccountStatus.DELETION_REQUESTED, pending.getFirst().status());
+        }
+    }
+
+    @Nested
+    class Roles {
+
+        /** FR-009, SRS 4.3: administrators manage users and roles. */
+        @Test
+        void anAdministratorCanMakeAUserAContentCreator() {
+            Actor student = signedInStudent();
+            Actor admin = signedInAdmin();
+
+            profiles.assignRole(admin, student.userId(), Role.CONTENT_CREATOR);
+
+            String token = fx.authentication.signIn("amina@example.com", PASSWORD).token();
+            assertEquals(Role.CONTENT_CREATOR, fx.authentication.authenticate(token).role());
+        }
+
+        @Test
+        void onlyAdministratorsCanAssignRoles() {
+            Actor student = signedInStudent();
+
+            assertThrows(AccessDeniedException.class,
+                    () -> profiles.assignRole(student, student.userId(), Role.ADMINISTRATOR));
+        }
+
+        /** SRS 7.3: role changes are important administrative actions. */
+        @Test
+        void roleChangesAreAudited() {
+            Actor student = signedInStudent();
+            Actor admin = signedInAdmin();
+
+            profiles.assignRole(admin, student.userId(), Role.CONTENT_CREATOR);
+
+            assertEquals("ASSIGN_ROLE", fx.audit.getFirst().action());
+        }
+    }
 }
