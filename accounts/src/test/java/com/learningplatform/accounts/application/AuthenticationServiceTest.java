@@ -1,0 +1,219 @@
+package com.learningplatform.accounts.application;
+
+import com.learningplatform.sharedkernel.AccessDeniedException;
+import com.learningplatform.sharedkernel.Actor;
+import com.learningplatform.sharedkernel.ConflictException;
+import com.learningplatform.sharedkernel.Role;
+import com.learningplatform.sharedkernel.UserId;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+
+import java.time.Duration;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class AuthenticationServiceTest {
+
+    private static final String PASSWORD = "correct-horse";
+
+    private final AccountsFixture fx = new AccountsFixture();
+    private final AuthenticationService auth = fx.authentication;
+
+    @Nested
+    class Registration {
+
+        /** FR-001. */
+        @Test
+        void aStudentCanRegisterWithAnEmailAddressAndSignIn() {
+            UserId id = auth.register("amina@example.com", PASSWORD);
+
+            SignedIn signedIn = auth.signIn("amina@example.com", PASSWORD);
+
+            assertEquals(id, signedIn.userId());
+        }
+
+        /** FR-001. */
+        @Test
+        void aStudentCanRegisterWithAPhoneNumberAndSignIn() {
+            UserId id = auth.register("+256 772 123456", PASSWORD);
+
+            assertEquals(id, auth.signIn("+256772123456", PASSWORD).userId());
+        }
+
+        /** Assumption A-12. */
+        @Test
+        void selfRegisteredAccountsAreStudents() {
+            auth.register("amina@example.com", PASSWORD);
+
+            assertEquals(Role.STUDENT, auth.signIn("amina@example.com", PASSWORD).role());
+        }
+
+        /** Assumption A-13: one account per contact, emails compared ignoring case. */
+        @Test
+        void aContactCanOnlyBeRegisteredOnce() {
+            auth.register("amina@example.com", PASSWORD);
+
+            assertThrows(ConflictException.class, () -> auth.register("AMINA@example.com", "another-password"));
+        }
+
+        /** SRS 7.3: secure password hashing. */
+        @Test
+        void thePasswordIsNeverStoredAsTyped() {
+            UserId id = auth.register("amina@example.com", PASSWORD);
+
+            String stored = fx.accounts.findById(id).orElseThrow().passwordHash().value();
+
+            assertFalse(stored.contains(PASSWORD));
+        }
+
+        @Test
+        void registrationIsAnnouncedToOtherModules() {
+            auth.register("amina@example.com", PASSWORD);
+
+            assertEquals(List.of(AccountsFixture.USER_REGISTERED), fx.eventTypes());
+        }
+
+        /** Assumption A-12: the first administrator is created once, when the system is set up. */
+        @Test
+        void onlyOneFirstAdministratorCanBeCreated() {
+            auth.registerFirstAdministrator("admin@example.com", PASSWORD);
+
+            assertEquals(Role.ADMINISTRATOR, auth.signIn("admin@example.com", PASSWORD).role());
+            assertThrows(ConflictException.class, () -> auth.registerFirstAdministrator("other@example.com", PASSWORD));
+        }
+    }
+
+    @Nested
+    class SignInAndSessions {
+
+        /** FR-002: wrong password and unknown contact look the same, so accounts cannot be discovered. */
+        @Test
+        void wrongPasswordAndUnknownContactAreDeniedAlike() {
+            auth.register("amina@example.com", PASSWORD);
+
+            AccessDeniedException wrongPassword =
+                    assertThrows(AccessDeniedException.class, () -> auth.signIn("amina@example.com", "wrong-password"));
+            AccessDeniedException unknown =
+                    assertThrows(AccessDeniedException.class, () -> auth.signIn("nobody@example.com", PASSWORD));
+
+            assertEquals(wrongPassword.getMessage(), unknown.getMessage());
+        }
+
+        /** FR-009: the session tells every use case who is acting and with which role. */
+        @Test
+        void aSessionTokenIdentifiesTheActorAndRole() {
+            UserId id = auth.register("amina@example.com", PASSWORD);
+            String token = auth.signIn("amina@example.com", PASSWORD).token();
+
+            assertEquals(new Actor(id, Role.STUDENT), auth.authenticate(token));
+        }
+
+        /** SRS 7.3 + assumption A-09. */
+        @Test
+        void sessionsExpire() {
+            auth.register("amina@example.com", PASSWORD);
+            String token = auth.signIn("amina@example.com", PASSWORD).token();
+
+            fx.clock.advance(SecuritySettings.defaults().sessionLifetime());
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(token));
+        }
+
+        /** FR-007: secure logout. */
+        @Test
+        void signingOutEndsTheSession() {
+            auth.register("amina@example.com", PASSWORD);
+            String token = auth.signIn("amina@example.com", PASSWORD).token();
+
+            auth.signOut(token);
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(token));
+        }
+
+        @Test
+        void anUnknownTokenIsDenied() {
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate("made-up"));
+        }
+    }
+
+    @Nested
+    class PasswordReset {
+
+        /** FR-003. */
+        @Test
+        void aResetCodeIsSentToTheRegisteredContact() {
+            auth.register("amina@example.com", PASSWORD);
+
+            auth.requestPasswordReset("amina@example.com");
+
+            assertEquals(1, fx.sentMessages.size());
+            assertTrue(fx.sentMessages.getFirst().startsWith("amina@example.com <- "));
+            assertTrue(fx.sentMessages.getFirst().contains(fx.lastToken()));
+        }
+
+        /** Assumption A-10: unknown contacts get no message and no error, so accounts cannot be discovered. */
+        @Test
+        void anUnknownContactReceivesNothing() {
+            auth.requestPasswordReset("nobody@example.com");
+
+            assertTrue(fx.sentMessages.isEmpty());
+        }
+
+        @Test
+        void theCodeReplacesThePassword() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+
+            auth.resetPassword(fx.lastToken(), "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.signIn("amina@example.com", PASSWORD));
+            assertEquals(Role.STUDENT, auth.signIn("amina@example.com", "new-password-1").role());
+        }
+
+        @Test
+        void aCodeWorksOnlyOnce() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+            String code = fx.lastToken();
+            auth.resetPassword(code, "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.resetPassword(code, "new-password-2"));
+        }
+
+        /** Assumption A-10. */
+        @Test
+        void anExpiredCodeIsRefused() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+
+            fx.clock.advance(SecuritySettings.defaults().resetCodeLifetime().plus(Duration.ofSeconds(1)));
+
+            assertThrows(AccessDeniedException.class, () -> auth.resetPassword(fx.lastToken(), "new-password-1"));
+        }
+
+        /** SRS 6.9: account-security events are notified; old sessions stop working. */
+        @Test
+        void resettingThePasswordEndsOldSessionsAndIsAnnounced() {
+            auth.register("amina@example.com", PASSWORD);
+            String oldSession = auth.signIn("amina@example.com", PASSWORD).token();
+            auth.requestPasswordReset("amina@example.com");
+
+            auth.resetPassword(fx.lastToken(), "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(oldSession));
+            assertTrue(fx.eventTypes().contains(AccountsFixture.PASSWORD_CHANGED));
+        }
+
+        @Test
+        void theNewPasswordMustFollowThePasswordPolicy() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+
+            assertThrows(IllegalArgumentException.class, () -> auth.resetPassword(fx.lastToken(), "short"));
+        }
+    }
+}
