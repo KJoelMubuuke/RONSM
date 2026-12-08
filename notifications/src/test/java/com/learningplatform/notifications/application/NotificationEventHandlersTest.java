@@ -39,4 +39,32 @@ class NotificationEventHandlersTest {
 
         assertEquals(List.of(NotificationCategory.ACCOUNT_SECURITY), fx.inboxCategories(fx.student));
     }
+
+    @Test
+    void newContentIsAnnouncedOnlyToUsersWhoAskedForIt() { // SRS 6.9, A-33: promotional alerts are opt-in
+        fx.notifications.setNewContentAlerts(fx.student, true);
+
+        fx.handlers.onResourcePublished(new ResourcePublished(fx.guide, "Maths 2023 solutions", fx.clock.instant()));
+
+        assertEquals(List.of(NotificationCategory.NEW_CONTENT), fx.inboxCategories(fx.student));
+        assertEquals(List.of(), fx.inboxCategories(fx.otherStudent));
+    }
+
+    @Test
+    void withdrawingAResourceTellsThoseWhoBoughtIt() { // SRS 6.9 "changes to purchased-resource availability"
+        fx.entitlements.grantForPurchase(fx.student.userId(), fx.guide, "purchase:1");
+
+        fx.handlers.onResourceArchived(new ResourceArchived(fx.guide, "Maths 2023 solutions", fx.clock.instant()));
+
+        assertEquals(List.of(NotificationCategory.PURCHASED_RESOURCE_CHANGE), fx.inboxCategories(fx.student));
+        assertEquals(List.of(), fx.inboxCategories(fx.otherStudent));
+    }
+
+    @Test
+    void notificationsArePushedToTheDevice() { // SRS 9.3 push notification service
+        fx.handlers.onPasswordChanged(new PasswordChanged(fx.student.userId(), fx.clock.instant()));
+
+        assertEquals(1, fx.push.sent().size());
+        assertEquals(fx.student.userId(), fx.push.sent().getFirst().recipient());
+    }
 }
