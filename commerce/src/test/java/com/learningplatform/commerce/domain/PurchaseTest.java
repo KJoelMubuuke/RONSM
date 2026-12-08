@@ -76,4 +76,63 @@ class PurchaseTest {
         assertThrows(IllegalStateException.class, () -> purchase.recordTransaction("MM-2", LATER));
         assertEquals(Optional.of("MM-1"), purchase.transactionReference());
     }
+
+    @Test
+    void completingRecordsTheCompletionTime() {
+        Purchase purchase = pendingPurchase();
+
+        purchase.complete(LATER);
+
+        assertEquals(PaymentStatus.COMPLETED, purchase.status());
+        assertEquals(Optional.of(LATER), purchase.completedAt());
+    }
+
+    @Test
+    void aPurchaseCannotCompleteWithoutAPaymentBeingRecorded() { // SRS 7.2
+        Purchase purchase = newPurchase();
+
+        assertThrows(IllegalStateException.class, () -> purchase.complete(LATER));
+        assertEquals(PaymentStatus.INITIATED, purchase.status());
+    }
+
+    @Test
+    void aStudentCanCancelBeforePaying() {
+        Purchase purchase = newPurchase();
+
+        purchase.cancel(LATER);
+
+        assertEquals(PaymentStatus.CANCELLED, purchase.status());
+    }
+
+    @Test
+    void failedPurchasesAreFinal() { // FR-069: a retry is a new purchase
+        Purchase purchase = pendingPurchase();
+        purchase.fail(LATER);
+
+        assertThrows(IllegalStateException.class, () -> purchase.complete(LATER));
+        assertThrows(IllegalStateException.class, () -> purchase.cancel(LATER));
+        assertEquals(PaymentStatus.FAILED, purchase.status());
+    }
+
+    @Test
+    void onlyACompletedPurchaseCanBeRefunded() { // FR-072
+        assertThrows(IllegalStateException.class, () -> pendingPurchase().refund(LATER));
+
+        Purchase purchase = pendingPurchase();
+        purchase.complete(NOW);
+        purchase.refund(LATER);
+
+        assertEquals(PaymentStatus.REFUNDED, purchase.status());
+        assertThrows(IllegalStateException.class, () -> purchase.refund(LATER));
+    }
+
+    @Test
+    void theErrorNamesBothStatuses() { // easier debugging
+        Purchase purchase = newPurchase();
+
+        IllegalStateException error = assertThrows(IllegalStateException.class, () -> purchase.refund(LATER));
+
+        assertTrue(error.getMessage().contains("INITIATED") && error.getMessage().contains("REFUNDED"),
+                error.getMessage());
+    }
 }
