@@ -110,4 +110,34 @@ class ProgressServiceTest {
             assertEquals(Optional.empty(), progress.lessonProgress(fx.student, fx.ohmsLaw));
         }
     }
+
+    @Nested
+    class Completion { // FR-061
+
+        @Test
+        void aStudentMarksALessonCompleted() {
+            fx.opens(fx.student, fx.ohmsLaw);
+
+            progress.markCompleted(fx.student, fx.ohmsLaw);
+
+            assertTrue(progress.lessonProgress(fx.student, fx.ohmsLaw).orElseThrow().completed());
+            assertTrue(progress.recentlyAccessed(fx.student, 1).getFirst().completed());
+        }
+
+        @Test
+        void openingALessonDoesNotCompleteIt() {
+            fx.opens(fx.student, fx.ohmsLaw);
+
+            assertFalse(progress.recentlyAccessed(fx.student, 1).getFirst().completed());
+        }
+
+        @Test
+        void anotherStudentsCompletionIsNotMine() {
+            fx.opens(fx.otherStudent, fx.ohmsLaw);
+            progress.markCompleted(fx.otherStudent, fx.ohmsLaw);
+            fx.opens(fx.student, fx.ohmsLaw);
+
+            assertFalse(progress.recentlyAccessed(fx.student, 1).getFirst().completed());
+        }
+    }
 }
