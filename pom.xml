@@ -26,6 +26,7 @@
         <module>commerce</module>
         <module>learning</module>
         <module>support</module>
+        <module>notifications</module>
     </modules>
 
     <properties>
