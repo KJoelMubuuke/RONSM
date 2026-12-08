@@ -1,0 +1,133 @@
+package com.learningplatform.content.application;
+
+import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.ResourceAccessed;
+import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.sharedkernel.AccessDeniedException;
+import com.learningplatform.sharedkernel.Money;
+import com.learningplatform.sharedkernel.NotFoundException;
+import com.learningplatform.sharedkernel.ResourceRef;
+import org.junit.jupiter.api.Test;
+
+import java.time.Year;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** SRS 9.3: "The backend should verify entitlement before issuing access to premium resources." */
+class ContentAccessServiceTest {
+
+    private static final Money PRICE = Money.of(1000, "UGX");
+
+    private final ContentFixture fx = new ContentFixture();
+    private final ContentAccessService access = fx.access;
+
+    @Test
+    void aStudentOpensAPublishedFreeResource() {
+        ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+
+        ContentDelivery delivery = access.open(fx.student, lesson);
+
+        assertEquals(lesson, delivery.resource());
+        assertFalse(delivery.downloadAllowed());
+    }
+
+    @Test
+    void unpublishedResourcesAreInvisibleToStudents() {
+        ResourceRef draft = fx.draftLesson("Work in progress", AccessLevel.FREE);
+
+        assertThrows(NotFoundException.class, () -> access.open(fx.student, draft));
+    }
+
+    /** FR-048, SRS 7.3, 17.2: premium content cannot be opened without a valid entitlement. */
+    @Test
+    void premiumContentNeedsAnEntitlement() {
+        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", PRICE);
+
+        assertThrows(AccessDeniedException.class, () -> access.open(fx.student, lesson));
+    }
+
+    @Test
+    void anEntitledStudentOpensPremiumContent() {
+        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", PRICE);
+        fx.entitle(fx.student, lesson);
+
+        assertEquals(lesson, access.open(fx.student, lesson).resource());
+    }
+
+    /** FR-047 + assumption A-18: previously purchased resources stay available after they are archived. */
+    @Test
+    void purchasedContentStaysAvailableAfterArchiving() {
+        ResourceRef guide = fx.publishedGuide("Solutions", null, PRICE);
+        fx.entitle(fx.student, guide);
+
+        fx.publication.archive(fx.admin, guide);
+
+        assertEquals(guide, access.open(fx.student, guide).resource());
+    }
+
+    @Test
+    void archivedFreeContentIsNoLongerOffered() {
+        ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+        fx.publication.archive(fx.admin, lesson);
+
+        assertThrows(NotFoundException.class, () -> access.open(fx.student, lesson));
+    }
+
+    /** SRS 14.2 step 33: "Preview the resource" before it is published. */
+    @Test
+    void administratorsPreviewUnpublishedContent() {
+        ResourceRef draft = fx.draftLesson("Work in progress", AccessLevel.PREMIUM);
+
+        assertEquals(draft, access.open(fx.admin, draft).resource());
+    }
+
+    @Test
+    void creatorsOpenTheirOwnDraftsButNotOthers() {
+        ResourceRef draft = fx.draftLesson("Work in progress", AccessLevel.FREE);
+
+        assertEquals(draft, access.open(fx.creator, draft).resource());
+        assertThrows(NotFoundException.class, () -> access.open(fx.otherCreator, draft));
+    }
+
+    /** SRS 13.2: lessons are streamed in the first release. */
+    @Test
+    void lessonsCannotBeDownloaded() {
+        ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+
+        assertThrows(AccessDeniedException.class, () -> access.download(fx.student, lesson));
+    }
+
+    /** FR-035, SRS 13.1: free question papers can be downloaded for offline use. */
+    @Test
+    void freeQuestionPapersCanBeDownloaded() {
+        QuestionPaperId paper = fx.publishedPaper("Physics 2023 Paper 1", fx.s4, fx.physics, Year.of(2023));
+
+        ContentDelivery delivery = access.download(fx.student, paper.toRef());
+
+        assertTrue(delivery.downloadAllowed());
+    }
+
+    /** FR-059, FR-060: what a student opens becomes their learning history. */
+    @Test
+    void openingByAStudentIsAnnounced() {
+        ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+
+        access.open(fx.student, lesson);
+
+        ResourceAccessed event = assertInstanceOf(ResourceAccessed.class, fx.events.getLast());
+        assertEquals(fx.student.userId(), event.user());
+        assertEquals(lesson, event.resource());
+    }
+
+    /** FR-043, SRS 11.1: "Samples of premium guides" are free. */
+    @Test
+    void aGuidePreviewNeedsNoPurchase() {
+        ResourceRef guide = fx.publishedGuide("Solutions", null, PRICE);
+
+        assertTrue(access.preview(guide).isPresent());
+    }
+}
