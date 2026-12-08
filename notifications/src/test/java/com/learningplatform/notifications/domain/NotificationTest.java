@@ -49,4 +49,13 @@ class NotificationTest {
         assertThrows(IllegalArgumentException.class, () -> new Notification(NotificationId.generate(), USER,
                 NotificationCategory.ANNOUNCEMENT, "Title", "", null, NOW));
     }
+
+    @Test
+    void onlyNewContentAlertsArePromotional() { // SRS 6.9, A-33
+        assertTrue(NotificationCategory.NEW_CONTENT.isPromotional());
+        assertFalse(NotificationCategory.ANNOUNCEMENT.isPromotional());
+        assertFalse(NotificationCategory.PURCHASE_CONFIRMATION.isPromotional());
+        assertFalse(NotificationCategory.ACCOUNT_SECURITY.isPromotional());
+        assertFalse(NotificationCategory.PURCHASED_RESOURCE_CHANGE.isPromotional());
+    }
 }
