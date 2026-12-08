@@ -204,4 +204,69 @@ class PurchaseServiceTest {
                     () -> purchases.submitPayment(fx.student, PurchaseId.generate(), "MM-11"));
         }
     }
+
+    @Nested
+    class Retrying { // SRS 12.2 steps 13-14
+
+        @Test
+        void aStudentCanRetryAfterAFailedPayment() {
+            PurchaseId first = fx.start(fx.student, fx.guide);
+            fx.gateway.failed("MM-20");
+            purchases.submitPayment(fx.student, first, "MM-20");
+
+            PurchaseId retry = fx.buy(fx.student, fx.guide);
+
+            assertEquals(PaymentStatus.COMPLETED, purchases.purchase(fx.student, retry).status());
+            assertEquals(PaymentStatus.FAILED, purchases.purchase(fx.student, first).status());
+        }
+
+        @Test
+        void retryingCancelsAnEarlierAttemptThatWasNeverPaid() {
+            PurchaseId abandoned = fx.start(fx.student, fx.guide);
+
+            fx.start(fx.student, fx.guide);
+
+            assertEquals(PaymentStatus.CANCELLED, purchases.purchase(fx.student, abandoned).status());
+        }
+
+        @Test
+        void retryingWhileAPaymentIsStillPendingIsRefusedAfterAskingTheProvider() {
+            PurchaseId pending = fx.start(fx.student, fx.guide);
+            fx.gateway.pending("MM-21", PRICE);
+            purchases.submitPayment(fx.student, pending, "MM-21");
+            int checksBefore = fx.gateway.checks("MM-21");
+
+            assertThrows(ConflictException.class, () -> fx.start(fx.student, fx.guide));
+            assertEquals(checksBefore + 1, fx.gateway.checks("MM-21"));
+        }
+
+        @Test
+        void retryingAfterAPendingPaymentWentThroughGrantsAccessInsteadOfChargingAgain() {
+            PurchaseId pending = fx.start(fx.student, fx.guide);
+            fx.gateway.pending("MM-22", PRICE);
+            purchases.submitPayment(fx.student, pending, "MM-22");
+            fx.gateway.succeeded("MM-22", PRICE);
+
+            assertThrows(ConflictException.class, () -> fx.start(fx.student, fx.guide));
+            assertTrue(fx.entitlements.hasAccess(fx.student.userId(), fx.guide));
+            assertEquals(PaymentStatus.COMPLETED, purchases.purchase(fx.student, pending).status());
+        }
+
+        @Test
+        void aStudentCanCancelAPurchaseTheyHaveNotPaidFor() {
+            PurchaseId id = fx.start(fx.student, fx.guide);
+
+            purchases.cancel(fx.student, id);
+
+            assertEquals(PaymentStatus.CANCELLED, purchases.purchase(fx.student, id).status());
+        }
+
+        @Test
+        void nobodyElseCanCancelAStudentsPurchase() {
+            PurchaseId id = fx.start(fx.student, fx.guide);
+
+            assertThrows(AccessDeniedException.class, () -> purchases.cancel(fx.otherStudent, id));
+            assertEquals(PaymentStatus.INITIATED, purchases.purchase(fx.student, id).status());
+        }
+    }
 }
