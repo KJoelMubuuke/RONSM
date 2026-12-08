@@ -1,0 +1,14 @@
+target/
+**/target/
+.idea/
+*.iml
+.vscode/
+
+# Eclipse / VS Code Java extension metadata
+.project
+.classpath
+.settings/
+.factorypath
+
+# OS files
+.DS_Store
