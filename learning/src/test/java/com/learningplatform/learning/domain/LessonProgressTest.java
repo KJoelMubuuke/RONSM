@@ -47,4 +47,33 @@ class LessonProgressTest {
         assertEquals(Duration.ofMinutes(7), progress.position());
         assertEquals(LATER, progress.updatedAt());
     }
+
+    @Test
+    void aPositionCannotBeNegative() {
+        LessonProgress progress = new LessonProgress(STUDENT, LESSON, NOW);
+
+        assertThrows(IllegalArgumentException.class, () -> progress.recordPosition(Duration.ofSeconds(-1), LATER));
+    }
+
+    @Test
+    void completionIsRecordedOnceAtTheFirstTime() { // FR-061
+        LessonProgress progress = new LessonProgress(STUDENT, LESSON, NOW);
+
+        progress.markCompleted(NOW);
+        progress.markCompleted(LATER);
+
+        assertTrue(progress.isCompleted());
+        assertEquals(Optional.of(NOW), progress.completedAt());
+    }
+
+    @Test
+    void rewatchingACompletedLessonKeepsItCompleted() {
+        LessonProgress progress = new LessonProgress(STUDENT, LESSON, NOW);
+        progress.markCompleted(NOW);
+
+        progress.recordPosition(Duration.ofMinutes(2), LATER);
+
+        assertTrue(progress.isCompleted());
+        assertEquals(Duration.ofMinutes(2), progress.position());
+    }
 }
