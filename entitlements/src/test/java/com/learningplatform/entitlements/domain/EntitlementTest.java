@@ -31,4 +31,11 @@ class EntitlementTest {
 
         assertFalse(entitlement.isActive());
     }
+
+    @Test
+    void anEntitlementNeedsAUserAResourceAndTheGrantThatCreatedIt() {
+        assertThrows(NullPointerException.class, () -> new Entitlement(null, GUIDE, "purchase-1", NOW));
+        assertThrows(NullPointerException.class, () -> new Entitlement(UserId.generate(), null, "purchase-1", NOW));
+        assertThrows(IllegalArgumentException.class, () -> new Entitlement(UserId.generate(), GUIDE, " ", NOW));
+    }
 }
