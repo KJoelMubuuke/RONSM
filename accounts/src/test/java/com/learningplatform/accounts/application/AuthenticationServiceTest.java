@@ -139,4 +139,81 @@ class AuthenticationServiceTest {
             assertThrows(AccessDeniedException.class, () -> auth.authenticate("made-up"));
         }
     }
+
+    @Nested
+    class PasswordReset {
+
+        /** FR-003. */
+        @Test
+        void aResetCodeIsSentToTheRegisteredContact() {
+            auth.register("amina@example.com", PASSWORD);
+
+            auth.requestPasswordReset("amina@example.com");
+
+            assertEquals(1, fx.sentMessages.size());
+            assertTrue(fx.sentMessages.getFirst().startsWith("amina@example.com <- "));
+            assertTrue(fx.sentMessages.getFirst().contains(fx.lastToken()));
+        }
+
+        /** Assumption A-10: unknown contacts get no message and no error, so accounts cannot be discovered. */
+        @Test
+        void anUnknownContactReceivesNothing() {
+            auth.requestPasswordReset("nobody@example.com");
+
+            assertTrue(fx.sentMessages.isEmpty());
+        }
+
+        @Test
+        void theCodeReplacesThePassword() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+
+            auth.resetPassword(fx.lastToken(), "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.signIn("amina@example.com", PASSWORD));
+            assertEquals(Role.STUDENT, auth.signIn("amina@example.com", "new-password-1").role());
+        }
+
+        @Test
+        void aCodeWorksOnlyOnce() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+            String code = fx.lastToken();
+            auth.resetPassword(code, "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.resetPassword(code, "new-password-2"));
+        }
+
+        /** Assumption A-10. */
+        @Test
+        void anExpiredCodeIsRefused() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+
+            fx.clock.advance(SecuritySettings.defaults().resetCodeLifetime().plus(Duration.ofSeconds(1)));
+
+            assertThrows(AccessDeniedException.class, () -> auth.resetPassword(fx.lastToken(), "new-password-1"));
+        }
+
+        /** SRS 6.9: account-security events are notified; old sessions stop working. */
+        @Test
+        void resettingThePasswordEndsOldSessionsAndIsAnnounced() {
+            auth.register("amina@example.com", PASSWORD);
+            String oldSession = auth.signIn("amina@example.com", PASSWORD).token();
+            auth.requestPasswordReset("amina@example.com");
+
+            auth.resetPassword(fx.lastToken(), "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(oldSession));
+            assertTrue(fx.eventTypes().contains(AccountsFixture.PASSWORD_CHANGED));
+        }
+
+        @Test
+        void theNewPasswordMustFollowThePasswordPolicy() {
+            auth.register("amina@example.com", PASSWORD);
+            auth.requestPasswordReset("amina@example.com");
+
+            assertThrows(IllegalArgumentException.class, () -> auth.resetPassword(fx.lastToken(), "short"));
+        }
+    }
 }
