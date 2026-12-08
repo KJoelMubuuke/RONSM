@@ -27,6 +27,7 @@
         <module>learning</module>
         <module>support</module>
         <module>notifications</module>
+        <module>bootstrap</module>
     </modules>
 
     <properties>
