@@ -21,6 +21,7 @@
         <module>shared-kernel</module>
         <module>curriculum</module>
         <module>entitlements</module>
+        <module>accounts</module>
     </modules>
 
     <properties>
