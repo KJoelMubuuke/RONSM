@@ -99,4 +99,38 @@ class PremiumGuideJourneyTest {
         assertEquals(NotificationCategory.PURCHASE_CONFIRMATION, confirmation.category());
         assertTrue(confirmation.body().contains("UGX 5000"), confirmation.body());
     }
+
+    @Test
+    void aFailedPaymentGrantsNothingAndTheStudentCanRetry() { // SRS 12.2
+        fx.platform.paymentGateway().failed("MTN-0002");
+        assertEquals(PaymentStatus.FAILED, pay(fx.student, "MTN-0002").status());
+        assertThrows(AccessDeniedException.class, () -> platform.contentAccess().open(fx.student, guide));
+
+        fx.platform.paymentGateway().succeeded("MTN-0003", PRICE);
+        assertEquals(PaymentStatus.COMPLETED, pay(fx.student, "MTN-0003").status());
+        assertEquals(guide, platform.contentAccess().open(fx.student, guide).resource());
+
+        List<PaymentStatus> transactions = platform.transactions().allTransactions(fx.admin).stream()
+                .map(PurchaseView::status).toList();
+        assertEquals(List.of(PaymentStatus.COMPLETED, PaymentStatus.FAILED), transactions); // FR-068
+    }
+
+    @Test
+    void aStuckPaymentIsReportedAndCorrectedByAnAdministrator() { // FR-069, FR-071, FR-072
+        fx.platform.paymentGateway().pending("MTN-0004", PRICE);
+        PurchaseView pending = pay(fx.student, "MTN-0004");
+        assertEquals(PaymentStatus.PENDING, pending.status());
+
+        SupportRequestId report = platform.support().submit(fx.student, new NewSupportRequest(
+                SupportCategory.PAYMENT_PROBLEM, "I paid with MTN-0004 but the guide is locked", guide));
+        assertEquals(List.of(report), platform.support().openRequests(fx.admin).stream()
+                .map(request -> request.id()).toList());
+
+        fx.platform.paymentGateway().succeeded("MTN-0004", PRICE); // the provider settles late
+        assertEquals(PaymentStatus.COMPLETED, platform.purchases().refreshStatus(fx.admin, pending.id()).status());
+        platform.support().resolve(fx.admin, report, "Payment confirmed by the provider; access granted");
+
+        assertEquals(guide, platform.contentAccess().open(fx.student, guide).resource());
+        assertEquals(List.of(), platform.support().openRequests(fx.admin));
+    }
 }
