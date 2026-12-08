@@ -1,0 +1,76 @@
+package com.learningplatform.content.domain.guide;
+
+import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.domain.DocumentFile;
+import com.learningplatform.content.domain.Resource;
+import com.learningplatform.content.domain.ResourceDetails;
+import com.learningplatform.content.domain.StorageReference;
+import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.UserId;
+
+import java.time.Instant;
+import java.util.Objects;
+import java.util.Optional;
+
+/**
+ * Worked solutions and explanations (SRS 6.5). Always paid (SRS 2.2). Usually solves one question paper,
+ * which is a separate, free resource (SRS 2.2, 10.2: one paper may have several guides). A topic revision
+ * guide (SRS 11.2) has no paper. A free preview is optional (FR-043, SRS 11.1).
+ */
+public final class PremiumGuide extends Resource {
+
+    private final PremiumGuideId id;
+    private final QuestionPaperId questionPaper;
+    private final DocumentFile file;
+    private final DocumentFile preview;
+
+    /**
+     * @param questionPaper the paper this guide solves, or null for a topic guide
+     * @param preview       a free sample, or null
+     */
+    public PremiumGuide(PremiumGuideId id, ResourceDetails details, QuestionPaperId questionPaper, DocumentFile file,
+                        DocumentFile preview, UserId createdBy, Instant createdAt) {
+        super(details, AccessLevel.PREMIUM, createdBy, createdAt);
+        this.id = Objects.requireNonNull(id, "Guide id must not be null");
+        this.questionPaper = questionPaper;
+        this.file = Objects.requireNonNull(file, "Guide file must not be null");
+        this.preview = preview;
+    }
+
+    @Override
+    protected boolean allowsAccessLevel(AccessLevel level) {
+        return level == AccessLevel.PREMIUM;
+    }
+
+    public PremiumGuideId id() {
+        return id;
+    }
+
+    public Optional<QuestionPaperId> questionPaper() {
+        return Optional.ofNullable(questionPaper);
+    }
+
+    public Optional<StorageReference> previewLocation() {
+        return Optional.ofNullable(preview).map(DocumentFile::location);
+    }
+
+    public DocumentFile file() {
+        return file;
+    }
+
+    @Override
+    public ResourceRef ref() {
+        return id.toRef();
+    }
+
+    @Override
+    public StorageReference contentLocation() {
+        return file.location();
+    }
+
+    @Override
+    public boolean isDownloadable() {
+        return true; // SRS 13.2: purchased guides offline where terms permit
+    }
+}
