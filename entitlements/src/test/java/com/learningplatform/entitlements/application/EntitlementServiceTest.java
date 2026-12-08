@@ -42,4 +42,13 @@ class EntitlementServiceTest {
         assertFalse(entitlements.hasAccess(student, OTHER_GUIDE));
         assertFalse(entitlements.hasAccess(UserId.generate(), GUIDE));
     }
+
+    /** FR-070: prevent duplicate entitlement grants for the same transaction. */
+    @Test
+    void grantingTwiceForTheSamePurchaseCreatesOnlyOneEntitlement() {
+        entitlements.grantForPurchase(student, GUIDE, "purchase-1");
+        entitlements.grantForPurchase(student, GUIDE, "purchase-1");
+
+        assertEquals(1, repository.findByUser(student).size());
+    }
 }
