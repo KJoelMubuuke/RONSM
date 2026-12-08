@@ -77,4 +77,15 @@ class EntitlementServiceTest {
     void revokingAPurchaseThatGrantedNothingIsReported() {
         assertThrows(NotFoundException.class, () -> entitlements.revokeForPurchase("unknown"));
     }
+
+    /** Used to tell owners about changes to a purchased resource (SRS 6.9). */
+    @Test
+    void holdersOfAResourceAreTheUsersWithActiveAccess() {
+        UserId other = UserId.generate();
+        entitlements.grantForPurchase(student, GUIDE, "purchase-1");
+        entitlements.grantForPurchase(other, GUIDE, "purchase-2");
+        entitlements.revokeForPurchase("purchase-2");
+
+        assertEquals(List.of(student), entitlements.holdersOf(GUIDE));
+    }
 }
