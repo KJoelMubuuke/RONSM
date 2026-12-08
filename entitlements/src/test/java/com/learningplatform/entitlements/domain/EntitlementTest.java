@@ -21,4 +21,14 @@ class EntitlementTest {
     void aNewEntitlementIsActive() {
         assertTrue(new Entitlement(UserId.generate(), GUIDE, "purchase-1", NOW).isActive());
     }
+
+    /** FR-072 + assumption A-20: a refund takes away the access the purchase gave. */
+    @Test
+    void aRevokedEntitlementIsNoLongerActive() {
+        Entitlement entitlement = new Entitlement(UserId.generate(), GUIDE, "purchase-1", NOW);
+
+        entitlement.revoke(NOW.plusSeconds(60));
+
+        assertFalse(entitlement.isActive());
+    }
 }
