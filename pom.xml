@@ -22,6 +22,7 @@
         <module>curriculum</module>
         <module>entitlements</module>
         <module>accounts</module>
+        <module>content</module>
     </modules>
 
     <properties>
