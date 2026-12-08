@@ -109,4 +109,34 @@ class SupportServiceTest {
         assertThrows(AccessDeniedException.class, () -> support.request(otherStudent, id));
         assertThrows(NotFoundException.class, () -> support.request(admin, SupportRequestId.generate()));
     }
+
+    @Test
+    void administratorsWorkThroughOpenRequestsOldestFirst() { // SRS 4.3
+        SupportRequestId first = submit(student, SupportCategory.FEEDBACK, "Great app", null);
+        SupportRequestId second = submit(otherStudent, SupportCategory.GUIDE_ERROR, "Typo", guide);
+        SupportRequestId third = submit(student, SupportCategory.GENERAL, "Help", null);
+        support.resolve(admin, second, "Corrected the typo");
+
+        assertEquals(List.of(first, third), support.openRequests(admin).stream().map(SupportRequestView::id).toList());
+    }
+
+    @Test
+    void resolvingARequestIsAudited() { // SRS 7.3
+        SupportRequestId id = submit(student, SupportCategory.FEEDBACK, "Great app", null);
+
+        support.resolve(admin, id, "Thanked the student");
+
+        assertEquals(SupportStatus.RESOLVED, support.request(student, id).status());
+        assertEquals(Optional.of("Thanked the student"), support.request(student, id).resolution());
+        assertEquals(List.of(new AuditEntry(admin.userId(), "RESOLVE_SUPPORT_REQUEST", id.value().toString(),
+                clock.instant())), audit);
+    }
+
+    @Test
+    void onlyAdministratorsManageRequests() {
+        SupportRequestId id = submit(student, SupportCategory.FEEDBACK, "Great app", null);
+
+        assertThrows(AccessDeniedException.class, () -> support.openRequests(student));
+        assertThrows(AccessDeniedException.class, () -> support.resolve(student, id, "Done"));
+    }
 }
