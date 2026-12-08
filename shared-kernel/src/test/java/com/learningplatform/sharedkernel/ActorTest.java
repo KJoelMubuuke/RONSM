@@ -22,4 +22,10 @@ class ActorTest {
         assertThrows(AccessDeniedException.class,
                 () -> student.requireAnyOf(Role.ADMINISTRATOR, Role.CONTENT_CREATOR));
     }
+
+    @Test
+    void anActorMustHaveAnIdentityAndARole() {
+        assertThrows(NullPointerException.class, () -> new Actor(null, Role.STUDENT));
+        assertThrows(NullPointerException.class, () -> new Actor(UserId.generate(), null));
+    }
 }
