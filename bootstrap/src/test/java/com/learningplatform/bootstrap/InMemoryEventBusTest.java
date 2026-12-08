@@ -37,4 +37,21 @@ class InMemoryEventBusTest {
 
         assertEquals(List.of(), calls);
     }
+
+    @Test
+    void handlersReceiveTheEventItself() {
+        List<Ping> received = new ArrayList<>();
+        bus.subscribe(Ping.class, received::add);
+
+        bus.publish(ping);
+
+        assertEquals(List.of(ping), received);
+    }
+
+    @Test
+    void everyPublishedEventIsKeptForDebugging() {
+        bus.publish(ping);
+
+        assertEquals(List.of(ping), bus.published());
+    }
 }
