@@ -1,0 +1,45 @@
+package com.learningplatform.entitlements.application;
+
+import com.learningplatform.entitlements.infrastructure.InMemoryEntitlementRepository;
+import com.learningplatform.sharedkernel.NotFoundException;
+import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
+import com.learningplatform.sharedkernel.UserId;
+import org.junit.jupiter.api.Test;
+
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class EntitlementServiceTest {
+
+    private static final ResourceRef GUIDE = new ResourceRef(ResourceType.PREMIUM_GUIDE, UUID.randomUUID());
+    private static final ResourceRef OTHER_GUIDE = new ResourceRef(ResourceType.PREMIUM_GUIDE, UUID.randomUUID());
+
+    private final InMemoryEntitlementRepository repository = new InMemoryEntitlementRepository();
+    private final EntitlementService entitlements = new EntitlementService(
+            repository, Clock.fixed(Instant.parse("2026-03-01T10:00:00Z"), ZoneOffset.UTC));
+    private final UserId student = UserId.generate();
+
+    /** FR-048, SRS 17.2: premium guides cannot be accessed without a valid entitlement. */
+    @Test
+    void thereIsNoAccessWithoutAnEntitlement() {
+        assertFalse(entitlements.hasAccess(student, GUIDE));
+    }
+
+    @Test
+    void aGrantGivesThatUserAccessToThatResourceOnly() {
+        entitlements.grantForPurchase(student, GUIDE, "purchase-1");
+
+        assertTrue(entitlements.hasAccess(student, GUIDE));
+        assertFalse(entitlements.hasAccess(student, OTHER_GUIDE));
+        assertFalse(entitlements.hasAccess(UserId.generate(), GUIDE));
+    }
+}
