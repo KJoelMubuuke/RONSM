@@ -5,6 +5,7 @@ import com.learningplatform.content.api.MaterialType;
 import com.learningplatform.content.domain.DocumentFile;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.ResourceDetails;
+import com.learningplatform.content.domain.ResourceState;
 import com.learningplatform.content.domain.StorageReference;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;
@@ -25,6 +26,15 @@ public final class AcademicMaterial extends Resource {
         this.id = Objects.requireNonNull(id, "Material id must not be null");
         this.materialType = Objects.requireNonNull(materialType, "Material type must not be null");
         this.file = Objects.requireNonNull(file, "Material file must not be null");
+    }
+
+    /** Rebuilds a material read back from storage, at the point of the workflow it had reached (SRS 7.3). */
+    public static AcademicMaterial restore(AcademicMaterialId id, ResourceDetails details, AccessLevel accessLevel,
+                                           MaterialType materialType, DocumentFile file, UserId createdBy,
+                                           Instant createdAt, ResourceState state) {
+        AcademicMaterial material = new AcademicMaterial(id, details, accessLevel, materialType, file, createdBy, createdAt);
+        material.restoreState(state);
+        return material;
     }
 
     public AcademicMaterialId id() {

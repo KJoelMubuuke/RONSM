@@ -3,6 +3,7 @@ package com.learningplatform.content.domain.lesson;
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.ResourceDetails;
+import com.learningplatform.content.domain.ResourceState;
 import com.learningplatform.content.domain.StorageReference;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;
@@ -24,6 +25,14 @@ public final class Lesson extends Resource {
         super(requireTopic(details), accessLevel, createdBy, createdAt);
         this.id = Objects.requireNonNull(id, "Lesson id must not be null");
         this.media = Objects.requireNonNull(media, "Lesson media must not be null");
+    }
+
+    /** Rebuilds a lesson read back from storage, at the point of the workflow it had reached (SRS 7.3). */
+    public static Lesson restore(LessonId id, ResourceDetails details, AccessLevel accessLevel, LessonMedia media,
+                                 UserId createdBy, Instant createdAt, ResourceState state) {
+        Lesson lesson = new Lesson(id, details, accessLevel, media, createdBy, createdAt);
+        lesson.restoreState(state);
+        return lesson;
     }
 
     @Override

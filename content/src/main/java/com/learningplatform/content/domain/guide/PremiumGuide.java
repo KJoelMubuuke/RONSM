@@ -4,6 +4,7 @@ import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.domain.DocumentFile;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.ResourceDetails;
+import com.learningplatform.content.domain.ResourceState;
 import com.learningplatform.content.domain.StorageReference;
 import com.learningplatform.content.domain.paper.QuestionPaperId;
 import com.learningplatform.sharedkernel.ResourceRef;
@@ -38,6 +39,20 @@ public final class PremiumGuide extends Resource {
         this.preview = preview;
     }
 
+    /**
+     * Rebuilds a guide read back from storage, at the point of the workflow it had reached (SRS 7.3).
+     *
+     * @param questionPaper the paper this guide solves, or null for a topic guide
+     * @param preview       a free sample, or null
+     */
+    public static PremiumGuide restore(PremiumGuideId id, ResourceDetails details, QuestionPaperId questionPaper,
+                                       DocumentFile file, DocumentFile preview, UserId createdBy, Instant createdAt,
+                                       ResourceState state) {
+        PremiumGuide guide = new PremiumGuide(id, details, questionPaper, file, preview, createdBy, createdAt);
+        guide.restoreState(state);
+        return guide;
+    }
+
     @Override
     protected boolean allowsAccessLevel(AccessLevel level) {
         return level == AccessLevel.PREMIUM;
@@ -49,6 +64,11 @@ public final class PremiumGuide extends Resource {
 
     public Optional<QuestionPaperId> questionPaper() {
         return Optional.ofNullable(questionPaper);
+    }
+
+    /** FR-043: the free sample, if there is one. */
+    public Optional<DocumentFile> preview() {
+        return Optional.ofNullable(preview);
     }
 
     public Optional<StorageReference> previewLocation() {
