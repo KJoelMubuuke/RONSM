@@ -55,10 +55,10 @@
             <groupId>com.learningplatform</groupId>
             <artifactId>rest-api</artifactId>
         </dependency>
-        <!-- PostgreSQL: Spring's JDBC helpers, Flyway for the tables, and the driver. -->
+        <!-- PostgreSQL: the connection pool, Spring's JDBC helpers and transactions, Flyway for the tables, and the driver. -->
         <dependency>
-            <groupId>org.springframework</groupId>
-            <artifactId>spring-jdbc</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-jdbc</artifactId>
         </dependency>
         <dependency>
             <groupId>org.flywaydb</groupId>
