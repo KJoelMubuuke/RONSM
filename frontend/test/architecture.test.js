@@ -23,7 +23,7 @@ const pages = filesUnder(SRC, '.html');
 const where = file => relative(SRC, file).split(sep);   // ['accounts', 'application', 'profile.js']
 
 function importsOf(file) {
-  const code = readFileSync(file, 'utf8');
+  const code = readFileSync(file, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
   const found = [...code.matchAll(/(?:^|\s)(?:import|export)\s[^'"`;]*?from\s*['"]([^'"]+)['"]|import\s*\(\s*['"]([^'"]+)['"]\s*\)|^import\s+['"]([^'"]+)['"]/gm)];
   return found.map(m => m[1] ?? m[2] ?? m[3]).map(path => {
     assert.ok(path.startsWith('.'), `${relative(SRC, file)} imports ${path}: only relative imports, no packages`);
