@@ -8,6 +8,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.web.bind.support.WebDataBinderFactory;
 import org.springframework.web.context.request.NativeWebRequest;
 import org.springframework.web.context.request.RequestAttributes;
+import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
@@ -42,5 +43,10 @@ public final class SignedInActorResolver implements HandlerMethodArgumentResolve
         Actor actor = authentication.authenticate(token);
         request.setAttribute(ATTRIBUTE, actor, RequestAttributes.SCOPE_REQUEST);
         return actor;
+    }
+
+    /** True once this request's token was accepted: an access error after that means "not allowed" (403). */
+    static boolean isSignedIn(WebRequest request) {
+        return request.getAttribute(ATTRIBUTE, RequestAttributes.SCOPE_REQUEST) != null;
     }
 }

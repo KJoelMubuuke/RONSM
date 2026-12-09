@@ -9,6 +9,7 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.context.request.WebRequest;
 
 /**
  * Turns the exceptions every module uses into HTTP statuses, with an RFC 9457 problem detail as the body
@@ -16,7 +17,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
  * <pre>
  * IllegalArgumentException   400 Bad Request    the request breaks a rule: a bad value or a missing field
  * AccessDeniedException      401 Unauthorized   not signed in, or the credentials are wrong
- * NotFoundException          404 Not Found
+ *                            403 Forbidden      signed in, but the role is not allowed to do this
+ * NotFoundException         404 Not Found
  * ConflictException          409 Conflict       e.g. the contact already has an account
  * IllegalStateException      409 Conflict       the resource is not in a state that allows this step
  * </pre>
@@ -31,7 +33,10 @@ class ApiExceptionHandler {
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    ResponseEntity<ProblemDetail> accessDenied(AccessDeniedException exception) {
+    ResponseEntity<ProblemDetail> accessDenied(AccessDeniedException exception, WebRequest request) {
+        if (SignedInActorResolver.isSignedIn(request)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(problem(HttpStatus.FORBIDDEN, exception));
+        }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .header(HttpHeaders.WWW_AUTHENTICATE, "Bearer")
                 .body(problem(HttpStatus.UNAUTHORIZED, exception));
