@@ -44,6 +44,37 @@ public abstract class Resource {
         this.updatedAt = createdAt;
     }
 
+    /**
+     * Puts back the workflow state of a resource read from storage (SRS 7.3). Called only by the
+     * {@code restore} factories, right after construction. Refuses a state the workflow could not reach.
+     */
+    protected final void restoreState(ResourceState state) {
+        Objects.requireNonNull(state, "Stored state must not be null");
+        state.price().ifPresent(storedPrice -> {
+            if (accessLevel != AccessLevel.PREMIUM) {
+                throw new IllegalArgumentException("Cannot restore %s: only premium resources have a price".formatted(this));
+            }
+            requirePositive(storedPrice);
+        });
+        boolean published = state.status() == PUBLISHED || state.status() == ARCHIVED;
+        if (published != state.publishedAt().isPresent()) {
+            throw new IllegalArgumentException(
+                    "Cannot restore %s: a publication date is kept exactly when it was published".formatted(this));
+        }
+        if (published && !state.distributionRightsConfirmed()) {
+            throw new IllegalArgumentException("Cannot restore %s: published without confirmed rights".formatted(this));
+        }
+        if (published && accessLevel == AccessLevel.PREMIUM && state.price().isEmpty()) {
+            throw new IllegalArgumentException("Cannot restore %s: published premium without a price".formatted(this));
+        }
+        price = state.price().orElse(null);
+        status = state.status();
+        distributionRightsConfirmed = state.distributionRightsConfirmed();
+        featured = state.featured();
+        updatedAt = state.updatedAt();
+        publishedAt = state.publishedAt().orElse(null);
+    }
+
     /** How other modules refer to this resource. */
     public abstract ResourceRef ref();
 

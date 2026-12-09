@@ -77,4 +77,33 @@ class SupportRequestTest {
 
         assertThrows(IllegalStateException.class, () -> request.resolve(ADMIN, "Fixed again", LATER));
     }
+
+    /** SRS 7.3: a resolved request read back from storage stays resolved, and cannot be resolved again. */
+    @Test
+    void aStoredRequestIsRestoredWithItsResolution() {
+        SupportRequestId id = SupportRequestId.generate();
+        Resolution resolution = new Resolution(ADMIN, "Corrected question 4", LATER);
+
+        SupportRequest request = SupportRequest.restore(id, STUDENT, SupportCategory.GUIDE_ERROR, "Answer 4 is wrong", GUIDE,
+                NOW, Optional.of(resolution));
+
+        assertEquals(id, request.id());
+        assertEquals(STUDENT, request.requester());
+        assertEquals(SupportCategory.GUIDE_ERROR, request.category());
+        assertEquals("Answer 4 is wrong", request.message());
+        assertEquals(Optional.of(GUIDE), request.relatedResource());
+        assertEquals(NOW, request.submittedAt());
+        assertEquals(SupportStatus.RESOLVED, request.status());
+        assertEquals(Optional.of(resolution), request.resolution());
+        assertThrows(IllegalStateException.class, () -> request.resolve(ADMIN, "Again", LATER));
+    }
+
+    @Test
+    void aStoredRequestMustStillBeValid() {
+        // FR-052: a guide error names the premium guide.
+        assertThrows(IllegalArgumentException.class, () -> SupportRequest.restore(SupportRequestId.generate(), STUDENT,
+                SupportCategory.GUIDE_ERROR, "Answer 4 is wrong", null, NOW, Optional.empty()));
+        assertEquals(SupportStatus.OPEN, SupportRequest.restore(SupportRequestId.generate(), STUDENT,
+                SupportCategory.FEEDBACK, "Thanks", null, NOW, Optional.empty()).status());
+    }
 }

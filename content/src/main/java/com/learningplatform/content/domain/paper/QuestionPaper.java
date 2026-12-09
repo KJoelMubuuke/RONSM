@@ -5,6 +5,7 @@ import com.learningplatform.content.api.ExaminationType;
 import com.learningplatform.content.domain.DocumentFile;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.ResourceDetails;
+import com.learningplatform.content.domain.ResourceState;
 import com.learningplatform.content.domain.StorageReference;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;
@@ -33,6 +34,19 @@ public final class QuestionPaper extends Resource {
         this.examinationType = Objects.requireNonNull(examinationType, "Examination type must not be null");
         this.year = year;
         this.file = Objects.requireNonNull(file, "Question paper file must not be null");
+    }
+
+    /**
+     * Rebuilds a paper read back from storage, at the point of the workflow it had reached (SRS 7.3).
+     *
+     * @param year the examination year, or null where it does not apply (FR-033)
+     */
+    public static QuestionPaper restore(QuestionPaperId id, ResourceDetails details, ExaminationType examinationType,
+                                        Year year, DocumentFile file, UserId createdBy, Instant createdAt,
+                                        ResourceState state) {
+        QuestionPaper paper = new QuestionPaper(id, details, examinationType, year, file, createdBy, createdAt);
+        paper.restoreState(state);
+        return paper;
     }
 
     @Override

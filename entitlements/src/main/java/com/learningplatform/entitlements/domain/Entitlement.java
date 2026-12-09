@@ -5,6 +5,7 @@ import com.learningplatform.sharedkernel.UserId;
 
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 
 /**
  * The right of one user to open one premium resource (SRS 10.3: "An entitlement record determines
@@ -27,6 +28,14 @@ public final class Entitlement {
             throw new IllegalArgumentException("Entitlement source reference must not be blank");
         }
         this.grantedAt = Objects.requireNonNull(grantedAt, "Entitlement must have a grant time");
+    }
+
+    /** Rebuilds an entitlement read back from storage, revoked or not (SRS 7.3). */
+    public static Entitlement restore(UserId user, ResourceRef resource, String sourceReference, Instant grantedAt,
+                                      Optional<Instant> revokedAt) {
+        Entitlement entitlement = new Entitlement(user, resource, sourceReference, grantedAt);
+        revokedAt.ifPresent(entitlement::revoke);
+        return entitlement;
     }
 
     /** Revoking twice has no further effect. */
@@ -54,5 +63,9 @@ public final class Entitlement {
 
     public Instant grantedAt() {
         return grantedAt;
+    }
+
+    public Optional<Instant> revokedAt() {
+        return Optional.ofNullable(revokedAt);
     }
 }

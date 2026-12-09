@@ -1,0 +1,203 @@
+package com.learningplatform.bootstrap.storage;
+
+import com.learningplatform.accounts.domain.ContactIdentifier;
+import com.learningplatform.accounts.domain.PasswordHash;
+import com.learningplatform.accounts.domain.PasswordResetToken;
+import com.learningplatform.accounts.domain.Session;
+import com.learningplatform.accounts.domain.UserAccount;
+import com.learningplatform.accounts.infrastructure.JdbcPasswordResetTokenRepository;
+import com.learningplatform.accounts.infrastructure.JdbcSessionRepository;
+import com.learningplatform.accounts.infrastructure.JdbcUserAccountRepository;
+import com.learningplatform.curriculum.api.EducationLevelId;
+import com.learningplatform.curriculum.api.SubjectId;
+import com.learningplatform.sharedkernel.Role;
+import com.learningplatform.sharedkernel.UserId;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Nested;
+import org.junit.jupiter.api.Test;
+import org.springframework.dao.DataIntegrityViolationException;
+
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Set;
+
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+
+/** Accounts, sessions and reset codes in PostgreSQL (SRS 4, 6.1, 7.3, FR-001 to FR-008). */
+class PostgresAccountsStorageTest {
+
+    private static final Instant NOW = Instant.parse("2026-02-01T09:00:00Z");
+
+    private final JdbcUserAccountRepository accounts = new JdbcUserAccountRepository(TestDatabase.jdbc());
+
+    @BeforeEach
+    void startEmpty() {
+        TestDatabase.reset();
+    }
+
+    private UserAccount account(String contact) {
+        return new UserAccount(UserId.generate(), ContactIdentifier.parse(contact), new PasswordHash("hash"), Role.STUDENT, NOW);
+    }
+
+    private UserAccount savedAccount() {
+        UserAccount account = account("amina@example.com");
+        accounts.save(account);
+        return account;
+    }
+
+    @Nested
+    class UserAccounts {
+
+        @Test
+        void aNewAccountComesBackWithEveryField() {
+            UserAccount account = account("amina@example.com");
+
+            accounts.save(account);
+
+            assertThat(accounts.findById(account.id())).get().usingRecursiveComparison().isEqualTo(account);
+        }
+
+        /** FR-004 to FR-006. */
+        @Test
+        void aFullProfileIsKept() {
+            UserAccount account = account("+256772123456");
+            accounts.save(account);
+
+            account.changeDisplayName("Amina");
+            account.selectEducationLevel(EducationLevelId.generate());
+            account.selectPreferredSubjects(Set.of(SubjectId.generate(), SubjectId.generate()));
+            account.changePassword(new PasswordHash("new-hash"));
+            account.assignRole(Role.CONTENT_CREATOR);
+            accounts.save(account);
+
+            assertThat(accounts.findById(account.id())).get().usingRecursiveComparison().isEqualTo(account);
+            assertThat(accounts.findAll()).hasSize(1);
+        }
+
+        @Test
+        void clearingThePreferredSubjectsIsKept() {
+            UserAccount account = account("amina@example.com");
+            account.selectPreferredSubjects(Set.of(SubjectId.generate()));
+            accounts.save(account);
+
+            account.selectPreferredSubjects(Set.of());
+            accounts.save(account);
+
+            assertThat(accounts.findById(account.id())).get().extracting(UserAccount::preferredSubjects).isEqualTo(Set.of());
+        }
+
+        /** FR-008 + assumption A-11. */
+        @Test
+        void aDeletionRequestIsKept() {
+            UserAccount account = savedAccount();
+
+            account.requestDeletion(NOW.plusSeconds(60));
+            accounts.save(account);
+
+            assertThat(accounts.findById(account.id())).get().usingRecursiveComparison().isEqualTo(account);
+        }
+
+        /** FR-001: sign in with an email address or a phone number. */
+        @Test
+        void anAccountIsFoundByItsEmailOrPhoneNumber() {
+            UserAccount byEmail = account("amina@example.com");
+            UserAccount byPhone = account("+256772123456");
+            accounts.save(byEmail);
+            accounts.save(byPhone);
+
+            assertThat(accounts.findByContact(ContactIdentifier.parse("Amina@Example.com"))).get()
+                    .usingRecursiveComparison().isEqualTo(byEmail);
+            assertThat(accounts.findByContact(ContactIdentifier.parse("+256 772-123456"))).get()
+                    .usingRecursiveComparison().isEqualTo(byPhone);
+            assertThat(accounts.findByContact(ContactIdentifier.parse("someone@example.com"))).isEmpty();
+            assertThat(accounts.findAll()).usingRecursiveFieldByFieldElementComparator().containsExactlyInAnyOrder(byEmail, byPhone);
+        }
+
+        /** Assumption A-13: the same address is always one account, even if two sign-ups race. */
+        @Test
+        void aContactBelongsToOneAccountOnly() {
+            accounts.save(account("amina@example.com"));
+
+            assertThatThrownBy(() -> accounts.save(account("amina@example.com")))
+                    .isInstanceOf(DataIntegrityViolationException.class);
+        }
+
+        @Test
+        void anUnknownIdFindsNothing() {
+            assertThat(accounts.findById(UserId.generate())).isEmpty();
+        }
+    }
+
+    /** SRS 7.3, FR-002, FR-007. */
+    @Nested
+    class Sessions {
+
+        private final JdbcSessionRepository sessions = new JdbcSessionRepository(TestDatabase.jdbc());
+
+        @Test
+        void aSessionComesBackWithEveryField() {
+            Session session = new Session("token-1", savedAccount().id(), NOW, NOW.plus(Duration.ofDays(30)));
+
+            sessions.save(session);
+
+            assertThat(sessions.findByToken("token-1")).get().usingRecursiveComparison().isEqualTo(session);
+        }
+
+        @Test
+        void signingOutIsKept() {
+            Session session = new Session("token-1", savedAccount().id(), NOW, NOW.plus(Duration.ofDays(30)));
+            sessions.save(session);
+
+            session.revoke(NOW.plusSeconds(60));
+            sessions.save(session);
+
+            assertThat(sessions.findByToken("token-1")).get().usingRecursiveComparison().isEqualTo(session);
+            assertThat(sessions.findByToken("token-1").orElseThrow().isActiveAt(NOW.plusSeconds(61))).isFalse();
+        }
+
+        @Test
+        void sessionsAreFoundByUser() {
+            UserId amina = savedAccount().id();
+            UserAccount other = account("+256772123456");
+            accounts.save(other);
+            Session phone = new Session("token-1", amina, NOW, NOW.plus(Duration.ofDays(30)));
+            Session laptop = new Session("token-2", amina, NOW, NOW.plus(Duration.ofDays(30)));
+            sessions.save(phone);
+            sessions.save(laptop);
+            sessions.save(new Session("token-3", other.id(), NOW, NOW.plus(Duration.ofDays(30))));
+
+            assertThat(sessions.findByUser(amina)).usingRecursiveFieldByFieldElementComparator().containsExactlyInAnyOrder(phone, laptop);
+        }
+
+        @Test
+        void anUnknownTokenFindsNothing() {
+            assertThat(sessions.findByToken("no-such-token")).isEmpty();
+        }
+    }
+
+    /** FR-003 + assumption A-10. */
+    @Nested
+    class PasswordResetTokens {
+
+        private final JdbcPasswordResetTokenRepository resetTokens = new JdbcPasswordResetTokenRepository(TestDatabase.jdbc());
+
+        @Test
+        void aResetCodeComesBackAndItsUseIsKept() {
+            PasswordResetToken token = new PasswordResetToken("code-1", savedAccount().id(), NOW.plus(Duration.ofHours(1)));
+            resetTokens.save(token);
+            assertThat(resetTokens.findByCode("code-1")).get().usingRecursiveComparison().isEqualTo(token);
+
+            token.markUsed(NOW.plusSeconds(60));
+            resetTokens.save(token);
+
+            assertThat(resetTokens.findByCode("code-1")).get().usingRecursiveComparison().isEqualTo(token);
+            assertThat(resetTokens.findByCode("code-1").orElseThrow().isUsableAt(NOW.plusSeconds(61))).isFalse();
+        }
+
+        @Test
+        void anUnknownCodeFindsNothing() {
+            assertThat(resetTokens.findByCode("no-such-code")).isEmpty();
+        }
+    }
+}

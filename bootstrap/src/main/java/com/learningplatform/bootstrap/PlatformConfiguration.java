@@ -8,19 +8,22 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
+import javax.sql.DataSource;
 import java.time.Clock;
+import java.time.Duration;
 
 /**
  * Hands the use-case services that {@link Platform} builds to Spring, so the REST controllers can receive them.
- * Storage is still in memory, so data is lost on restart. Moving to a database changes only the adapters that
- * {@link Platform} picks.
+ * Data is kept in PostgreSQL (SRS 7.3): the tables are created or updated at start-up, then every module gets
+ * its PostgreSQL adapters. The connection comes from {@code spring.datasource.*} (see application.properties).
  */
 @Configuration(proxyBeanMethods = false)
 class PlatformConfiguration {
 
+    /** In whole microseconds, PostgreSQL's precision, so a time read back equals the time that was saved. */
     @Bean
     Clock clock() {
-        return Clock.systemUTC();
+        return Clock.tick(Clock.systemUTC(), Duration.ofNanos(1_000));
     }
 
     /**
@@ -28,10 +31,11 @@ class PlatformConfiguration {
      * iterations); the HTTP tests lower it so they run fast.
      */
     @Bean
-    Platform platform(Clock clock, Environment environment) {
+    Platform platform(Clock clock, Environment environment, DataSource dataSource) {
         Integer iterations = environment.getProperty("platform.security.password-hash-iterations", Integer.class);
         PasswordHasher hasher = iterations == null ? new Pbkdf2PasswordHasher() : new Pbkdf2PasswordHasher(iterations);
-        return Platform.inMemory(clock, hasher);
+        DatabaseMigrations.migrate(dataSource);
+        return Platform.create(clock, hasher, Storage.postgres(dataSource));
     }
 
     @Bean

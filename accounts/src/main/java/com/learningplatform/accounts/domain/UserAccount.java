@@ -35,6 +35,27 @@ public final class UserAccount {
         this.registeredAt = Objects.requireNonNull(registeredAt, "Registration time must not be null");
     }
 
+    /**
+     * Rebuilds an account read back from storage (SRS 7.3). A deletion time is given exactly when deletion
+     * was requested (FR-008), so a stored account can never come back half-deleted.
+     */
+    public static UserAccount restore(UserId id, ContactIdentifier contact, PasswordHash passwordHash, Role role,
+                                      Instant registeredAt, AccountStatus status, Optional<String> displayName,
+                                      Optional<EducationLevelId> educationLevel, Set<SubjectId> preferredSubjects,
+                                      Optional<Instant> deletionRequestedAt) {
+        Objects.requireNonNull(status, "Account status must not be null");
+        if ((status == AccountStatus.DELETION_REQUESTED) != deletionRequestedAt.isPresent()) {
+            throw new IllegalArgumentException("An account has a deletion time exactly when its deletion was requested");
+        }
+        UserAccount account = new UserAccount(id, contact, passwordHash, role, registeredAt);
+        account.status = status;
+        account.displayName = displayName.orElse(null);
+        account.educationLevel = educationLevel.orElse(null);
+        account.preferredSubjects = Set.copyOf(preferredSubjects);
+        account.deletionRequestedAt = deletionRequestedAt.orElse(null);
+        return account;
+    }
+
     public boolean canSignIn() {
         return status == AccountStatus.ACTIVE;
     }

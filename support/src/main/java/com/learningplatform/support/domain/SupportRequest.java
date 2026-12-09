@@ -38,6 +38,14 @@ public final class SupportRequest {
         }
     }
 
+    /** Rebuilds a request read back from storage, resolved or not (SRS 7.3). {@code relatedResource} may be null. */
+    public static SupportRequest restore(SupportRequestId id, UserId requester, SupportCategory category, String message,
+                                         ResourceRef relatedResource, Instant submittedAt, Optional<Resolution> resolution) {
+        SupportRequest request = new SupportRequest(id, requester, category, message, relatedResource, submittedAt);
+        request.resolution = resolution.orElse(null);
+        return request;
+    }
+
     public void resolve(UserId resolvedBy, String note, Instant now) {
         if (resolution != null) {
             throw new IllegalStateException("Support request " + id.value() + " is already resolved");

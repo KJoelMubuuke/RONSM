@@ -44,6 +44,33 @@ public final class Purchase {
         }
     }
 
+    /**
+     * Rebuilds a purchase read back from storage (SRS 7.3). Refuses a state the payment flow of
+     * assumption A-21 cannot reach: past INITIATED there is a transaction reference (a cancel may come
+     * before it), and there is a completion time exactly when the payment completed, refunded or not.
+     */
+    public static Purchase restore(PurchaseId id, UserId buyer, ResourceRef resource, Money price, PaymentMethod method,
+                                   Instant initiatedAt, PaymentStatus status, Optional<String> transactionReference,
+                                   Instant updatedAt, Optional<Instant> completedAt) {
+        Objects.requireNonNull(status, "status must not be null");
+        boolean needsReference = status != PaymentStatus.INITIATED && status != PaymentStatus.CANCELLED;
+        if (needsReference && transactionReference.isEmpty()
+                || status == PaymentStatus.INITIATED && transactionReference.isPresent()) {
+            throw new IllegalArgumentException("A %s purchase %s a transaction reference".formatted(
+                    status, needsReference ? "needs" : "cannot have"));
+        }
+        boolean completed = status == PaymentStatus.COMPLETED || status == PaymentStatus.REFUNDED;
+        if (completed != completedAt.isPresent()) {
+            throw new IllegalArgumentException("A purchase has a completion time exactly when its payment completed");
+        }
+        Purchase purchase = new Purchase(id, buyer, resource, price, method, initiatedAt);
+        purchase.status = status;
+        purchase.transactionReference = transactionReference.orElse(null);
+        purchase.updatedAt = Objects.requireNonNull(updatedAt, "time must not be null");
+        purchase.completedAt = completedAt.orElse(null);
+        return purchase;
+    }
+
     /** The payment flow has started at the provider and gave this reference (FR-050). */
     public void recordTransaction(String reference, Instant now) {
         Objects.requireNonNull(reference, "transaction reference must not be null");

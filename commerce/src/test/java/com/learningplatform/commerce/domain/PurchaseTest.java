@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -134,5 +135,48 @@ class PurchaseTest {
 
         assertTrue(error.getMessage().contains("INITIATED") && error.getMessage().contains("REFUNDED"),
                 error.getMessage());
+    }
+
+    /** SRS 7.3, 12.3: a purchase read back from storage keeps its payment state, and the rules still apply. */
+    @Test
+    void aStoredPurchaseIsRestoredWithItsPaymentState() {
+        PurchaseId id = PurchaseId.generate();
+
+        Purchase purchase = Purchase.restore(id, BUYER, GUIDE, PRICE, PaymentMethod.MOBILE_MONEY, NOW,
+                PaymentStatus.COMPLETED, Optional.of("MM-1"), LATER, Optional.of(LATER));
+
+        assertEquals(id, purchase.id());
+        assertEquals(BUYER, purchase.buyer());
+        assertEquals(GUIDE, purchase.resource());
+        assertEquals(PRICE, purchase.price());
+        assertEquals(PaymentMethod.MOBILE_MONEY, purchase.method());
+        assertEquals(NOW, purchase.initiatedAt());
+        assertEquals(PaymentStatus.COMPLETED, purchase.status());
+        assertEquals(Optional.of("MM-1"), purchase.transactionReference());
+        assertEquals(LATER, purchase.updatedAt());
+        assertEquals(Optional.of(LATER), purchase.completedAt());
+        assertFalse(purchase.isOpen());
+        assertThrows(IllegalStateException.class, () -> purchase.complete(LATER)); // FR-070: never twice
+        purchase.refund(LATER);
+        assertEquals(PaymentStatus.REFUNDED, purchase.status());
+    }
+
+    /** Assumption A-21: a stored purchase can never come back in a state the payment flow cannot reach. */
+    @Test
+    void impossibleStoredPaymentStatesAreRefused() {
+        // Past INITIATED there is a transaction reference; a cancel may come before or after it.
+        assertThrows(IllegalArgumentException.class, () -> restore(PaymentStatus.PENDING, Optional.empty(), Optional.empty()));
+        assertThrows(IllegalArgumentException.class, () -> restore(PaymentStatus.INITIATED, Optional.of("MM-1"), Optional.empty()));
+        assertEquals(PaymentStatus.CANCELLED, restore(PaymentStatus.CANCELLED, Optional.empty(), Optional.empty()).status());
+        assertEquals(PaymentStatus.CANCELLED, restore(PaymentStatus.CANCELLED, Optional.of("MM-1"), Optional.empty()).status());
+        // A completion time exactly when the payment completed (and stays after a refund).
+        assertThrows(IllegalArgumentException.class, () -> restore(PaymentStatus.COMPLETED, Optional.of("MM-1"), Optional.empty()));
+        assertThrows(IllegalArgumentException.class, () -> restore(PaymentStatus.FAILED, Optional.of("MM-1"), Optional.of(LATER)));
+        assertEquals(PaymentStatus.REFUNDED, restore(PaymentStatus.REFUNDED, Optional.of("MM-1"), Optional.of(LATER)).status());
+    }
+
+    private static Purchase restore(PaymentStatus status, Optional<String> reference, Optional<Instant> completedAt) {
+        return Purchase.restore(PurchaseId.generate(), BUYER, GUIDE, PRICE, PaymentMethod.MOBILE_MONEY, NOW,
+                status, reference, LATER, completedAt);
     }
 }

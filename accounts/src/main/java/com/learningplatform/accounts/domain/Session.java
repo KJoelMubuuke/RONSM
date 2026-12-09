@@ -4,6 +4,7 @@ import com.learningplatform.sharedkernel.UserId;
 
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Optional;
 
 /** A signed-in session (FR-002, FR-007, SRS 7.3). It ends when it expires or is revoked. */
 public final class Session {
@@ -24,6 +25,13 @@ public final class Session {
         }
     }
 
+    /** Rebuilds a session read back from storage, signed out or not (SRS 7.3, FR-007). */
+    public static Session restore(String token, UserId user, Instant issuedAt, Instant expiresAt, Optional<Instant> revokedAt) {
+        Session session = new Session(token, user, issuedAt, expiresAt);
+        session.revokedAt = revokedAt.orElse(null);
+        return session;
+    }
+
     public boolean isActiveAt(Instant now) {
         return revokedAt == null && now.isBefore(expiresAt);
     }
@@ -42,7 +50,15 @@ public final class Session {
         return user;
     }
 
+    public Instant issuedAt() {
+        return issuedAt;
+    }
+
     public Instant expiresAt() {
         return expiresAt;
+    }
+
+    public Optional<Instant> revokedAt() {
+        return Optional.ofNullable(revokedAt);
     }
 }
