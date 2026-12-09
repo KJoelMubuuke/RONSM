@@ -129,6 +129,12 @@
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.5.2</version>
                 </plugin>
+                <!-- Pinned: Maven 3.8's default (2.4) is old and not needed elsewhere; `mvn package` uses it. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>3.5.1</version>
+                </plugin>
                 <!-- Packages bootstrap as one runnable jar and adds `mvn spring-boot:run`. -->
                 <plugin>
                     <groupId>org.springframework.boot</groupId>
