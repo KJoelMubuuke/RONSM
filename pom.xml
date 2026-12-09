@@ -35,10 +35,20 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!-- The JUnit version Spring Boot 4.1 is built and tested with, so every module tests on the same one. -->
         <junit.version>6.0.3</junit.version>
+        <!-- Used only by the outer modules (rest-api, bootstrap); domain and use cases stay plain Java. -->
+        <spring-boot.version>4.1.3</spring-boot.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Versions of Spring and the libraries it uses, tested together by the Spring Boot team. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.learningplatform</groupId>
                 <artifactId>shared-kernel</artifactId>
@@ -111,6 +121,12 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.5.2</version>
+                </plugin>
+                <!-- Packages bootstrap as one runnable jar and adds `mvn spring-boot:run`. -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>
