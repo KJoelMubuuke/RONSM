@@ -1,5 +1,6 @@
 package com.learningplatform.bootstrap.http;
 
+import com.learningplatform.accounts.infrastructure.InMemoryMessageSender.SentMessage;
 import com.learningplatform.bootstrap.http.Http.Reply;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -129,6 +130,60 @@ class AuthenticationApiTest extends ApiTest {
 
             assertEquals(204, http.post("/api/auth/sign-out", null, token).status());
             assertEquals(401, http.get("/api/auth/session", token).status());
+        }
+    }
+
+    @Nested
+    class PasswordReset {
+
+        private static final String NEW_PASSWORD = "a-brand-new-password";
+
+        @Test
+        void askingForAResetLooksTheSameWhetherOrNotTheContactExists() { // A-10
+            assertEquals(202, http.post("/api/auth/password-reset", Map.of("contact", registered())).status());
+            assertEquals(202, http.post("/api/auth/password-reset", Map.of("contact", newContact())).status());
+        }
+
+        @Test
+        void theCodeSentToTheUserSetsANewPassword() { // FR-003
+            String contact = registered();
+            http.post("/api/auth/password-reset", Map.of("contact", contact));
+
+            Reply reply = http.post("/api/auth/password-reset/confirm",
+                    Map.of("code", codeSentTo(contact), "newPassword", NEW_PASSWORD));
+
+            assertEquals(204, reply.status());
+            assertEquals(401, http.post("/api/auth/sign-in", Map.of("contact", contact, "password", PASSWORD)).status());
+            signIn(contact, NEW_PASSWORD);
+        }
+
+        @Test
+        void aNewPasswordEndsEveryExistingSession() { // FR-003
+            String contact = registered();
+            String oldToken = signIn(contact);
+            http.post("/api/auth/password-reset", Map.of("contact", contact));
+
+            http.post("/api/auth/password-reset/confirm", Map.of("code", codeSentTo(contact), "newPassword", NEW_PASSWORD));
+
+            assertEquals(401, http.get("/api/auth/session", oldToken).status());
+        }
+
+        @Test
+        void aWrongCodeIsRejected() {
+            Reply reply = http.post("/api/auth/password-reset/confirm",
+                    Map.of("code", "not-a-real-code", "newPassword", NEW_PASSWORD));
+
+            assertEquals(401, reply.status());
+        }
+
+        /** Reads the code from the last message sent to the contact (the email/SMS stand-in, SRS 15). */
+        private String codeSentTo(String contact) {
+            SentMessage message = platform.messages().sent().stream()
+                    .filter(sent -> sent.to().equals(contact))
+                    .reduce((earlier, later) -> later)
+                    .orElseThrow();
+            String text = message.text();
+            return text.substring("Your password reset code is ".length(), text.indexOf(". It expires"));
         }
     }
 }
