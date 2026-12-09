@@ -58,4 +58,23 @@ class NotificationTest {
         assertFalse(NotificationCategory.ACCOUNT_SECURITY.isPromotional());
         assertFalse(NotificationCategory.PURCHASED_RESOURCE_CHANGE.isPromotional());
     }
+
+    /** SRS 7.3, 10.1: a notification read back from storage keeps whether, and when, it was read. */
+    @Test
+    void aStoredNotificationIsRestoredWithItsReadTime() {
+        NotificationId id = NotificationId.generate();
+
+        Notification read = Notification.restore(id, USER, NotificationCategory.ANNOUNCEMENT, "Maintenance",
+                "The app is offline on Sunday", null, NOW, Optional.of(LATER));
+        Notification unread = Notification.restore(NotificationId.generate(), USER, NotificationCategory.ANNOUNCEMENT,
+                "Maintenance", "The app is offline on Sunday", null, NOW, Optional.empty());
+
+        assertEquals(id, read.id());
+        assertEquals("Maintenance", read.title());
+        assertTrue(read.isRead());
+        assertEquals(Optional.of(LATER), read.readAt());
+        read.markRead(LATER.plusSeconds(60));
+        assertEquals(Optional.of(LATER), read.readAt()); // the first read time is kept
+        assertFalse(unread.isRead());
+    }
 }
