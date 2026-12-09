@@ -1,6 +1,6 @@
-# Academic Learning Platform: backend
+# Academic Learning Platform
 
-The backend of a mobile learning platform for secondary-school students. Students watch recorded
+The backend and web screens of a mobile learning platform for secondary-school students. Students watch recorded
 lessons, read academic materials and download **free examination question papers**. They can buy
 **premium worked-solution guides** for those papers. Teachers upload content, and administrators review,
 publish and price it.
@@ -17,6 +17,9 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
 - **PostgreSQL**, one schema per module, created and updated by Flyway at start-up. Data survives a restart
   (SRS 7.3). The business rules only see interfaces (ports), so they run in memory in their own tests.
 - **One transaction per HTTP request**: a request that fails part-way keeps none of its changes.
+- **Web screens** in [frontend/](frontend/README.md): the 70 screens of the approved Stitch design, one folder per
+  module, built test-first with the same layers (89 tests, `node --test`). The account screens call the API; the
+  others show the design until their modules get endpoints.
 
 ## Quick start
 
@@ -97,6 +100,7 @@ support         guide-error reports, payment problems, feedback
 notifications   inbox, push, promotional opt-in, announcements
 rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts so far)
 bootstrap       wires everything together (Platform) and starts the server; end-to-end, HTTP and architecture tests
+frontend        the web screens (not a Maven module): see frontend/README.md
 ```
 
 Each module folder has its own `README.md` saying what it does and which SRS sections it covers.
@@ -148,13 +152,15 @@ SeededCurriculum curriculum = CurriculumSeed.ugandaSecondary(platform.curriculum
 | [docs/architecture.md](docs/architecture.md) | Structure, the reasons for it, storage and transactions, and how to extend it (REST, real payments) |
 | [docs/TDD.md](docs/TDD.md) | How the code was test-driven, the red and green log per module, and a catalogue of every test by module |
 | [docs/traceability.md](docs/traceability.md) | FR-001 … FR-072: where each is implemented and which test checks it |
+| [frontend/README.md](frontend/README.md) | The web screens: how to run and test them, which ones call the API, how they are built |
+| [frontend/docs/screens.md](frontend/docs/screens.md) | Every screen with its SRS references and whether it is live |
 | [docs/assumptions.md](docs/assumptions.md) | Every decision the SRS left open (A-01 … A-34), each with its reason and test |
 
 ## Not built yet
 
 These are outside this stage by design. Each has an interface ready:
 
-- REST endpoints for the modules after accounts
+- REST endpoints for the modules after accounts, and the screens that use them (they show the design until then)
 - real payment providers (`PaymentGateway`)
 - file and video storage (`StorageReference`)
 - Firebase push (`PushSender`)

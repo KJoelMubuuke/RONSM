@@ -119,6 +119,25 @@ Notes, so the record is complete:
 - **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (459). The catalogue
   below counts test methods (429).
 
+## The web screens (frontend)
+
+The frontend was test-driven the same way, with `node --test` (no test library). Red is the run before the
+code existed; green is the run after.
+
+| Slice | Red (before the code) | Green |
+|---|---|---|
+| HTTP client, session store, account use cases, API adapter | 6 test files fail: `ERR_MODULE_NOT_FOUND` for `src/shared/http.js`, `src/shared/session.js`, `src/accounts/…` | 47 tests, 0 failures |
+| Server: static files, `/api` passed to the REST API | `ERR_MODULE_NOT_FOUND` for `server.js` | 53 tests, 0 failures |
+| Architecture rules | 3 of 9 fail: no module folders, no screens, no `docs/screens.md` | 62 tests, 0 failures after the screens were added |
+| Account screen binders, fake DOM, guard | 2 test files fail: `ERR_MODULE_NOT_FOUND` for `src/shared/ui/screens.js` and `src/accounts/ui/…` | 87 tests, 0 failures |
+| Roles shown in words | 1 fails: expected `Content creator`, got `CONTENT_CREATOR` | 88 tests, 0 failures |
+| Account forms use POST | written after a live check showed the risk; failed on the forms without `method` until they got it | 89 tests, 0 failures |
+
+A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
+Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,
+staff sign-in, a role change taking effect, account deletion with its confirmation, and the administrators'
+deletion list. The only browser error was a missing favicon.
+
 ## Test catalogue
 
 Generated from the test sources. Each line is one test method; brackets hold the SRS section,

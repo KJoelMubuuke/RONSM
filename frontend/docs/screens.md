@@ -1,9 +1,10 @@
 # Screens and the SRS
 
 Every screen of the Stitch design, the module it belongs to, the SRS requirements it serves, and whether it
-talks to the REST API yet. **Live** screens call the API. **Design** screens show the approved design with
-sample content; each becomes live when its module gets REST endpoints. `test/architecture.test.js` checks that
-this list and the screens in `src/` match.
+talks to the REST API yet. **Live** screens call the API. **Design** screens show the approved layout under a
+preview notice: their tables are empty and the sample people are gone, but cards (lessons, guides, papers) still
+show the design's sample titles. Each becomes live when its module gets REST endpoints.
+`test/architecture.test.js` checks that this list and the screens in `src/` match.
 
 ## Accounts (SRS 6.1)
 

@@ -110,6 +110,24 @@ HTTP request ──► rest-api controller ──► application service ──�
                                               └──► port ◄── infrastructure adapter (chosen in Platform)
 ```
 
+### The web screens (frontend)
+
+`frontend/` holds the web screens. It is not a Maven module: plain HTML and JavaScript modules, tested with
+`node --test`, with no packages. It follows the same rules as the backend:
+
+- **One folder per business module** (`frontend/src/accounts`, `content`, `commerce`, …) plus `shared/`. No
+  module imports another.
+- **The same layers inside a module.** `application/` holds the use cases. They take their ports (the module's
+  API adapter, the session store) as parameters and never touch the browser or HTTP. `infrastructure/` holds the
+  adapter for the module's REST endpoints, built on the one HTTP client in `shared/http.js`. `ui/` binds the
+  screens to the use cases. `pages/` holds the module's screens.
+- **One composition root per module** (`accounts/ui/accounts.js`) joins the use cases to the browser.
+- **Tested the same way.** Use cases run against fakes, and screen binders against a small fake DOM.
+  `frontend/test/architecture.test.js` checks the dependency rules, as `ArchitectureTest` does here.
+
+`frontend/server.js` serves the screens and passes `/api/…` to the REST API, so the API needs no CORS settings.
+See [frontend/README.md](../frontend/README.md).
+
 ### Storage: PostgreSQL
 
 Data is kept in PostgreSQL, so nothing is lost when the server restarts (SRS 7.3).
