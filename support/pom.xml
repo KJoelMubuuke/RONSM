@@ -23,5 +23,10 @@
             <groupId>com.learningplatform</groupId>
             <artifactId>content</artifactId>
         </dependency>
+        <!-- Infrastructure only: the PostgreSQL adapter. Domain and use cases stay plain Java (ArchitectureTest). -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jdbc</artifactId>
+        </dependency>
     </dependencies>
 </project>
