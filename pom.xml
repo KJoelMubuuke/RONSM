@@ -27,6 +27,8 @@
         <module>learning</module>
         <module>support</module>
         <module>notifications</module>
+        <!-- Outer layer: HTTP adapter, then the composition root that starts everything. -->
+        <module>rest-api</module>
         <module>bootstrap</module>
     </modules>
 
@@ -92,6 +94,11 @@
             <dependency>
                 <groupId>com.learningplatform</groupId>
                 <artifactId>notifications</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.learningplatform</groupId>
+                <artifactId>rest-api</artifactId>
                 <version>${project.version}</version>
             </dependency>
         </dependencies>

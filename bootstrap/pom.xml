@@ -51,5 +51,9 @@
             <groupId>com.learningplatform</groupId>
             <artifactId>notifications</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.learningplatform</groupId>
+            <artifactId>rest-api</artifactId>
+        </dependency>
     </dependencies>
 </project>

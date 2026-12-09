@@ -55,7 +55,7 @@ class DependencyStabilityTest {
 
     @Test
     void everyModuleWasRead() {
-        assertEquals(10, USES.size(), USES.keySet().toString());
+        assertEquals(11, USES.size(), USES.keySet().toString());
     }
 
     @Test
