@@ -31,6 +31,14 @@ public final class Notification {
         this.createdAt = Objects.requireNonNull(createdAt, "time must not be null");
     }
 
+    /** Rebuilds a notification read back from storage, read or not (SRS 7.3). {@code about} may be null. */
+    public static Notification restore(NotificationId id, UserId recipient, NotificationCategory category, String title,
+                                       String body, ResourceRef about, Instant createdAt, Optional<Instant> readAt) {
+        Notification notification = new Notification(id, recipient, category, title, body, about, createdAt);
+        notification.readAt = readAt.orElse(null);
+        return notification;
+    }
+
     private static String requireText(String value, String what) {
         Objects.requireNonNull(value, what + " must not be null");
         if (value.isBlank()) {
