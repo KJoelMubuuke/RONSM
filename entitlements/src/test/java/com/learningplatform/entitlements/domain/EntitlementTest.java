@@ -6,8 +6,10 @@ import com.learningplatform.sharedkernel.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.time.Instant;
+import java.util.Optional;
 import java.util.UUID;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,5 +39,29 @@ class EntitlementTest {
         assertThrows(NullPointerException.class, () -> new Entitlement(null, GUIDE, "purchase-1", NOW));
         assertThrows(NullPointerException.class, () -> new Entitlement(UserId.generate(), null, "purchase-1", NOW));
         assertThrows(IllegalArgumentException.class, () -> new Entitlement(UserId.generate(), GUIDE, " ", NOW));
+    }
+
+    @Test
+    void aRevokedEntitlementTellsWhenItWasRevoked() {
+        Entitlement entitlement = new Entitlement(UserId.generate(), GUIDE, "purchase-1", NOW);
+        assertEquals(Optional.empty(), entitlement.revokedAt());
+
+        entitlement.revoke(NOW.plusSeconds(60));
+
+        assertEquals(Optional.of(NOW.plusSeconds(60)), entitlement.revokedAt());
+    }
+
+    /** SRS 7.3: access is recovered after a restart, and a refund (FR-072) stays in force. */
+    @Test
+    void aStoredEntitlementCanBeRestoredWithItsRevocation() {
+        UserId user = UserId.generate();
+
+        Entitlement revoked = Entitlement.restore(user, GUIDE, "purchase-1", NOW, Optional.of(NOW.plusSeconds(60)));
+        Entitlement active = Entitlement.restore(user, GUIDE, "purchase-2", NOW, Optional.empty());
+
+        assertFalse(revoked.isActive());
+        assertEquals(Optional.of(NOW.plusSeconds(60)), revoked.revokedAt());
+        assertTrue(active.isActive());
+        assertEquals("purchase-2", active.sourceReference());
     }
 }
