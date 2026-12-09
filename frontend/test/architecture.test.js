@@ -107,6 +107,14 @@ test('every link, form and script of every screen points at a file that exists',
   }
 });
 
+test('forms that the account screens send use POST, so a password never ends up in an address', () => {
+  for (const page of pages) {
+    for (const [form] of readFileSync(page, 'utf8').matchAll(/<form\b[^>]*\sdata-form=[^>]*>/g)) {
+      assert.match(form, /\smethod="post"/, `${relative(SRC, page)}: ${form.slice(0, 60)}`);
+    }
+  }
+});
+
 test('docs/screens.md traces every screen to the SRS, and lists no screen that is not there', () => {
   const doc = readFileSync(join(FRONTEND, 'docs', 'screens.md'), 'utf8');
   const listed = [...doc.matchAll(/\]\((\.\.\/src\/[^)]+\.html)\)/g)].map(m => resolve(FRONTEND, 'docs', m[1])).sort();

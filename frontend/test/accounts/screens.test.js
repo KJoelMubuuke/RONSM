@@ -82,11 +82,21 @@ test('FR-004: the account screen shows the signed-in user, as text and never as 
   const avatar = el('div', { 'data-field': 'initials' });
   const doc = fakeDocument(name, contact, avatar);
 
-  showAccount(doc, { displayName: '<b>Sarah</b> Kiconco', contact: 'sarah@student.ug', role: 'STUDENT' });
+  showAccount(doc, { displayName: 'Sarah Kiconco<script>', contact: 'sarah@student.ug', role: 'STUDENT' });
 
-  assert.equal(name.textContent, '<b>Sarah</b> Kiconco');
+  assert.equal(name.textContent, 'Sarah Kiconco<script>');
   assert.equal(contact.textContent, 'sarah@student.ug');
   assert.equal(avatar.textContent, 'SK');
+});
+
+test('FR-009: the role is shown in words', () => {
+  const role = el('span', { 'data-field': 'role' });
+
+  showAccount(fakeDocument(role), { displayName: 'Grace', contact: 'grace@ronsm.ug', role: 'CONTENT_CREATOR' });
+  assert.equal(role.textContent, 'Content creator');
+
+  showAccount(fakeDocument(role), { displayName: 'Grace', contact: 'grace@ronsm.ug', role: 'ADMINISTRATOR' });
+  assert.equal(role.textContent, 'Administrator');
 });
 
 test('FR-004: an account with no display name shows its contact instead', () => {
