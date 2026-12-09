@@ -23,6 +23,21 @@ Status values:
 | FR-008 | Request account deletion | `ProfileService.requestAccountDeletion` | `requestingDeletionEndsSessionsAndBlocksSignIn` | Done |
 | FR-009 | Role-based permissions | `Actor.requireAnyOf`, used in every service | `ActorTest`, every "only administrators…" test | Done |
 
+Over HTTP, the same requirements are reached through the REST API ([rest-api/README.md](../rest-api/README.md)).
+These tests start the real server:
+
+| FR | Endpoint | HTTP test |
+|---|---|---|
+| FR-001 | `POST /api/auth/register` | `AuthenticationApiTest.Registration` |
+| FR-002 | `POST /api/auth/sign-in`, `GET /api/auth/session` | `AuthenticationApiTest.SignInAndSessions` |
+| FR-003 | `POST /api/auth/password-reset`, `…/confirm` | `AuthenticationApiTest.PasswordReset` |
+| FR-004 | `PUT /api/me/display-name` | `theStudentChangesTheirDisplayName` |
+| FR-005 | `PUT /api/me/education-level` | `theStudentSelectsTheirClass`, `onlyLevelsTheCurriculumOffersCanBeSelected` |
+| FR-006 | `PUT /api/me/preferred-subjects` | `theStudentChoosesPreferredSubjects` |
+| FR-007 | `POST /api/auth/sign-out` | `signingOutEndsTheSession` |
+| FR-008 | `DELETE /api/me`, `GET /api/admin/deletion-requests` | `askingToDeleteTheAccountClosesItAtOnce`, `administratorsSeeWhoAskedForTheirAccountToBeDeleted` |
+| FR-009 | `PUT /api/admin/users/{userId}/role`; 403 for a role that is not allowed | `UserAdminApiTest` |
+
 ## 6.2 Recorded lessons
 
 | FR | Requirement | Where | Tested by | Status |

@@ -27,17 +27,30 @@
         <module>learning</module>
         <module>support</module>
         <module>notifications</module>
+        <!-- Outer layer: HTTP adapter, then the composition root that starts everything. -->
+        <module>rest-api</module>
         <module>bootstrap</module>
     </modules>
 
     <properties>
         <maven.compiler.release>21</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <junit.version>5.11.4</junit.version>
+        <!-- The JUnit version Spring Boot 4.1 is built and tested with, so every module tests on the same one. -->
+        <junit.version>6.0.3</junit.version>
+        <!-- Used only by the outer modules (rest-api, bootstrap); domain and use cases stay plain Java. -->
+        <spring-boot.version>4.1.3</spring-boot.version>
     </properties>
 
     <dependencyManagement>
         <dependencies>
+            <!-- Versions of Spring and the libraries it uses, tested together by the Spring Boot team. -->
+            <dependency>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-dependencies</artifactId>
+                <version>${spring-boot.version}</version>
+                <type>pom</type>
+                <scope>import</scope>
+            </dependency>
             <dependency>
                 <groupId>com.learningplatform</groupId>
                 <artifactId>shared-kernel</artifactId>
@@ -83,6 +96,11 @@
                 <artifactId>notifications</artifactId>
                 <version>${project.version}</version>
             </dependency>
+            <dependency>
+                <groupId>com.learningplatform</groupId>
+                <artifactId>rest-api</artifactId>
+                <version>${project.version}</version>
+            </dependency>
         </dependencies>
     </dependencyManagement>
 
@@ -110,6 +128,18 @@
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-surefire-plugin</artifactId>
                     <version>3.5.2</version>
+                </plugin>
+                <!-- Pinned: Maven 3.8's default (2.4) is old and not needed elsewhere; `mvn package` uses it. -->
+                <plugin>
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-jar-plugin</artifactId>
+                    <version>3.5.1</version>
+                </plugin>
+                <!-- Packages bootstrap as one runnable jar and adds `mvn spring-boot:run`. -->
+                <plugin>
+                    <groupId>org.springframework.boot</groupId>
+                    <artifactId>spring-boot-maven-plugin</artifactId>
+                    <version>${spring-boot.version}</version>
                 </plugin>
             </plugins>
         </pluginManagement>

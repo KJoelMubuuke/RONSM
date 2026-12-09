@@ -12,7 +12,7 @@
 
     <artifactId>bootstrap</artifactId>
     <name>Bootstrap</name>
-    <description>Composition root: wires every module with in-memory adapters; end-to-end journeys and architecture tests.</description>
+    <description>Composition root: wires every module and starts the system as a Spring Boot application; end-to-end journeys, HTTP and architecture tests.</description>
 
     <dependencies>
         <dependency>
@@ -51,5 +51,34 @@
             <groupId>com.learningplatform</groupId>
             <artifactId>notifications</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.learningplatform</groupId>
+            <artifactId>rest-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <!-- `mvn package` turns bootstrap into one runnable jar: java -jar bootstrap/target/bootstrap-*.jar -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <mainClass>com.learningplatform.bootstrap.LearningPlatformApplication</mainClass>
+                </configuration>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>repackage</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

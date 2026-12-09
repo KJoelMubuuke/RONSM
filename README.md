@@ -10,9 +10,12 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
 
 - **Plain Java 21 + Maven**, organised as a **modular monolith** following **DDD**, **Clean Architecture**,
   **SOLID** and the **component principles**.
-- **Built test-first (TDD).** 337 tests run in seconds. See [docs/TDD.md](docs/TDD.md).
-- **No framework, database or HTTP yet.** Storage is in memory behind interfaces (ports), so those can be
-  added later without touching the business rules.
+- **Built test-first (TDD).** 370 tests: the business rules run in seconds, and 32 HTTP tests start the real
+  server. See [docs/TDD.md](docs/TDD.md).
+- **REST API on Spring Boot 4.1**, in two outer modules only (`rest-api`, `bootstrap`). The business modules
+  stay plain Java.
+- **No database yet.** Storage is in memory behind interfaces (ports), so a database can be added later
+  without touching the business rules. Data is lost when the server stops.
 
 ## Quick start
 
@@ -22,6 +25,28 @@ Requirements: JDK 21 and Maven 3.8 or later.
 mvn test                     # build every module and run all tests
 mvn -pl commerce -am test    # one module (plus what it depends on)
 ```
+
+## Run the API
+
+```bash
+mvn -DskipTests package
+PLATFORM_SETUP_ADMINISTRATOR_CONTACT=admin@example.com \
+PLATFORM_SETUP_ADMINISTRATOR_PASSWORD='choose-a-strong-password' \
+java -jar bootstrap/target/bootstrap-0.1.0-SNAPSHOT.jar
+```
+
+The API listens on http://localhost:8080 (change it with `--server.port=9090`). On first run it creates
+that administrator and seeds the curriculum (S1–S6, four subjects).
+
+```bash
+curl -X POST localhost:8080/api/auth/register -H 'Content-Type: application/json' \
+     -d '{"contact":"amina@example.com","password":"amina-pass-1"}'
+curl -X POST localhost:8080/api/auth/sign-in -H 'Content-Type: application/json' \
+     -d '{"contact":"amina@example.com","password":"amina-pass-1"}'     # returns a token
+curl localhost:8080/api/me -H 'Authorization: Bearer <token>'
+```
+
+Every endpoint and error status is listed in [rest-api/README.md](rest-api/README.md).
 
 ## Project structure
 
@@ -37,7 +62,8 @@ commerce        purchases, payment verification, transaction history, refunds, s
 learning        viewing history, resume position, completion, saved items, dashboard
 support         guide-error reports, payment problems, feedback
 notifications   inbox, push, promotional opt-in, announcements
-bootstrap       wires everything together (Platform); end-to-end and architecture tests
+rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts so far)
+bootstrap       wires everything together (Platform) and starts the server; end-to-end, HTTP and architecture tests
 ```
 
 Each module folder has its own `README.md` saying what it does and which SRS sections it covers.
@@ -94,11 +120,10 @@ SeededCurriculum curriculum = CurriculumSeed.ugandaSecondary(platform.curriculum
 
 These are outside this stage by design. Each has an interface ready:
 
-- REST API
+- REST endpoints for the modules after accounts
 - database
 - real payment providers (`PaymentGateway`)
 - file and video storage (`StorageReference`)
 - Firebase push (`PushSender`)
-- Spring Boot
 
 The open business decisions are listed at the end of [docs/assumptions.md](docs/assumptions.md).
