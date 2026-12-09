@@ -8,9 +8,9 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
+import javax.sql.DataSource;
 import java.time.Clock;
 import java.time.Duration;
-import javax.sql.DataSource;
 
 /**
  * Hands the use-case services that {@link Platform} builds to Spring, so the REST controllers can receive them.

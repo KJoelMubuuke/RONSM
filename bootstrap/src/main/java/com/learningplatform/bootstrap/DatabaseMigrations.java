@@ -2,8 +2,8 @@ package com.learningplatform.bootstrap;
 
 import org.flywaydb.core.Flyway;
 
-import java.util.List;
 import javax.sql.DataSource;
+import java.util.List;
 
 /**
  * Creates and updates the tables. Each module owns one PostgreSQL schema, named after it, with its own Flyway
