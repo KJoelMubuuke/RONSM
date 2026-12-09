@@ -82,17 +82,41 @@ class ArchitectureTest {
         assertFalse(SOURCES.isEmpty(), "No sources found under " + ProjectLayout.root());
     }
 
-    /** Component boundaries: a module sees only the api package of another module. Bootstrap wires everything, so it is exempt. */
+    /**
+     * Component boundaries: a module sees only the api package of another module. Bootstrap wires everything, so it
+     * is exempt; the REST adapter has its own, narrower rule below.
+     */
     @Test
     void modulesUseEachOtherOnlyThroughTheirApiPackages() {
         assertEquals(List.of(), violations((file, imported) -> {
-            if (!imported.startsWith(BASE) || file.module().equals("bootstrap")) {
+            if (!imported.startsWith(BASE) || file.module().equals("bootstrap") || file.module().equals("restapi")) {
                 return false;
             }
             String other = moduleOf(imported);
             boolean sameModule = other.equals(file.module());
             boolean sharedKernel = other.equals("sharedkernel");
             return !sameModule && !sharedKernel && !imported.startsWith(BASE + other + ".api.");
+        }));
+    }
+
+    /**
+     * The REST adapter only drives use cases: it may call a module's application services and their commands and
+     * views, and use its api types, but never its domain objects, its ports or its adapters.
+     */
+    @Test
+    void theRestApiCallsUseCasesOnly() {
+        assertEquals(List.of(), violations((file, imported) -> {
+            if (!file.module().equals("restapi") || !imported.startsWith(BASE)) {
+                return false;
+            }
+            String other = moduleOf(imported);
+            if (other.equals("restapi") || other.equals("sharedkernel")) {
+                return false;
+            }
+            boolean api = imported.startsWith(BASE + other + ".api.");
+            boolean useCase = imported.startsWith(BASE + other + ".application.")
+                    && !imported.startsWith(BASE + other + ".application.port.");
+            return !api && !useCase;
         }));
     }
 
