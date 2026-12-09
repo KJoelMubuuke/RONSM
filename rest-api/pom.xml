@@ -14,6 +14,11 @@
     <name>REST API</name>
     <description>HTTP adapter: turns JSON requests into use-case calls, and results or errors into JSON responses.</description>
 
+    <properties>
+        <!-- Keeps parameter names in the class files, so Spring can match {userId} in a path to a method parameter. -->
+        <maven.compiler.parameters>true</maven.compiler.parameters>
+    </properties>
+
     <dependencies>
         <dependency>
             <groupId>com.learningplatform</groupId>
