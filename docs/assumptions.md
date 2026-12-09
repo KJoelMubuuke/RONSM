@@ -38,7 +38,7 @@ Each table has these columns:
 | A-10 | A password-reset code works once and expires, 1 hour by default. Asking for a reset for an unknown contact sends nothing and returns no error. | FR-003. Without the silence rule, the reset form would reveal who has an account. | `AuthenticationServiceTest.PasswordReset` |
 | A-11 | Requesting deletion closes the account at once: sign-in is refused and sessions end. The actual erasure is an administrator process. | FR-008. SRS 16.3 leaves retention open. | `ProfileServiceTest.AccountDeletion` |
 | A-12 | Self-registration always creates a student. Administrators give other roles. The first administrator is created once, at setup. | FR-009, SRS 4. | `selfRegisteredAccountsAreStudents`, `onlyOneFirstAdministratorCanBeCreated` |
-| A-13 | Email addresses are compared in lower case. Each email address or phone number has one account. | FR-001. | `aContactCanOnlyBeRegisteredOnce` |
+| A-13 | Email addresses are compared in lower case. Each email address or phone number has one account. | FR-001. | `aContactCanOnlyBeRegisteredOnce`, `aContactBelongsToOneAccountOnly` (PostgreSQL, even when sign-ups race) |
 
 ## Content
 

@@ -41,6 +41,9 @@ Every error is an RFC 9457 problem detail, `{type, title, status, detail, instan
 | 403 | signed in, but the role is not allowed | show "not allowed" |
 | 404 | no such thing, or it is hidden from this user | show "not found" |
 | 409 | it clashes with existing data, or the current state does not allow it | show the message |
+| 500 | an unexpected failure; nothing the request changed was kept, so it is safe to try again | show "try again" |
+
+Each request is one database transaction: if it fails part-way, none of its changes are kept.
 
 ## Main parts
 
@@ -48,11 +51,12 @@ Every error is an RFC 9457 problem detail, `{type, title, status, detail, instan
 - `http/ApiExceptionHandler`: the error table above, in one place
 - `http/SignedInActorResolver`: a controller parameter of type `Actor` means "signed-in users only"
 - `http/Fields`: field checks whose 400 names the field
-- `accounts/`: `AuthController`, `ProfileController`, `UserAdminController` and the `ProfileJson` shape
+- `accounts/`: `AuthController`, `ProfileController`, `UserAdminController` and the `ProfileJson` shape. Every
+  controller is `@Transactional` (`ArchitectureTest.everyControllerRunsEachRequestInOneTransaction`).
 
 ## Facts
 
-- **Depends on:** shared-kernel, curriculum, accounts, Spring Web MVC
+- **Depends on:** shared-kernel, curriculum, accounts, Spring Web MVC, Spring transactions
 - **Rule:** uses only other modules' `api` and `application` packages, never `domain`, ports or adapters
   (`ArchitectureTest.theRestApiCallsUseCasesOnly`)
 - **SRS:** 6.1, 7.3, 9, 15

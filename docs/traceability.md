@@ -132,7 +132,7 @@ These tests start the real server:
 | FR-067 | Purchase confirmation | `PurchaseCompleted` → `NotificationEventHandlers.onPurchaseCompleted` | `aCompletedPurchaseIsConfirmed`, `aCompletedPurchaseIsConfirmedToTheBuyer` | Done |
 | FR-068 | Transaction history | `PurchaseService.history`, `TransactionAdminService.allTransactions` | `studentsSeeTheirOwnPurchasesNewestFirst`, `administratorsSeeEveryTransactionNewestFirst` | Done |
 | FR-069 | Failed, cancelled, pending transactions | `PaymentStatus` (A-21) | `aDeclinedPaymentIsRecordedAsFailedAndGrantsNothing`, `aPaymentTheProviderCancelledIsRecordedAsCancelled`, `aPendingPayment…` | Done |
-| FR-070 | No duplicate grants for one transaction | `EntitlementService.grantForPurchase` (idempotent); one purchase per transaction reference | `oneTransactionCannotPayForTwoPurchases`, `checkingACompletedPurchaseAgainGrantsAndConfirmsNothingTwice`, `grantingTwiceForTheSamePurchaseCreatesOnlyOneEntitlement` | Done |
+| FR-070 | No duplicate grants for one transaction | `EntitlementService.grantForPurchase` (idempotent); one purchase per transaction reference; in PostgreSQL a unique `transaction_reference` and entitlements keyed by purchase | `oneTransactionCannotPayForTwoPurchases`, `checkingACompletedPurchaseAgainGrantsAndConfirmsNothingTwice`, `grantingTwiceForTheSamePurchaseCreatesOnlyOneEntitlement`, `aTransactionReferencePaysForOnePurchaseOnly` | Done |
 | FR-071 | Report payment problems | `SupportService.submit` (PAYMENT_PROBLEM) | `aStudentReportsAPaymentProblem`, `aStuckPaymentIsReportedAndCorrectedByAnAdministrator` | Done |
 | FR-072 | Refunds or corrections | `TransactionAdminService.refund`; `PurchaseService.refreshStatus` by an administrator | `aRefundRemovesAccessAndIsAudited`, `anAdministratorCanRecheckAStudentsPaymentWithTheProvider` | Done |
 
@@ -144,6 +144,8 @@ These tests start the real server:
 | 6.10 | Lifecycle Draft → Submitted → Approved → Published → Archived; administrative management | content `Resource`, `PublicationService` | `LessonTest`, `PublicationServiceTest` |
 | 7.2 | Never grant access just because a payment started | `PurchaseService` | `startingAPurchaseNeverGrantsAccessByItself` |
 | 7.3 | Password hashing, role checks, sessions, server-side entitlement checks, payment validation on the server, audit | accounts, content, commerce, `AuditTrail` | `Pbkdf2PasswordHasherTest`, `reviewAndPublicationStepsAreAudited`, `aTransactionTheProviderDoesNotKnowIsTreatedAsFailed` |
+| 7.3 | Recover purchase entitlements (and all other data) after application restarts | PostgreSQL, one schema per module: `Storage.postgres`, the `Jdbc…` adapters, `DatabaseMigrations` | `PlatformRestartTest.aPurchasedGuideStillOpensAfterARestart`, `DatabaseApiTest`, the `Postgres…StorageTest` classes |
+| 7.3 | A failed request leaves no half-saved change (a completed purchase always has its entitlement) | `@Transactional` controllers | `DatabaseApiTest.aRequestThatFailsPartWayKeepsNoneOfItsChanges`, `ArchitectureTest.everyControllerRunsEachRequestInOneTransaction` |
 | 7.7 | Maintainability: modular, layered, tested | the whole structure | `ArchitectureTest`, `DependencyStabilityTest` |
 | 10.3 | Purchases kept separate from entitlements | commerce and entitlements modules | `aRefundRemovesAccessAndIsAudited` |
 | 12.1 | Successful purchase, end to end | all modules | `PremiumGuideJourneyTest.aStudentBuysTheGuideForAPaper` |
