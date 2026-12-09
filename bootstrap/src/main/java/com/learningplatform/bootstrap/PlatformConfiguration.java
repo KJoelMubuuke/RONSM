@@ -4,6 +4,10 @@ import com.learningplatform.accounts.application.AuthenticationService;
 import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.port.PasswordHasher;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
+import com.learningplatform.content.application.ContentAccessService;
+import com.learningplatform.content.application.ContentAuthoringService;
+import com.learningplatform.content.application.ContentQueryService;
+import com.learningplatform.content.application.PublicationService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -46,5 +50,25 @@ class PlatformConfiguration {
     @Bean
     ProfileService profileService(Platform platform) {
         return platform.profiles();
+    }
+
+    @Bean
+    ContentAuthoringService contentAuthoringService(Platform platform) {
+        return platform.authoring();
+    }
+
+    @Bean
+    PublicationService publicationService(Platform platform) {
+        return platform.publication();
+    }
+
+    @Bean
+    ContentAccessService contentAccessService(Platform platform) {
+        return platform.contentAccess();
+    }
+
+    @Bean
+    ContentQueryService contentQueryService(Platform platform) {
+        return platform.catalog();
     }
 }
