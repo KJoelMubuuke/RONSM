@@ -34,6 +34,12 @@ class AuthController {
     public record CurrentUser(String userId, String role) {
     }
 
+    public record ResetRequest(String contact) {
+    }
+
+    public record NewPassword(String code, String newPassword) {
+    }
+
     private final AuthenticationService authentication;
 
     AuthController(AuthenticationService authentication) {
@@ -67,5 +73,19 @@ class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void signOut(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
         BearerToken.from(authorization).ifPresent(authentication::signOut);
+    }
+
+    /** FR-003, A-10: always 202, whether or not the contact has an account, so accounts cannot be discovered. */
+    @PostMapping("/password-reset")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    void requestPasswordReset(@RequestBody ResetRequest body) {
+        authentication.requestPasswordReset(required(body.contact(), "contact"));
+    }
+
+    /** FR-003: sets the new password and ends every session of the account. */
+    @PostMapping("/password-reset/confirm")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void resetPassword(@RequestBody NewPassword body) {
+        authentication.resetPassword(required(body.code(), "code"), required(body.newPassword(), "newPassword"));
     }
 }
