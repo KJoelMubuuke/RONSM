@@ -77,7 +77,7 @@ public record Storage(
         // Notifications
         NotificationRepository notifications,
         PreferenceRepository preferences,
-        // Platform (FR-055)
+        // Platform: the audit trail (SRS 7.3, 17.2)
         AuditLog audit) {
 
     /** Everything in memory, lost when the application stops: for tests and demonstrations. */

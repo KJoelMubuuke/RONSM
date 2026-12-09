@@ -49,7 +49,7 @@ class DatabaseApiTest extends ApiTest {
 
     /**
      * One request, one transaction: when a request fails part-way, nothing it changed is kept. Assigning a role
-     * saves the account and then audits it (FR-055); here the database refuses the audit entry, so the role change
+     * saves the account and then audits it (SRS 7.3, 17.2); here the database refuses the audit entry, so the role change
      * must be undone too.
      */
     @Test
