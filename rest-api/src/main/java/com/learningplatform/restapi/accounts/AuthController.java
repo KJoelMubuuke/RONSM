@@ -1,10 +1,16 @@
 package com.learningplatform.restapi.accounts;
 
 import com.learningplatform.accounts.application.AuthenticationService;
+import com.learningplatform.accounts.application.SignedIn;
+import com.learningplatform.restapi.http.BearerToken;
+import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.UserId;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -22,6 +28,12 @@ class AuthController {
     public record Registered(String userId) {
     }
 
+    public record Session(String token, String userId, String role, String expiresAt) {
+    }
+
+    public record CurrentUser(String userId, String role) {
+    }
+
     private final AuthenticationService authentication;
 
     AuthController(AuthenticationService authentication) {
@@ -34,5 +46,26 @@ class AuthController {
     Registered register(@RequestBody Credentials body) {
         UserId id = authentication.register(required(body.contact(), "contact"), required(body.password(), "password"));
         return new Registered(id.value().toString());
+    }
+
+    /** FR-002: the token goes in {@code Authorization: Bearer <token>} on every later request. */
+    @PostMapping("/sign-in")
+    Session signIn(@RequestBody Credentials body) {
+        SignedIn signedIn = authentication.signIn(required(body.contact(), "contact"), required(body.password(), "password"));
+        return new Session(signedIn.token(), signedIn.userId().value().toString(), signedIn.role().name(),
+                signedIn.expiresAt().toString());
+    }
+
+    /** Who the token belongs to, so an app can check a saved token when it starts. */
+    @GetMapping("/session")
+    CurrentUser session(Actor actor) {
+        return new CurrentUser(actor.userId().value().toString(), actor.role().name());
+    }
+
+    /** FR-007. Always 204: signing out an unknown or already ended session has no effect. */
+    @PostMapping("/sign-out")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void signOut(@RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization) {
+        BearerToken.from(authorization).ifPresent(authentication::signOut);
     }
 }
