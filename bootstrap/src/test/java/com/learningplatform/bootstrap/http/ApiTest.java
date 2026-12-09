@@ -5,6 +5,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 
 import java.util.Map;
 import java.util.UUID;
@@ -12,8 +15,8 @@ import java.util.UUID;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Base of the HTTP tests. Starts the whole system on a random port, as {@code java -jar} does, with a first
- * administrator and a fast password hash. Spring shares one running system between test classes, so every test
+ * Base of the HTTP tests. Starts the whole system on a random port, as {@code java -jar} does, on its own
+ * PostgreSQL database (Docker), with a first administrator and a fast password hash. Spring shares one running system between test classes, so every test
  * registers its own users with {@link #newContact()} instead of relying on a clean start.
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
@@ -24,6 +27,23 @@ abstract class ApiTest {
 
     static final String ADMIN = "admin@school.ug";
     static final String PASSWORD = "password-123";
+
+    /**
+     * Not the storage tests' database: those empty it between tests, which would remove the administrator the
+     * running system created at start-up. Started once and shared by every HTTP test class.
+     */
+    private static final PostgreSQLContainer DATABASE = new PostgreSQLContainer("postgres:16-alpine");
+
+    static {
+        DATABASE.start();
+    }
+
+    @DynamicPropertySource
+    static void database(DynamicPropertyRegistry properties) {
+        properties.add("spring.datasource.url", DATABASE::getJdbcUrl);
+        properties.add("spring.datasource.username", DATABASE::getUsername);
+        properties.add("spring.datasource.password", DATABASE::getPassword);
+    }
 
     @Value("${local.server.port}")
     int port;
