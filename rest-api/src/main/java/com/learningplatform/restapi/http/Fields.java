@@ -1,6 +1,8 @@
 package com.learningplatform.restapi.http;
 
+import java.util.Arrays;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 /** Checks on request fields, so a missing or malformed field gives 400 with its name instead of a server error. */
 public final class Fields {
@@ -23,5 +25,15 @@ public final class Fields {
         } catch (IllegalArgumentException malformed) {
             throw new IllegalArgumentException("Field '" + name + "' is not a valid id: " + text);
         }
+    }
+
+    /** A fixed choice such as a role: the error lists the accepted values, so the app can show them. */
+    public static <E extends Enum<E>> E oneOf(Class<E> choices, String value, String name) {
+        String text = required(value, name);
+        return Arrays.stream(choices.getEnumConstants())
+                .filter(choice -> choice.name().equals(text))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("Field '" + name + "' must be one of "
+                        + Arrays.stream(choices.getEnumConstants()).map(Enum::name).collect(Collectors.joining(", "))));
     }
 }
