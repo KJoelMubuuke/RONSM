@@ -27,6 +27,15 @@ public final class LessonProgress {
         }
     }
 
+    /** Rebuilds progress read back from storage, so the student resumes where they stopped (SRS 7.3, FR-014). */
+    public static LessonProgress restore(UserId student, ResourceRef lesson, Duration position,
+                                         Optional<Instant> completedAt, Instant updatedAt) {
+        LessonProgress progress = new LessonProgress(student, lesson, updatedAt);
+        progress.recordPosition(position, updatedAt);
+        progress.completedAt = completedAt.orElse(null);
+        return progress;
+    }
+
     /** The application checks the upper bound, which needs the lesson's duration from Content. */
     public void recordPosition(Duration position, Instant now) {
         Objects.requireNonNull(position, "position must not be null");
