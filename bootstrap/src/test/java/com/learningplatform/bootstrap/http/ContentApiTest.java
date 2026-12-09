@@ -1,5 +1,7 @@
 package com.learningplatform.bootstrap.http;
 
+import com.learningplatform.curriculum.api.SubjectId;
+import com.learningplatform.sharedkernel.Actor;
 import org.junit.jupiter.api.BeforeEach;
 
 import java.util.HashMap;
@@ -11,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Base of the content HTTP tests (SRS 6.2 to 6.6, 6.10, 14.2): an administrator, a content creator, a student and
- * real curriculum ids, plus helpers that upload and publish through the API. The running system is shared with the
+ * real curriculum ids, plus helpers that upload and publish through the API. Each test also gets a topic of its own. The running system is shared with the
  * other HTTP tests, so every resource gets a title no other test uses, and lists are checked for what they
  * contain rather than for their size.
  */
@@ -22,6 +24,7 @@ abstract class ContentApiTest extends ApiTest {
     String studentToken;
     String levelId;
     String subjectId;
+    String topicId;
 
     @BeforeEach
     void usersAndCurriculum() {
@@ -29,7 +32,11 @@ abstract class ContentApiTest extends ApiTest {
         creatorToken = newCreator();
         studentToken = signIn(registered());
         levelId = platform.curriculum().educationLevels().getFirst().id().value().toString();
-        subjectId = platform.curriculum().subjects().getFirst().id().value().toString();
+        SubjectId subject = platform.curriculum().subjects().getFirst().id();
+        subjectId = subject.value().toString();
+        // A lesson must sit under a topic (FR-011); the seeded curriculum has levels and subjects only.
+        Actor admin = platform.authentication().authenticate(adminToken);
+        topicId = platform.curriculum().createTopic(admin, subject, unique("Topic")).value().toString();
     }
 
     /** A newly registered user whom the administrator made a content creator (FR-009: it applies at once). */
@@ -47,7 +54,8 @@ abstract class ContentApiTest extends ApiTest {
 
     Map<String, Object> details(String title) {
         return Map.of("title", title, "description", "About " + title, "educationLevelId", levelId,
-                "subjectId", subjectId, "origin", "TEACHER_CREATED", "attribution", "St. Mary's College teachers");
+                "subjectId", subjectId, "topicId", topicId, "origin", "TEACHER_CREATED",
+                "attribution", "St. Mary's College teachers");
     }
 
     Map<String, Object> lesson(String title, String accessLevel) {
