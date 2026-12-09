@@ -24,7 +24,8 @@ mvn -pl commerce -am test                 # one module (and what it needs)
 mvn -pl commerce -am test -Dtest='PurchaseServiceTest' -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-Tests run in a few seconds. There is no database, network or framework to start.
+The plain-Java tests run in a few seconds, with no database, network or framework. The HTTP tests start the
+real server once (about three seconds) and share it.
 
 ## How the tests are organised
 
@@ -36,6 +37,7 @@ Each module's tests mirror its production packages. Every test class tests one c
 | **Use-case tests** | `<module>/src/test/.../application` | A *fixture* that wires the real service with in-memory adapters, a test clock (`MutableClock`), and small stubs for other modules' `api` interfaces. | [CommerceFixture](../commerce/src/test/java/com/learningplatform/commerce/application/CommerceFixture.java) |
 | **Adapter tests** | `<module>/src/test/.../infrastructure` | The adapter on its own. | [Pbkdf2PasswordHasherTest](../accounts/src/test/java/com/learningplatform/accounts/infrastructure/Pbkdf2PasswordHasherTest.java) |
 | **Journey tests** | `bootstrap/src/test` | The whole platform wired exactly as in production (`Platform.inMemory`), driven only through public use cases. | [PremiumGuideJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java) |
+| **HTTP tests** | `bootstrap/src/test/.../http` | The whole system started by Spring Boot on a random port, as `java -jar` runs it, called over real HTTP with JSON through a small client (`Http`). Each test registers its own users, because the running system is shared. | [AuthenticationApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/AuthenticationApiTest.java) |
 | **Architecture tests** | `bootstrap/src/test` | The source files and the poms themselves. | [ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java), [DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java) |
 
 Conventions that make failures easy to read:
@@ -70,7 +72,12 @@ result once it did. The last row is the final run of every module together from 
 | support | Guide errors, payment problems, feedback; administrator queue and resolution | compile error: package `com.learningplatform.support.api` does not exist; SupportRequest, SupportService not found | 14 tests, 0 failures |
 | notifications | Inbox, read state, opt-in new-content alerts, announcements, event-driven confirmations and alerts | compile error: package `com.learningplatform.notifications.infrastructure` does not exist; Notification, Notifier, NotificationEventHandlers, NotificationService not found | 15 tests, 0 failures |
 | bootstrap | Event bus, composition root, curriculum seed, architecture rules, dependency stability, SRS journeys | compile error: Platform, InMemoryEventBus, CurriculumSeed, SeededCurriculum not found | 25 tests, 0 failures (see note) |
-| **all** | `mvn test` from an empty build | | **337 tests, 0 failures, 0 errors** |
+| rest-api | Error mapping, registration; bootstrap starts as a Spring Boot application with first-run setup | `Unable to find a @SpringBootConfiguration` (no application yet) | 6 tests, 0 failures |
+| rest-api | Sign-in, session check, sign-out; a bearer token becomes the `Actor` | 6 of 6 failed: 404 | 6 tests, 0 failures |
+| rest-api | Password reset | 4 of 4 failed: 404, and no code was sent | 4 tests, 0 failures |
+| rest-api | My Account: profile, display name, class, subjects, deletion request | 9 of 9 failed: 404 | 9 tests, 0 failures |
+| rest-api | User administration; 403 for a signed-in user without the role | 6 of 7 failed (see note) | 7 tests, 0 failures |
+| **all** | `mvn package` from a clean copy of the project | | **370 tests, 0 failures, 0 errors** |
 
 Notes, so the record is complete:
 
@@ -82,14 +89,20 @@ Notes, so the record is complete:
 - **Bootstrap's first green run** reported four `ClassNotFoundException` errors for classes that had been
   compiled. Re-running with no change to production code passed, as did the final full run. The cause
   looked like a stale build state.
-- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (337). The catalogue
-  below counts test methods (307).
+- **REST API red runs.** The HTTP tests were run red before each endpoint existed. Two tests passed on a 404
+  for the wrong reason, so they were strengthened to check the error message before being committed. The
+  first-administrator test passed from the start, because `PlatformSetup` (written for registration) creates
+  that account.
+- **JUnit 6.** Since the REST API work, every module runs on JUnit 6.0.3, the version Spring Boot 4.1 uses.
+  The 337 earlier tests passed unchanged.
+- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (370). The catalogue
+  below counts test methods (340).
 
 ## Test catalogue
 
 Generated from the test sources. Each line is one test method; brackets hold the SRS section,
 requirement (FR-…) or assumption (A-…) it checks, where one is noted.
-<!-- generated from the test sources: 307 test methods -->
+<!-- generated from the test sources: 340 test methods -->
 
 ### shared-kernel (8 tests)
 
@@ -536,7 +549,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - A notification needs a title and a body
 - Only new content alerts are promotional (SRS 6.9, A-33)
 
-### bootstrap (25 tests)
+### bootstrap (58 tests)
 
 
 **[AccountJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/AccountJourneyTest.java)** (3)
@@ -545,15 +558,38 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - The curriculum is seeded with ugandan secondary levels and core subjects (A-01, A-05)
 - A student chooses their level and subjects (FR-004, FR-005)
 
-**[ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java)** (7)
+**[ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java)** (8)
 
 - The sources were found
 - Modules use each other only through their api packages
+- The REST API calls use cases only
 - The shared kernel depends on no other module
 - The domain does not depend on application or infrastructure
 - The application layer does not depend on infrastructure
 - The api exposes no internals
 - Domain and application code use no frameworks
+
+**[AuthenticationApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/AuthenticationApiTest.java)** (16)
+
+- *Registration*
+  - Anyone can register with a contact and a password (FR-001)
+  - A contact can have only one account
+  - A short password is rejected (A-07)
+  - A missing field is rejected by name
+  - Malformed JSON is a bad request
+  - Every error is a problem detail (RFC 9457: one error format the apps can rely on)
+- *Sign in and sessions*
+  - Signing in gives a session token (FR-002)
+  - The token identifies the user on later requests
+  - A wrong password and an unknown contact get the same answer (FR-002: accounts cannot be discovered)
+  - A request without a token must sign in first
+  - An unknown token is rejected
+  - Signing out ends the session (FR-007)
+- *Password reset*
+  - Asking for a reset looks the same whether or not the contact exists (A-10)
+  - The code sent to the user sets a new password (FR-003)
+  - A new password ends every existing session (FR-003)
+  - A wrong code is rejected
 
 **[DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java)** (5)
 
@@ -581,3 +617,25 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - A failed payment grants nothing and the student can retry (SRS 12.2)
 - A stuck payment is reported and corrected by an administrator (FR-069, FR-071, FR-072)
 - Withdrawing a guide keeps it for buyers and tells them (SRS 6.9, FR-047, A-18)
+
+**[ProfileApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/ProfileApiTest.java)** (9)
+
+- A new account shows its contact and role and no choices yet
+- The student changes their display name (FR-004)
+- A blank display name is rejected
+- The student selects their class (FR-005)
+- Only levels the curriculum offers can be selected (FR-005)
+- An id that is not an id is a bad request
+- The student chooses preferred subjects (FR-006)
+- Asking to delete the account closes it at once (FR-008, A-11)
+- My account needs a session
+
+**[UserAdminApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/UserAdminApiTest.java)** (7)
+
+- The first administrator comes from the setup configuration (A-12)
+- An administrator makes a student a content creator (FR-009)
+- A signed in student may not manage users (FR-009: signed in but not allowed is 403, not 401)
+- Administrators see who asked for their account to be deleted (FR-008, A-11)
+- A student cannot see deletion requests
+- An unknown role is a bad request that lists the roles
+- An unknown user is not found
