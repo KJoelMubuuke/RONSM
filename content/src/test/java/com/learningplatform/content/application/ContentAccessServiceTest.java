@@ -3,13 +3,20 @@ package com.learningplatform.content.application;
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.api.ResourceAccessed;
+import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.sharedkernel.AccessDeniedException;
+import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.NotFoundException;
 import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
+import com.learningplatform.sharedkernel.Role;
+import com.learningplatform.sharedkernel.UserId;
 import org.junit.jupiter.api.Test;
 
 import java.time.Year;
+import java.util.Optional;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -129,5 +136,57 @@ class ContentAccessServiceTest {
         ResourceRef guide = fx.publishedGuide("Solutions", null, PRICE);
 
         assertTrue(access.preview(guide).isPresent());
+    }
+
+    /** FR-012, FR-042, FR-064: a published resource is described before it is bought, so its price can be shown. */
+    @Test
+    void anyoneSignedInSeesThePriceOfAPublishedPremiumResourceBeforeBuyingIt() {
+        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", PRICE);
+
+        ResourceSummary details = access.describe(fx.student, lesson);
+
+        assertEquals("Circuits masterclass", details.title());
+        assertEquals(Optional.of(PRICE), details.price());
+    }
+
+    /** The same rule as opening: unpublished work is invisible, so students cannot even learn that it exists. */
+    @Test
+    void unpublishedWorkIsDescribedOnlyToItsCreatorAndAdministrators() {
+        ResourceRef draft = fx.draftLesson("Work in progress", AccessLevel.FREE);
+
+        assertThrows(NotFoundException.class, () -> access.describe(fx.student, draft));
+        assertThrows(NotFoundException.class, () -> access.describe(fx.otherCreator, draft));
+        assertEquals(draft, access.describe(fx.creator, draft).ref());
+        assertEquals(draft, access.describe(fx.admin, draft).ref());
+    }
+
+    /** FR-047, assumption A-18: an archived resource stays visible to those who bought it, and only to them. */
+    @Test
+    void anArchivedResourceIsDescribedOnlyToThoseWhoBoughtIt() {
+        ResourceRef guide = fx.publishedGuide("Solutions", null, PRICE);
+        fx.entitle(fx.student, guide);
+        fx.publication.archive(fx.admin, guide);
+        Actor otherStudent = new Actor(UserId.generate(), Role.STUDENT);
+
+        assertEquals(guide, access.describe(fx.student, guide).ref());
+        assertThrows(NotFoundException.class, () -> access.describe(otherStudent, guide));
+    }
+
+    /** FR-059: the learning history records what a student opens, not what they look at in a list. */
+    @Test
+    void lookingAtTheDetailsIsNotRecordedAsOpening() {
+        ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+        int eventsBefore = fx.events.size();
+
+        access.describe(fx.student, lesson);
+
+        assertEquals(eventsBefore, fx.events.size());
+    }
+
+    @Test
+    void anUnknownResourceIsNotFound() {
+        ResourceRef unknown = new ResourceRef(ResourceType.LESSON, UUID.randomUUID());
+
+        assertThrows(NotFoundException.class, () -> access.describe(fx.admin, unknown));
     }
 }
