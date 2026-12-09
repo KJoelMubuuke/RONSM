@@ -1,8 +1,8 @@
 package com.learningplatform.content.application;
 
-import com.learningplatform.content.domain.DocumentFile;
-import com.learningplatform.content.domain.ResourceDetails;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.content.api.DocumentFile;
+import com.learningplatform.content.api.QuestionPaperId;
+import com.learningplatform.content.api.ResourceDetails;
 
 /**
  * Input for creating a premium guide (SRS 6.5). {@code questionPaper} and {@code preview} may be null.

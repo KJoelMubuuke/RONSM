@@ -2,12 +2,12 @@ package com.learningplatform.content.application;
 
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.PublicationStatus;
+import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.api.ResourceSummary;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.NotFoundException;
 import com.learningplatform.sharedkernel.ResourceRef;
-import com.learningplatform.curriculum.api.SubjectId;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

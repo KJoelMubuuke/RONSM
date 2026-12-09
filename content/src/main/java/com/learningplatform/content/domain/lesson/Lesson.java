@@ -1,10 +1,13 @@
 package com.learningplatform.content.domain.lesson;
 
+import com.learningplatform.content.api.LessonId;
+import com.learningplatform.content.api.LessonMedia;
+
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.domain.Resource;
-import com.learningplatform.content.domain.ResourceDetails;
 import com.learningplatform.content.domain.ResourceState;
-import com.learningplatform.content.domain.StorageReference;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;
 

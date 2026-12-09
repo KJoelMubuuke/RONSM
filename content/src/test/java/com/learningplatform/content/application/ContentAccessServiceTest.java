@@ -1,8 +1,8 @@
 package com.learningplatform.content.application;
 
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.api.ResourceAccessed;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.NotFoundException;

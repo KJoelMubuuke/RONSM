@@ -2,11 +2,11 @@ package com.learningplatform.content.application;
 
 import com.learningplatform.content.api.ContentCatalog;
 import com.learningplatform.content.api.ContentQuery;
+import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.content.application.port.ResourceRepository;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.guide.PremiumGuide;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
 import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.sharedkernel.Actor;

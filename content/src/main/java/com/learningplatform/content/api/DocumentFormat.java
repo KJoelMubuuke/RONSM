@@ -1,4 +1,4 @@
-package com.learningplatform.content.domain;
+package com.learningplatform.content.api;
 
 /**
  * Supported document formats: PDF (FR-022, Must have) and images (FR-023, Should have).

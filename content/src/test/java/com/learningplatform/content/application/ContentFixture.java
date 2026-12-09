@@ -1,17 +1,17 @@
 package com.learningplatform.content.application;
 
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.Classification;
+import com.learningplatform.content.api.ContentOrigin;
+import com.learningplatform.content.api.ContentSource;
+import com.learningplatform.content.api.DocumentFile;
+import com.learningplatform.content.api.DocumentFormat;
 import com.learningplatform.content.api.ExaminationType;
+import com.learningplatform.content.api.LessonMedia;
 import com.learningplatform.content.api.MaterialType;
-import com.learningplatform.content.domain.Classification;
-import com.learningplatform.content.domain.ContentOrigin;
-import com.learningplatform.content.domain.ContentSource;
-import com.learningplatform.content.domain.DocumentFile;
-import com.learningplatform.content.domain.DocumentFormat;
-import com.learningplatform.content.domain.ResourceDetails;
-import com.learningplatform.content.domain.StorageReference;
-import com.learningplatform.content.domain.lesson.LessonMedia;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.content.api.QuestionPaperId;
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.infrastructure.InMemoryResourceRepository;
 import com.learningplatform.curriculum.api.CurriculumCatalog;
 import com.learningplatform.curriculum.api.EducationLevelId;

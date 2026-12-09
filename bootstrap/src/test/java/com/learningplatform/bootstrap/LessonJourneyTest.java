@@ -1,14 +1,14 @@
 package com.learningplatform.bootstrap;
 
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.Classification;
+import com.learningplatform.content.api.ContentOrigin;
 import com.learningplatform.content.api.ContentQuery;
+import com.learningplatform.content.api.ContentSource;
+import com.learningplatform.content.api.LessonMedia;
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.application.NewLesson;
-import com.learningplatform.content.domain.Classification;
-import com.learningplatform.content.domain.ContentOrigin;
-import com.learningplatform.content.domain.ContentSource;
-import com.learningplatform.content.domain.ResourceDetails;
-import com.learningplatform.content.domain.StorageReference;
-import com.learningplatform.content.domain.lesson.LessonMedia;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.curriculum.api.TopicId;
 import com.learningplatform.learning.application.RecentItem;

@@ -1,5 +1,8 @@
 package com.learningplatform.content.domain;
 
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
+
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.sharedkernel.Money;

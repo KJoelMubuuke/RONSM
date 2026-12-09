@@ -1,12 +1,14 @@
 package com.learningplatform.content.domain.material;
 
+import com.learningplatform.content.api.AcademicMaterialId;
+
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.MaterialType;
-import com.learningplatform.content.domain.DocumentFile;
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.domain.Resource;
-import com.learningplatform.content.domain.ResourceDetails;
 import com.learningplatform.content.domain.ResourceState;
-import com.learningplatform.content.domain.StorageReference;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;
 

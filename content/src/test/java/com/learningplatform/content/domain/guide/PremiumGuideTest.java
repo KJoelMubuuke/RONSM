@@ -1,9 +1,11 @@
 package com.learningplatform.content.domain.guide;
 
+import com.learningplatform.content.api.PremiumGuideId;
+
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.PublicationStatus;
-import com.learningplatform.content.domain.DocumentFile;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
+import com.learningplatform.content.api.QuestionPaperId;
 import org.junit.jupiter.api.Test;
 
 import static com.learningplatform.content.domain.TestData.CREATOR;

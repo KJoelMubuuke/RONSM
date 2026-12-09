@@ -1,9 +1,17 @@
 package com.learningplatform.content.domain;
 
+import com.learningplatform.content.api.Classification;
+import com.learningplatform.content.api.ContentOrigin;
+import com.learningplatform.content.api.ContentSource;
+import com.learningplatform.content.api.DocumentFile;
+import com.learningplatform.content.api.DocumentFormat;
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
+
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.LessonId;
+import com.learningplatform.content.api.LessonMedia;
 import com.learningplatform.content.domain.lesson.Lesson;
-import com.learningplatform.content.domain.lesson.LessonId;
-import com.learningplatform.content.domain.lesson.LessonMedia;
 import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.curriculum.api.TopicId;

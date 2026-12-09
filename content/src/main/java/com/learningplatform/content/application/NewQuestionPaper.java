@@ -1,8 +1,8 @@
 package com.learningplatform.content.application;
 
+import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.ExaminationType;
-import com.learningplatform.content.domain.DocumentFile;
-import com.learningplatform.content.domain.ResourceDetails;
+import com.learningplatform.content.api.ResourceDetails;
 
 import java.time.Year;
 

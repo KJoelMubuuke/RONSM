@@ -1,14 +1,14 @@
 package com.learningplatform.bootstrap;
 
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
+import com.learningplatform.content.api.Classification;
+import com.learningplatform.content.api.ContentOrigin;
+import com.learningplatform.content.api.ContentSource;
+import com.learningplatform.content.api.DocumentFile;
+import com.learningplatform.content.api.DocumentFormat;
+import com.learningplatform.content.api.ResourceDetails;
 import com.learningplatform.content.api.ResourceSummary;
-import com.learningplatform.content.domain.Classification;
-import com.learningplatform.content.domain.ContentOrigin;
-import com.learningplatform.content.domain.ContentSource;
-import com.learningplatform.content.domain.DocumentFile;
-import com.learningplatform.content.domain.DocumentFormat;
-import com.learningplatform.content.domain.ResourceDetails;
-import com.learningplatform.content.domain.StorageReference;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.Role;

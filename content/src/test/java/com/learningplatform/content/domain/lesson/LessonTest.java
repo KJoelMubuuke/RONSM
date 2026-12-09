@@ -1,5 +1,7 @@
 package com.learningplatform.content.domain.lesson;
 
+import com.learningplatform.content.api.LessonId;
+
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.content.domain.TestData;

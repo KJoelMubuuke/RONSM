@@ -1,5 +1,7 @@
 package com.learningplatform.content.domain.paper;
 
+import com.learningplatform.content.api.QuestionPaperId;
+
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.ExaminationType;
 import org.junit.jupiter.api.Test;

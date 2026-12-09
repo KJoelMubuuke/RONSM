@@ -1,4 +1,4 @@
-package com.learningplatform.content.domain.guide;
+package com.learningplatform.content.api;
 
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
