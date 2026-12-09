@@ -7,6 +7,7 @@ import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.UserId;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -19,6 +20,7 @@ import static com.learningplatform.restapi.http.Fields.required;
 
 /** Registration, sign-in, sessions and password reset (SRS 6.1). */
 @RestController
+@Transactional // one request, one transaction: a request that fails part-way keeps none of its changes
 @RequestMapping("/api/auth")
 class AuthController {
 

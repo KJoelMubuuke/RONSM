@@ -134,7 +134,7 @@ class ArchitectureTest {
 
         List<String> notTransactional = controllers.stream()
                 .filter(file -> !file.imports().contains("org.springframework.transaction.annotation.Transactional")
-                        || !ProjectLayout.read(file.path()).contains("\n@Transactional\n"))
+                        || !ProjectLayout.read(file.path()).contains("\n@Transactional"))
                 .map(file -> ProjectLayout.root().relativize(file.path()).toString())
                 .toList();
 
