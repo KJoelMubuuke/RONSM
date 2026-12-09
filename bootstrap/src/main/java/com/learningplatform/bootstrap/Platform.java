@@ -7,16 +7,13 @@ import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.SecuritySettings;
 import com.learningplatform.accounts.application.port.PasswordHasher;
 import com.learningplatform.accounts.infrastructure.InMemoryMessageSender;
-import com.learningplatform.accounts.infrastructure.InMemoryPasswordResetTokenRepository;
-import com.learningplatform.accounts.infrastructure.InMemorySessionRepository;
-import com.learningplatform.accounts.infrastructure.InMemoryUserAccountRepository;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
 import com.learningplatform.accounts.infrastructure.SecureRandomTokenGenerator;
 import com.learningplatform.commerce.api.PurchaseCompleted;
 import com.learningplatform.commerce.application.PurchaseService;
 import com.learningplatform.commerce.application.TransactionAdminService;
+import com.learningplatform.commerce.application.port.PurchaseRepository;
 import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
-import com.learningplatform.commerce.infrastructure.InMemoryPurchaseRepository;
 import com.learningplatform.content.api.ResourceAccessed;
 import com.learningplatform.content.api.ResourceArchived;
 import com.learningplatform.content.api.ResourcePublished;
@@ -24,28 +21,21 @@ import com.learningplatform.content.application.ContentAccessService;
 import com.learningplatform.content.application.ContentAuthoringService;
 import com.learningplatform.content.application.ContentQueryService;
 import com.learningplatform.content.application.PublicationService;
-import com.learningplatform.content.infrastructure.InMemoryResourceRepository;
+import com.learningplatform.content.application.port.ResourceRepository;
 import com.learningplatform.curriculum.application.CurriculumService;
-import com.learningplatform.curriculum.infrastructure.InMemoryEducationLevelRepository;
-import com.learningplatform.curriculum.infrastructure.InMemorySubjectRepository;
-import com.learningplatform.curriculum.infrastructure.InMemoryTopicRepository;
 import com.learningplatform.entitlements.application.EntitlementService;
-import com.learningplatform.entitlements.infrastructure.InMemoryEntitlementRepository;
 import com.learningplatform.learning.application.DashboardService;
 import com.learningplatform.learning.application.LibraryService;
 import com.learningplatform.learning.application.ProgressService;
 import com.learningplatform.learning.application.UsageReportService;
-import com.learningplatform.learning.infrastructure.InMemoryAccessLog;
-import com.learningplatform.learning.infrastructure.InMemoryBookmarkRepository;
-import com.learningplatform.learning.infrastructure.InMemoryLessonProgressRepository;
+import com.learningplatform.learning.application.port.AccessLog;
 import com.learningplatform.notifications.application.NotificationEventHandlers;
 import com.learningplatform.notifications.application.NotificationService;
 import com.learningplatform.notifications.application.Notifier;
-import com.learningplatform.notifications.infrastructure.InMemoryNotificationRepository;
-import com.learningplatform.notifications.infrastructure.InMemoryPreferenceRepository;
+import com.learningplatform.notifications.application.port.NotificationRepository;
+import com.learningplatform.notifications.application.port.PreferenceRepository;
 import com.learningplatform.notifications.infrastructure.RecordingPushSender;
 import com.learningplatform.support.application.SupportService;
-import com.learningplatform.support.infrastructure.InMemorySupportRequestRepository;
 
 import java.time.Clock;
 
@@ -53,12 +43,12 @@ import java.time.Clock;
  * The composition root: the one place that knows every module, picks the adapters and connects modules
  * through events. Everything a delivery layer (REST controllers, an admin web app) needs is a component here.
  * <p>
- * To move to a database or a real payment provider, change only the adapter chosen in {@link #inMemory};
- * no module changes (Dependency Inversion).
+ * Where data is kept is chosen by the {@link Storage} passed to {@link #create}: in memory or PostgreSQL.
+ * To move to a real payment provider, change only the adapter chosen here; no module changes (Dependency Inversion).
  */
 public record Platform(
         InMemoryEventBus events,
-        InMemoryAuditTrail audit,
+        AuditLog audit,
         // Accounts (SRS 6.1)
         AuthenticationService authentication,
         ProfileService profiles,
@@ -87,50 +77,52 @@ public record Platform(
         NotificationService notifications,
         RecordingPushSender push) {
 
-    /** Production password hashing (PBKDF2, 600 000 iterations). */
+    /** Everything in memory, with production password hashing (PBKDF2, 600 000 iterations). */
     public static Platform inMemory(Clock clock) {
         return inMemory(clock, new Pbkdf2PasswordHasher());
     }
 
     public static Platform inMemory(Clock clock, PasswordHasher passwordHasher) {
+        return create(clock, passwordHasher, Storage.inMemory());
+    }
+
+    public static Platform create(Clock clock, PasswordHasher passwordHasher, Storage storage) {
         InMemoryEventBus events = new InMemoryEventBus();
-        InMemoryAuditTrail audit = new InMemoryAuditTrail();
+        AuditLog audit = storage.audit();
 
         // Stable modules first: they depend on nothing but the shared kernel.
-        CurriculumService curriculum = new CurriculumService(new InMemoryEducationLevelRepository(),
-                new InMemorySubjectRepository(), new InMemoryTopicRepository(), audit, clock);
-        EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), clock);
+        CurriculumService curriculum = new CurriculumService(storage.educationLevels(), storage.subjects(),
+                storage.topics(), audit, clock);
+        EntitlementService entitlements = new EntitlementService(storage.entitlements(), clock);
 
-        InMemoryUserAccountRepository accounts = new InMemoryUserAccountRepository();
-        InMemorySessionRepository sessions = new InMemorySessionRepository();
         InMemoryMessageSender messages = new InMemoryMessageSender();
-        AuthenticationService authentication = new AuthenticationService(accounts, sessions,
-                new InMemoryPasswordResetTokenRepository(), passwordHasher, new SecureRandomTokenGenerator(), messages,
+        AuthenticationService authentication = new AuthenticationService(storage.accounts(), storage.sessions(),
+                storage.resetTokens(), passwordHasher, new SecureRandomTokenGenerator(), messages,
                 events, SecuritySettings.defaults(), clock);
-        ProfileService profiles = new ProfileService(accounts, sessions, curriculum, audit, clock);
+        ProfileService profiles = new ProfileService(storage.accounts(), storage.sessions(), curriculum, audit, clock);
 
-        InMemoryResourceRepository resources = new InMemoryResourceRepository();
+        ResourceRepository resources = storage.resources();
         ContentAuthoringService authoring = new ContentAuthoringService(resources, curriculum, audit, clock);
         PublicationService publication = new PublicationService(resources, events, audit, clock);
         ContentAccessService contentAccess = new ContentAccessService(resources, entitlements, events, clock);
         ContentQueryService catalog = new ContentQueryService(resources);
 
-        InMemoryPurchaseRepository purchaseRecords = new InMemoryPurchaseRepository();
+        PurchaseRepository purchaseRecords = storage.purchases();
         FakePaymentGateway paymentGateway = new FakePaymentGateway();
         PurchaseService purchases = new PurchaseService(purchaseRecords, paymentGateway, catalog, entitlements,
                 entitlements, events, clock);
         TransactionAdminService transactions = new TransactionAdminService(purchaseRecords, entitlements, audit, clock);
 
-        InMemoryAccessLog accessLog = new InMemoryAccessLog();
-        ProgressService progress = new ProgressService(accessLog, new InMemoryLessonProgressRepository(), catalog, clock);
-        LibraryService library = new LibraryService(new InMemoryBookmarkRepository(), catalog, entitlements, clock);
+        AccessLog accessLog = storage.accessLog();
+        ProgressService progress = new ProgressService(accessLog, storage.lessonProgress(), catalog, clock);
+        LibraryService library = new LibraryService(storage.bookmarks(), catalog, entitlements, clock);
         DashboardService dashboard = new DashboardService(progress, library);
         UsageReportService usage = new UsageReportService(accessLog, catalog);
 
-        SupportService support = new SupportService(new InMemorySupportRequestRepository(), catalog, audit, clock);
+        SupportService support = new SupportService(storage.supportRequests(), catalog, audit, clock);
 
-        InMemoryNotificationRepository notificationRecords = new InMemoryNotificationRepository();
-        InMemoryPreferenceRepository preferences = new InMemoryPreferenceRepository();
+        NotificationRepository notificationRecords = storage.notifications();
+        PreferenceRepository preferences = storage.preferences();
         RecordingPushSender push = new RecordingPushSender();
         Notifier notifier = new Notifier(notificationRecords, preferences, push, clock);
         NotificationEventHandlers handlers = new NotificationEventHandlers(notifier, preferences, catalog, entitlements);
