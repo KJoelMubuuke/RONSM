@@ -120,6 +120,27 @@ class ArchitectureTest {
         }));
     }
 
+    /**
+     * Each HTTP request is one database transaction: a request that fails part-way keeps none of its changes, and a
+     * completed purchase is never stored without its entitlement (SRS 7.3, FR-070).
+     */
+    @Test
+    void everyControllerRunsEachRequestInOneTransaction() {
+        List<SourceFile> controllers = SOURCES.stream()
+                .filter(file -> file.module().equals("restapi"))
+                .filter(file -> ProjectLayout.read(file.path()).contains("\n@RestController\n"))
+                .toList();
+        assertFalse(controllers.isEmpty(), "No REST controllers found");
+
+        List<String> notTransactional = controllers.stream()
+                .filter(file -> !file.imports().contains("org.springframework.transaction.annotation.Transactional")
+                        || !ProjectLayout.read(file.path()).contains("\n@Transactional\n"))
+                .map(file -> ProjectLayout.root().relativize(file.path()).toString())
+                .toList();
+
+        assertEquals(List.of(), notTransactional);
+    }
+
     /** The shared kernel is the most stable module: it depends on no other module. */
     @Test
     void theSharedKernelDependsOnNoOtherModule() {

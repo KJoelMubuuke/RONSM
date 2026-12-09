@@ -8,6 +8,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 
 import javax.sql.DataSource;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -44,5 +45,28 @@ class DatabaseApiTest extends ApiTest {
 
         assertEquals(6, database().sql("select count(*) from curriculum.education_level").query(Long.class).single()); // S1-S6
         signIn(ADMIN); // the first administrator is unchanged
+    }
+
+    /**
+     * One request, one transaction: when a request fails part-way, nothing it changed is kept. Assigning a role
+     * saves the account and then audits it (FR-055); here the database refuses the audit entry, so the role change
+     * must be undone too.
+     */
+    @Test
+    void aRequestThatFailsPartWayKeepsNoneOfItsChanges() {
+        String adminToken = signIn(ADMIN);
+        String token = signIn(registered());
+        String userId = http.get("/api/auth/session", token).text("userId");
+        database().sql("""
+                alter table platform.audit_entry add constraint refuse_role_changes
+                check (action <> 'ASSIGN_ROLE') not valid""").update();
+        try {
+            Http.Reply reply = http.put("/api/admin/users/" + userId + "/role", Map.of("role", "CONTENT_CREATOR"), adminToken);
+
+            assertEquals(500, reply.status());
+        } finally {
+            database().sql("alter table platform.audit_entry drop constraint refuse_role_changes").update();
+        }
+        assertEquals("STUDENT", http.get("/api/auth/session", token).text("role"));
     }
 }
