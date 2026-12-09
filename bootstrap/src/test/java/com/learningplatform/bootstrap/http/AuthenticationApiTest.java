@@ -3,13 +3,16 @@ package com.learningplatform.bootstrap.http;
 import com.learningplatform.bootstrap.http.Http.Reply;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 
+import java.time.Instant;
 import java.util.Map;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Registration, sign-in, sessions and password reset over HTTP (SRS 6.1: FR-001, FR-002, FR-003, FR-007). */
@@ -64,6 +67,68 @@ class AuthenticationApiTest extends ApiTest {
             assertTrue(MediaType.APPLICATION_PROBLEM_JSON.isCompatibleWith(reply.headers().getContentType()));
             assertEquals(400, ((Number) reply.json().get("status")).intValue());
             assertEquals("Bad Request", reply.text("title"));
+        }
+    }
+
+    @Nested
+    class SignInAndSessions {
+
+        @Test
+        void signingInGivesASessionToken() { // FR-002
+            String contact = registered();
+
+            Reply reply = http.post("/api/auth/sign-in", Map.of("contact", contact, "password", PASSWORD));
+
+            assertEquals(200, reply.status());
+            assertFalse(reply.text("token").isBlank());
+            assertEquals("STUDENT", reply.text("role")); // A-12: self-registration always gives a student
+            assertDoesNotThrow(() -> UUID.fromString(reply.text("userId")));
+            assertDoesNotThrow(() -> Instant.parse(reply.text("expiresAt")));
+        }
+
+        @Test
+        void theTokenIdentifiesTheUserOnLaterRequests() {
+            String contact = registered();
+            Reply signedIn = http.post("/api/auth/sign-in", Map.of("contact", contact, "password", PASSWORD));
+
+            Reply session = http.get("/api/auth/session", signedIn.text("token"));
+
+            assertEquals(200, session.status());
+            assertEquals(signedIn.text("userId"), session.text("userId"));
+            assertEquals("STUDENT", session.text("role"));
+        }
+
+        @Test
+        void aWrongPasswordAndAnUnknownContactGetTheSameAnswer() { // FR-002: accounts cannot be discovered
+            Reply wrongPassword = http.post("/api/auth/sign-in",
+                    Map.of("contact", registered(), "password", "wrong-password"));
+            Reply unknownContact = http.post("/api/auth/sign-in",
+                    Map.of("contact", newContact(), "password", PASSWORD));
+
+            assertEquals(401, wrongPassword.status());
+            assertEquals(401, unknownContact.status());
+            assertEquals(wrongPassword.text("detail"), unknownContact.text("detail"));
+        }
+
+        @Test
+        void aRequestWithoutATokenMustSignInFirst() {
+            Reply reply = http.get("/api/auth/session", null);
+
+            assertEquals(401, reply.status());
+            assertEquals("Bearer", reply.headers().getFirst(HttpHeaders.WWW_AUTHENTICATE));
+        }
+
+        @Test
+        void anUnknownTokenIsRejected() {
+            assertEquals(401, http.get("/api/auth/session", "not-a-real-token").status());
+        }
+
+        @Test
+        void signingOutEndsTheSession() { // FR-007
+            String token = signIn(registered());
+
+            assertEquals(204, http.post("/api/auth/sign-out", null, token).status());
+            assertEquals(401, http.get("/api/auth/session", token).status());
         }
     }
 }

@@ -49,4 +49,15 @@ abstract class ApiTest {
         assertEquals(201, http.post("/api/auth/register", Map.of("contact", contact, "password", PASSWORD)).status());
         return contact;
     }
+
+    /** Signs in through the API and returns the session token. */
+    String signIn(String contact) {
+        return signIn(contact, PASSWORD);
+    }
+
+    String signIn(String contact, String password) {
+        Http.Reply reply = http.post("/api/auth/sign-in", Map.of("contact", contact, "password", password));
+        assertEquals(200, reply.status(), String.valueOf(reply.body()));
+        return reply.text("token");
+    }
 }
