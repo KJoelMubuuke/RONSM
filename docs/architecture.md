@@ -6,8 +6,9 @@ Each module is a Maven module, so the compiler and the build enforce the boundar
 too ([ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java),
 [DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java)).
 
-The code is plain Java 21. Frameworks, databases and HTTP are not part of the domain or the use cases,
-so they can be added later as adapters (see [Extending](#extending-the-system)).
+The business modules are plain Java 21. Spring Boot appears only in the two outer modules: `rest-api` (HTTP)
+and `bootstrap` (startup). Frameworks and databases therefore stay out of the domain and the use cases, and
+are added as adapters (see [Extending](#extending-the-system)).
 
 ## 1. Modules
 
@@ -22,7 +23,8 @@ so they can be added later as adapters (see [Extending](#extending-the-system)).
 | `learning` | Viewing history, resume position, completion, saved resources, dashboard, usage reports | 6.7 | `ProgressService`, `LibraryService`, `DashboardService`, `UsageReportService` |
 | `support` | Guide-error reports, payment problems, feedback | FR-052, FR-071, 4.3 | `SupportService` |
 | `notifications` | Inbox, push delivery, promotional opt-in, announcements, and reactions to other modules' events | 6.9 | `NotificationService`, `NotificationEventHandlers` |
-| `bootstrap` | Composition root: wires every module with its adapters and connects the events. Also holds the end-to-end and architecture tests. | 9 | `Platform` |
+| `rest-api` | HTTP adapter: controllers, JSON shapes, the exception-to-status table, and turning a bearer token into the `Actor`. Calls application services only. | 7.3, 9, 15 | `RestApiConfiguration`, `AuthController`, `ProfileController`, `UserAdminController` |
+| `bootstrap` | Composition root: wires every module with its adapters, connects the events, and starts the system as a Spring Boot application. Also holds the end-to-end, HTTP and architecture tests. | 9 | `Platform`, `LearningPlatformApplication` |
 
 ### Module dependencies
 
@@ -31,7 +33,8 @@ there are no cycles.
 
 ```mermaid
 graph TD
-    bootstrap --> notifications & learning & support & commerce & accounts & content & entitlements & curriculum & sharedkernel
+    bootstrap --> restapi & notifications & learning & support & commerce & accounts & content & entitlements & curriculum & sharedkernel
+    restapi --> accounts & curriculum & sharedkernel
     notifications --> accounts & commerce & content & entitlements & sharedkernel
     learning --> content & entitlements & sharedkernel
     support --> content & sharedkernel
@@ -41,6 +44,7 @@ graph TD
     curriculum --> sharedkernel
     entitlements --> sharedkernel
     sharedkernel[shared-kernel]
+    restapi[rest-api]
 ```
 
 Why Entitlements is its own module: Content must check "has this student paid?", and Commerce must ask
@@ -86,6 +90,24 @@ Where each kind of rule lives:
 | State rules: "can this change happen now?" | domain | "A purchase cannot complete without a recorded payment" |
 | Permission rules: "may this person do it?" | application | "Only administrators publish", "only the buyer submits a payment" |
 | Rules across modules | application | "Only published premium resources can be bought" |
+
+### The outer layer: HTTP and startup
+
+Two modules sit outside the business modules:
+
+- **rest-api** turns HTTP into use-case calls. A controller reads the JSON, checks that the required fields
+  are there, calls one application service and turns the result into JSON. It may use other modules' `api`
+  and `application` packages, never their `domain`, ports or adapters
+  (`ArchitectureTest.theRestApiCallsUseCasesOnly`). A parameter of type `Actor` means "signed-in users only":
+  `SignedInActorResolver` reads the bearer token and calls `AuthenticationService.authenticate`.
+- **bootstrap** builds everything. `Platform` creates every service with its adapters, `PlatformConfiguration`
+  hands those services to Spring, and `LearningPlatformApplication` starts the web server.
+
+```
+HTTP request ──► rest-api controller ──► application service ──► domain
+                                              │
+                                              └──► port ◄── infrastructure adapter (chosen in Platform)
+```
 
 ## 3. How modules talk to each other
 
@@ -151,16 +173,20 @@ Instability `I = Ce / (Ca + Ce)`, where:
 
 | Module | Ca | Ce | I |
 |---|---|---|---|
-| shared-kernel | 9 | 0 | 0.00 |
+| shared-kernel | 10 | 0 | 0.00 |
 | entitlements | 5 | 1 | 0.17 |
-| curriculum | 3 | 1 | 0.25 |
+| curriculum | 4 | 1 | 0.20 |
 | content | 5 | 3 | 0.38 |
-| accounts | 2 | 2 | 0.50 |
+| accounts | 3 | 2 | 0.40 |
 | commerce | 2 | 3 | 0.60 |
 | support | 1 | 2 | 0.67 |
 | learning | 1 | 3 | 0.75 |
+| rest-api | 1 | 3 | 0.75 |
 | notifications | 1 | 5 | 0.83 |
-| bootstrap | 0 | 9 | 1.00 |
+| bootstrap | 0 | 10 | 1.00 |
+
+`rest-api` grows less stable as it gains endpoints for more modules, which is right for an adapter: it
+changes whenever the API does, and only bootstrap depends on it.
 
 A note on SAP: the shared kernel is maximally stable (I = 0) but mostly concrete (records such as `Money`
 and `UserId`). That puts it in what Martin calls the "zone of pain", a module that is hard to change. This is
@@ -179,13 +205,15 @@ shared kernel in DDD should be. Keep it small; anything that changes often belon
 
 ## 6. Errors
 
-Use cases signal failures with a small, fixed set of exceptions. A future REST layer can map each one to
-one HTTP status in one place:
+Use cases signal failures with a small, fixed set of exceptions. The REST layer maps each one to one HTTP
+status in one place,
+[ApiExceptionHandler](../rest-api/src/main/java/com/learningplatform/restapi/http/ApiExceptionHandler.java).
+Every error body is an RFC 9457 problem detail: `{type, title, status, detail, instance}`.
 
-| Exception | Meaning | Suggested HTTP status |
+| Exception | Meaning | HTTP status |
 |---|---|---|
 | `IllegalArgumentException` | the input is invalid (blank title, negative price) | 400 Bad Request |
-| `AccessDeniedException` | the actor may not do this (wrong role, not the owner, unpaid premium content) | 401 Unauthorized if not signed in, otherwise 403 Forbidden |
+| `AccessDeniedException` | the actor may not do this (wrong role, not the owner, unpaid premium content) | 401 Unauthorized if the request has no valid session or the credentials are wrong; 403 Forbidden once the token was accepted |
 | `NotFoundException` | no such thing, *or* it is hidden from this actor (drafts, A-19) | 404 Not Found |
 | `IllegalStateException` | the action breaks a rule in the current state (publish before approval) | 409 Conflict |
 | `ConflictException` | the request clashes with existing data (duplicate email, payment still pending) | 409 Conflict |
@@ -205,6 +233,11 @@ so a log line alone usually explains the failure.
 - **Find the rule behind a behaviour**: search for its SRS id (`FR-070`) or assumption id (`A-22`).
   Tests and code carry the same ids.
 - **Find where a rule lives**: state rules are in `domain`, permissions in `application` (see section 2).
+- **Call the API by hand**: start the jar (see the README) and use `curl`. An error's `detail` says what was
+  wrong, and its status follows the table in section 6.
+- **A build fails on files that exist** ("package … does not exist", "cannot access …") right after `target/`
+  was deleted: VS Code's Java extension compiles into the same `target/` folders at the same time. Run the
+  build again, or build from a copy of the project.
 
 ## 8. Extending the system
 
@@ -212,7 +245,6 @@ so a log line alone usually explains the failure.
 |---|---|---|
 | A database | Implement the repository ports (for example `PurchaseRepository`) in that module's `infrastructure`, then choose those adapters in `Platform`. | domain, application, tests of both |
 | A real payment provider | Implement `PaymentGateway` (Google Play, App Store, mobile money). | `PurchaseService` and all of its rules |
-| A REST API | Add a delivery module that depends on `bootstrap` and calls the services in `Platform`. Map exceptions as in section 6. Authenticate with `AuthenticationService.authenticate(token)` to get the `Actor`. | every module |
-| Spring Boot | Turn `Platform.inMemory` into a `@Configuration` class that declares the same objects as beans. | every module |
+| REST endpoints for another module | Expose its service as a bean in `PlatformConfiguration`, add a controller under `rest-api/.../restapi/<module>`, and add the module to `rest-api/pom.xml`. Write the HTTP test first in `bootstrap/src/test/.../http`. Errors map by themselves (section 6). | the module itself |
 | Push notifications | Implement `PushSender` with Firebase Cloud Messaging (SRS 9.2). | notifications rules |
 | A new resource type | Extend `Resource`, add a `ResourceType`, extend `Summaries`. | the review workflow and access rules |
