@@ -37,6 +37,18 @@ These tests start the real server:
 | FR-007 | `POST /api/auth/sign-out` | `signingOutEndsTheSession` |
 | FR-008 | `DELETE /api/me`, `GET /api/admin/deletion-requests` | `askingToDeleteTheAccountClosesItAtOnce`, `administratorsSeeWhoAskedForTheirAccountToBeDeleted` |
 | FR-009 | `PUT /api/admin/users/{userId}/role`; 403 for a role that is not allowed | `UserAdminApiTest` |
+| FR-010, FR-011, FR-021, FR-031 to FR-033, FR-040, FR-053 to FR-056 | `GET /api/content` with filters | `ContentCatalogueApiTest.papersAreFilteredByLevelSubjectYearAndType`, `ContentPublicationApiTest.aLessonGoesFromDraftToPublishedAndStudentsFindIt` |
+| FR-012, FR-036, FR-042, FR-064 | `GET /api/content/{kind}/{id}` | `aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase`, `unpublishedWorkIsInvisibleToStudents` |
+| FR-013, FR-024, FR-034 | `POST /api/content/{kind}/{id}/open` | `ContentAccessApiTest.aStudentOpensAFreeLessonByItsVideo` |
+| FR-018, FR-027, FR-037, FR-051 | `POST /api/content/{lessons,materials,question-papers,premium-guides}`, `PUT …/details`, `GET /api/content/mine` | `ContentAuthoringApiTest` |
+| FR-019, FR-038, SRS 6.10, 16.1 | `POST /api/content/{kind}/{id}/{submit,approve,request-changes,confirm-rights,publish,archive}`, `GET /api/content/review-queue` | `ContentPublicationApiTest` |
+| FR-020, FR-028, FR-049 | `PUT /api/content/{kind}/{id}/price`, `…/access` | `aResourceIsMadeFreeOrPremium`, `onlyAdministratorsSetPrices`, `makingAResourcePremiumNeedsAPrice` |
+| FR-025, FR-035 | `POST /api/content/{kind}/{id}/download` | `freeQuestionPapersDownloadButLessonsDoNot` |
+| FR-039 | `GET /api/content/question-papers/{id}/guides` | `theGuidesForAPaperAreListedWithThePaper` |
+| FR-043 | `GET /api/content/premium-guides/{id}/preview` | `aGuidesFreePreviewNeedsNoPurchase`, `aGuideWithoutAPreviewHasNone` |
+| FR-048 | the premium check behind `…/open` and `…/download` (403 without a purchase) | `aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase` |
+| FR-057 | `GET /api/content/featured`, `GET /api/content/recent`, `PUT …/featured` | `featuredAndRecentlyAddedWorkIsListed` |
+| SRS 7.3 | every publication step is audited | `ContentPublicationApiTest.everyPublicationStepIsAudited` |
 
 ## 6.2 Recorded lessons
 
