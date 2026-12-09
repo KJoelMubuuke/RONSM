@@ -1,0 +1,44 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createAccountsApi } from '../../src/accounts/infrastructure/accounts-api.js';
+
+function recordingHttp() {
+  const calls = [];
+  const http = {};
+  for (const method of ['get', 'post', 'put', 'delete']) {
+    http[method] = async (path, body) => { calls.push(body === undefined ? [method, path] : [method, path, body]); return 'answer'; };
+  }
+  return { http, calls };
+}
+
+// Each port method and the request it makes: the endpoints in rest-api/README.md.
+const requests = [
+  ['register', ['a@b.ug', 'pw'], ['post', '/api/auth/register', { contact: 'a@b.ug', password: 'pw' }]],
+  ['signIn', ['a@b.ug', 'pw'], ['post', '/api/auth/sign-in', { contact: 'a@b.ug', password: 'pw' }]],
+  ['currentUser', [], ['get', '/api/auth/session']],
+  ['signOut', [], ['post', '/api/auth/sign-out']],
+  ['requestPasswordReset', ['a@b.ug'], ['post', '/api/auth/password-reset', { contact: 'a@b.ug' }]],
+  ['confirmPasswordReset', ['482910', 'pw'], ['post', '/api/auth/password-reset/confirm', { code: '482910', newPassword: 'pw' }]],
+  ['profile', [], ['get', '/api/me']],
+  ['changeDisplayName', ['Sarah'], ['put', '/api/me/display-name', { displayName: 'Sarah' }]],
+  ['requestAccountDeletion', [], ['delete', '/api/me']],
+  ['deletionRequests', [], ['get', '/api/admin/deletion-requests']],
+  ['assignRole', ['u/1', 'ADMINISTRATOR'], ['put', '/api/admin/users/u%2F1/role', { role: 'ADMINISTRATOR' }]],
+];
+
+for (const [method, args, request] of requests) {
+  test(`${method} calls ${request[0].toUpperCase()} ${request[1]}`, async () => {
+    const { http, calls } = recordingHttp();
+
+    const answer = await createAccountsApi(http)[method](...args);
+
+    assert.deepEqual(calls, [request]);
+    assert.equal(answer, 'answer');
+  });
+}
+
+test('the adapter offers exactly the methods the use cases need', () => {
+  const { http } = recordingHttp();
+
+  assert.deepEqual(Object.keys(createAccountsApi(http)).sort(), requests.map(([method]) => method).sort());
+});

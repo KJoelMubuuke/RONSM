@@ -1,0 +1,11 @@
+{
+  "name": "ronsm-frontend",
+  "private": true,
+  "description": "Web screens of the RONSM Academic Learning Platform, served next to the REST API",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/",
+    "start": "node server.js"
+  }
+}
