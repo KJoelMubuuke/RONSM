@@ -76,4 +76,28 @@ class LessonProgressTest {
         assertTrue(progress.isCompleted());
         assertEquals(Duration.ofMinutes(2), progress.position());
     }
+
+    /** SRS 7.3, FR-014, FR-061: progress read back from storage resumes where the student stopped. */
+    @Test
+    void storedProgressIsRestoredAndStillKeepsTheFirstCompletion() {
+        LessonProgress progress = LessonProgress.restore(STUDENT, LESSON, Duration.ofMinutes(5), Optional.of(NOW), LATER);
+
+        assertEquals(STUDENT, progress.student());
+        assertEquals(LESSON, progress.lesson());
+        assertEquals(Duration.ofMinutes(5), progress.position());
+        assertTrue(progress.isCompleted());
+        assertEquals(Optional.of(NOW), progress.completedAt());
+        assertEquals(LATER, progress.updatedAt());
+
+        progress.markCompleted(LATER.plusSeconds(60)); // A-31
+        assertEquals(Optional.of(NOW), progress.completedAt());
+    }
+
+    @Test
+    void storedProgressMustStillBeValid() {
+        assertThrows(IllegalArgumentException.class,
+                () -> LessonProgress.restore(STUDENT, LESSON, Duration.ofMinutes(-1), Optional.empty(), NOW));
+        assertThrows(IllegalArgumentException.class, () -> LessonProgress.restore(STUDENT,
+                new ResourceRef(ResourceType.ACADEMIC_MATERIAL, UUID.randomUUID()), Duration.ZERO, Optional.empty(), NOW));
+    }
 }
