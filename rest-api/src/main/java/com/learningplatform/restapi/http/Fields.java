@@ -27,6 +27,14 @@ public final class Fields {
         }
     }
 
+    /** A count such as a list's length: at least 1. */
+    public static int positive(int value, String name) {
+        if (value < 1) {
+            throw new IllegalArgumentException("Parameter '" + name + "' must be at least 1, not " + value);
+        }
+        return value;
+    }
+
     /** A fixed choice such as a role: the error lists the accepted values, so the app can show them. */
     public static <E extends Enum<E>> E oneOf(Class<E> choices, String value, String name) {
         String text = required(value, name);
