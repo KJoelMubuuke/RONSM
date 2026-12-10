@@ -92,7 +92,10 @@ result once it did. The last row is the final run of every module together from 
 | bootstrap | `Storage` and `Platform.create`: a purchased guide still opens after a restart (SRS 7.3) | compile error: Storage, Platform.create not found | 1 test; all 125 bootstrap tests, 0 failures |
 | bootstrap | The running system on PostgreSQL; first-run setup only once | 2 of 2 failed: `No qualifying bean of type 'javax.sql.DataSource'` | 34 HTTP tests on PostgreSQL, 0 failures |
 | rest-api | One transaction per request | the rollback test failed: `expected: <STUDENT> but was: <CONTENT_CREATOR>`; the rule listed the 3 controllers | 35 HTTP tests and 9 architecture rules, 0 failures |
-| **all** | `mvn package` from a clean copy of the project | | **459 tests, 0 failures, 0 errors** |
+| content | `describe`: what one user may see of one resource (drafts stay invisible; archived work only for buyers) | compile error: cannot find symbol `describe(Actor, ResourceRef)` | green with the module (103 content tests in the final run) |
+| rest-api | Content over HTTP: authoring, publication, access, catalogue | 30 of 31 failed: 404 (see note) | 31 HTTP tests and 9 architecture rules, 0 failures |
+| rest-api | Health check for the host and an uptime monitor | 1 of 1 failed: `expected: <200> but was: <404>` | 1 HTTP test, 9 architecture rules and 16 sign-in tests, 0 failures |
+| **all** | `mvn test` from a clean copy of the project | | **496 tests, 0 failures, 0 errors** |
 
 Notes, so the record is complete:
 
@@ -107,7 +110,15 @@ Notes, so the record is complete:
 - **REST API red runs.** The HTTP tests were run red before each endpoint existed. Two tests passed on a 404
   for the wrong reason, so they were strengthened to check the error message before being committed. The
   first-administrator test passed from the start, because `PlatformSetup` (written for registration) creates
-  that account.
+  that account. In the content slice, the test for an unknown subject also passed on a 404 alone; it now checks
+  the message too. The content controllers' first run had 19 failures for one reason: the tests' seeded
+  curriculum had no topic ("A lesson must be classified under a topic"), so the test base now creates one.
+- **The content API types.** To be named in HTTP requests, the value types that describe a resource
+  (`ResourceDetails`, `Classification`, `DocumentFile`, the ids and so on) moved from `content.domain` to
+  `content.api`. Only imports changed; the tests that use them passed unchanged.
+- **The Docker image** is not covered by a unit test; it was checked by running it. In a container limited to
+  512 MB and one CPU, it started in 92 s, and registration, sign-in, the profile and a request without a token
+  (401) all answered correctly, using at most 162 MB.
 - **JUnit 6.** Since the REST API work, every module runs on JUnit 6.0.3, the version Spring Boot 4.1 uses.
   The 337 earlier tests passed unchanged.
 - **Storage red runs.** For the PostgreSQL slices, red is the compile error recorded when the test was
@@ -116,8 +127,8 @@ Notes, so the record is complete:
 - **A live check.** After the last slice, the jar was started twice on a fresh PostgreSQL. The first start
   created the administrator and seeded the curriculum, the second found them and changed nothing, and a session
   token from before the restart was still valid.
-- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (459). The catalogue
-  below counts test methods (429).
+- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (496). The catalogue
+  below counts test methods (466).
 
 ## The web screens (frontend)
 
@@ -132,6 +143,7 @@ code existed; green is the run after.
 | Account screen binders, fake DOM, guard | 2 test files fail: `ERR_MODULE_NOT_FOUND` for `src/shared/ui/screens.js` and `src/accounts/ui/…` | 87 tests, 0 failures |
 | Roles shown in words | 1 fails: expected `Content creator`, got `CONTENT_CREATOR` | 88 tests, 0 failures |
 | Account forms use POST | written after a live check showed the risk; failed on the forms without `method` until they got it | 89 tests, 0 failures |
+| Vercel serves the screens as `server.js` does | the new test file fails: `ENOENT` for `vercel.json` | 92 tests, 0 failures |
 
 A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
 Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,
@@ -142,7 +154,7 @@ deletion list. The only browser error was a missing favicon.
 
 Generated from the test sources. Each line is one test method; brackets hold the SRS section,
 requirement (FR-…) or assumption (A-…) it checks, where one is noted.
-<!-- generated from the test sources: 429 test methods -->
+<!-- generated from the test sources: 466 test methods -->
 
 ### shared-kernel (8 tests)
 
@@ -312,10 +324,10 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - The same password hashes differently each time because of the salt
 - A malformed stored hash never matches
 
-### content (81 tests)
+### content (86 tests)
 
 
-**[ContentAccessServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentAccessServiceTest.java)** (12)
+**[ContentAccessServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentAccessServiceTest.java)** (17)
 
 - A student opens a published free resource
 - Unpublished resources are invisible to students
@@ -329,6 +341,11 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Free question papers can be downloaded
 - Opening by a student is announced
 - A guide preview needs no purchase
+- Anyone signed in sees the price of a published premium resource before buying it
+- Unpublished work is described only to its creator and administrators
+- An archived resource is described only to those who bought it
+- Looking at the details is not recorded as opening
+- An unknown resource is not found
 
 **[ContentAuthoringServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentAuthoringServiceTest.java)** (7)
 
@@ -610,7 +627,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Only new content alerts are promotional (SRS 6.9, A-33)
 - A stored notification is restored with its read time
 
-### bootstrap (129 tests)
+### bootstrap (161 tests)
 
 
 **[AccountJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/AccountJourneyTest.java)** (3)
@@ -653,6 +670,49 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
   - A new password ends every existing session (FR-003)
   - A wrong code is rejected
 
+**[ContentAccessApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/ContentAccessApiTest.java)** (4)
+
+- A student opens a free lesson by its video (FR-013, SRS 9.3)
+- Free question papers download but lessons do not (FR-035, SRS 13.1, 13.2)
+- A guides free preview needs no purchase (FR-043, SRS 11.1)
+- A guide without a preview has none
+
+**[ContentAuthoringApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/ContentAuthoringApiTest.java)** (8)
+
+- A creator uploads a lesson as a draft (FR-018, SRS 14.2)
+- Materials papers and guides are uploaded too (FR-027, FR-037, FR-051, FR-039)
+- Students cannot upload (FR-018, SRS 4.2: creators and administrators upload)
+- A missing field is a bad request that names it
+- An unknown choice is a bad request that lists the choices
+- A subject outside the curriculum is not found (SRS 14.2 step 29)
+- A creator edits their draft but not someone elses (FR-051, SRS 4.2-4.3)
+- A creator lists their own work in every status
+
+**[ContentCatalogueApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/ContentCatalogueApiTest.java)** (6)
+
+- Papers are filtered by level subject year and type (FR-031 to FR-033, SRS 8.3)
+- The guides for a paper are listed with the paper (FR-039)
+- Featured and recently added work is listed (FR-057)
+- A limit below one is a bad request
+- Content is for signed in users (assumption A-35)
+- An unknown kind of resource is not found and a malformed id is a bad request
+
+**[ContentPublicationApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/ContentPublicationApiTest.java)** (13)
+
+- A lesson goes from draft to published and students find it (SRS 6.10, 14.2, FR-019, FR-038)
+- Unpublished work is invisible to students
+- Requesting changes sends the work back to its creator (FR-019)
+- Only administrators approve and publish (FR-019)
+- A step that the status does not allow is a conflict
+- Publishing needs confirmed distribution rights (SRS 16.1)
+- Archived free work is no longer offered
+- A premium lesson shows its price but opens only after a purchase (FR-042, FR-048, FR-049, FR-064)
+- Only administrators set prices (FR-049)
+- A resource is made free or premium (FR-020, FR-028, FR-049)
+- Making a resource premium needs a price
+- An unknown currency is a bad request
+- Every publication step is audited (SRS 7.3, 17.2)
+
 **[DatabaseApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/DatabaseApiTest.java)** (3)
 
 - A user registered through the API is stored in PostgreSQL (FR-001)
@@ -672,6 +732,10 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - There are no dependency cycles (ADP (Maven also refuses cycles; this test explains it))
 - The shared kernel is maximally stable and bootstrap maximally unstable
 - Only bootstrap depends on every module (the composition root is the only place that sees everything)
+
+**[HealthApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/HealthApiTest.java)** (1)
+
+- Anyone can see that the API is running
 
 **[InMemoryEventBusTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/InMemoryEventBusTest.java)** (4)
 
