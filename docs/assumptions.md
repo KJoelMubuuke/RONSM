@@ -86,6 +86,7 @@ Each table has these columns:
 | A-33 | New-content alerts are the only optional (promotional) notifications. They are off until the user turns them on (opt-in, as app-store rules expect for promotional push). Announcements, purchase confirmations, security alerts and purchased-resource changes are always sent. | SRS 6.9: "Users should be able to control optional promotional notifications". | `newContentIsAnnouncedOnlyToUsersWhoAskedForIt`, `newContentAlertsAreOffUntilTheUserTurnsThemOn` |
 | A-34 | Announcements go to every registered user. Notifications learns about users from the `UserRegistered` event. | SRS 6.9 "platform announcements". | `anAnnouncementReachesEveryRegisteredUser` |
 | A-35 | Content is for signed-in users: browsing, searching and opening all need a session. | The SRS does not mention browsing without an account; every use case already acts for a signed-in `Actor` (FR-009), and premium checks need to know who is asking. | `ContentCatalogueApiTest.contentIsForSignedInUsers` |
+| A-36 | The curriculum (education levels, subjects and topics) can be read without signing in; only administrators change it. | SRS 5 makes it the structure that all content is filed under. Reading it says nothing about any user, and the use cases that read it need no `Actor`. Changes follow FR-027 and SRS 6.10. | `CurriculumApiTest.Reading`, `onlyAdministratorsChangeTheCurriculum` |
 
 ## Not decided yet (left open on purpose)
 

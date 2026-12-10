@@ -37,6 +37,7 @@ These tests start the real server:
 | FR-007 | `POST /api/auth/sign-out` | `signingOutEndsTheSession` |
 | FR-008 | `DELETE /api/me`, `GET /api/admin/deletion-requests` | `askingToDeleteTheAccountClosesItAtOnce`, `administratorsSeeWhoAskedForTheirAccountToBeDeleted` |
 | FR-009 | `PUT /api/admin/users/{userId}/role`; 403 for a role that is not allowed | `UserAdminApiTest` |
+| FR-027, SRS 5.1 to 5.3 | `GET`, `POST` and `PUT` under `/api/curriculum` (levels, subjects, topics) | `CurriculumApiTest` |
 | FR-010, FR-011, FR-021, FR-031 to FR-033, FR-040, FR-053 to FR-056 | `GET /api/content` with filters | `ContentCatalogueApiTest.papersAreFilteredByLevelSubjectYearAndType`, `ContentPublicationApiTest.aLessonGoesFromDraftToPublishedAndStudentsFindIt` |
 | FR-012, FR-036, FR-042, FR-064 | `GET /api/content/{kind}/{id}` | `aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase`, `unpublishedWorkIsInvisibleToStudents` |
 | FR-013, FR-024, FR-034 | `POST /api/content/{kind}/{id}/open` | `ContentAccessApiTest.aStudentOpensAFreeLessonByItsVideo` |
