@@ -112,7 +112,7 @@ export async function bindLessonDetails(view, { catalogue, id, document }) {
     if (error.status === 404 || error.status === 400) return notAvailable();
     throw error;
   }
-  const slot = name => view.querySelector(`[data-lesson=${name}]`);
+  const slot = name => view.querySelector(`[data-lesson=${name}]`) ?? document.querySelector(`[data-lesson=${name}]`); // the breadcrumb is above the panel
   const text = (name, value) => { const found = slot(name); if (found) found.textContent = value; };
   text('crumb', lesson.title);
   text('title', lesson.title);
