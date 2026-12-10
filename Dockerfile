@@ -26,12 +26,11 @@ RUN groupadd --system app && useradd --system --gid app app
 WORKDIR /app
 COPY --from=build /build/app.jar app.jar
 USER app
-# Sized for a 512 MB container with a small share of one CPU (Render's free plan):
+# Sized for a 512 MB container, the smallest that hosts such as Render and Cloud Run offer:
 #   MaxRAMPercentage=70   the heap gets 70% of the container's memory; the rest is for the JVM itself
 #   UseSerialGC           the garbage collector that needs the least memory and threads
 #   Xss512k               smaller thread stacks
-#   TieredStopAtLevel=1   only the quick compiler, so the app starts sooner on a slow CPU
 #   ExitOnOutOfMemoryError  restart cleanly instead of limping on
-ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+ENV JAVA_OPTS="-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:+ExitOnOutOfMemoryError"
 EXPOSE 8080
 ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dserver.port=${PORT:-8080} -jar app.jar"]
