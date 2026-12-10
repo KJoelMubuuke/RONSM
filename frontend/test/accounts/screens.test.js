@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { bindSignIn, bindRegistration, bindResetRequest, bindPasswordReset } from '../../src/accounts/ui/authentication-screens.js';
-import { showAccount, bindSignOut, bindDeletionRequest, bindEditProfile } from '../../src/accounts/ui/profile-screens.js';
+import { showAccount, bindSignOut, bindDeletionRequest, bindEditProfile, bindProfileSetup } from '../../src/accounts/ui/profile-screens.js';
 import { showDeletionRequests, bindRoleChange } from '../../src/accounts/ui/user-admin-screens.js';
 import { guard } from '../../src/accounts/ui/guard.js';
 import { SCREENS } from '../../src/shared/ui/screens.js';
@@ -148,20 +148,111 @@ test('FR-008: a refused deletion is reported', async () => {
   assert.deepEqual(alerts, ['Something went wrong.']);
 });
 
-test('FR-004: editing the profile starts from the current name and saves the new one', async () => {
+function editProfilePage() {
   const name = input('displayName');
-  const page = form(name);
+  const level = el('select', { name: 'educationLevelId' });
+  return { page: form(name, level), name, level };
+}
+
+function recordingProfileEdits() {
   const saved = [];
-  const profile = { changeDisplayName: async value => saved.push(value) };
+  const profile = {
+    changeDisplayName: async value => saved.push(['name', value]),
+    chooseLevel: async id => saved.push(['level', id]),
+  };
+  return { profile, saved };
+}
+
+const levelChoices = { levels: [{ id: 'l-3', code: 'S3', name: 'Senior 3' }, { id: 'l-4', code: 'S4', name: '<b>Senior 4</b>' }] };
+
+test('FR-004, FR-005: editing the profile starts from the current name and class, and saves only what changed', async () => {
+  const { page, name, level } = editProfilePage();
+  const { profile, saved } = recordingProfileEdits();
   const { navigate, visited } = recordingNavigate();
 
-  bindEditProfile(page, { profile, current: { displayName: 'Sarah Kiconco' }, navigate, document: fakeDocument(page) });
+  const current = { displayName: 'Sarah Kiconco', educationLevelId: 'l-3' };
+  bindEditProfile(page, { profile, current, choices: levelChoices, navigate, document: fakeDocument(page) });
   assert.equal(name.value, 'Sarah Kiconco');
+  assert.deepEqual(level.children.map(option => [option.value, option.text]), [['l-3', 'Senior 3 (S3)'], ['l-4', '<b>Senior 4</b> (S4)']]);
+  assert.equal(level.value, 'l-3');
 
   name.value = 'Sarah K.';
   await page.fire('submit');
-  assert.deepEqual(saved, ['Sarah K.']);
+  assert.deepEqual(saved, [['name', 'Sarah K.']]);
   assert.deepEqual(visited, [SCREENS.myAccount]);
+});
+
+test('FR-005: a student without a class can choose one while editing the profile', async () => {
+  const { page, level } = editProfilePage();
+  const { profile, saved } = recordingProfileEdits();
+  bindEditProfile(page, { profile, current: { displayName: 'Sarah' }, choices: levelChoices, navigate: () => {}, document: fakeDocument(page) });
+  assert.deepEqual(level.children.map(option => [option.value, option.text]), [['', 'Choose your class'], ['l-3', 'Senior 3 (S3)'], ['l-4', '<b>Senior 4</b> (S4)']]);
+  assert.equal(level.value, '');
+
+  level.value = 'l-4';
+  await page.fire('submit');
+  assert.deepEqual(saved, [['name', 'Sarah'], ['level', 'l-4']]);
+});
+
+function profileSetupPage() {
+  const levels = el('div', { 'data-list': 'levels' });
+  const subjects = el('div', { 'data-list': 'subjects' });
+  return { page: form(levels, subjects), levels, subjects };
+}
+
+const choices = {
+  levels: [{ id: 'l-3', code: 'S3', name: 'Senior 3' }, { id: 'l-4', code: 'S4', name: 'Senior 4' }],
+  subjects: [{ id: 's-1', name: '<b>Biology</b>' }, { id: 's-2', name: 'Physics' }],
+};
+
+function recordingProfile() {
+  const saved = [];
+  const profile = {
+    chooseLevel: async id => saved.push(['level', id]),
+    chooseSubjects: async ids => saved.push(['subjects', ids]),
+  };
+  return { profile, saved };
+}
+
+test('FR-005, FR-006: the setup lists the curriculum, as text, with the student\'s choices ticked', () => {
+  const { page, levels, subjects } = profileSetupPage();
+  const current = { educationLevelId: 'l-4', preferredSubjectIds: ['s-2'] };
+
+  bindProfileSetup(page, { profile: recordingProfile().profile, choices, current, navigate: () => {}, document: fakeDocument(page) });
+
+  const radios = levels.querySelectorAll('input');
+  assert.deepEqual(radios.map(r => [r.type, r.name, r.value, r.checked]), [['radio', 'level', 'l-3', false], ['radio', 'level', 'l-4', true]]);
+  assert.equal(levels.text, 'Senior 3 (S3)Senior 4 (S4)');
+  const boxes = subjects.querySelectorAll('input');
+  assert.deepEqual(boxes.map(b => [b.type, b.name, b.value, b.checked]), [['checkbox', 'subject', 's-1', false], ['checkbox', 'subject', 's-2', true]]);
+  assert.equal(subjects.text, '<b>Biology</b>Physics');
+});
+
+test('FR-005, FR-006: completing the setup saves the class and the subjects, then opens the dashboard', async () => {
+  const { page, levels, subjects } = profileSetupPage();
+  const { profile, saved } = recordingProfile();
+  const { navigate, visited } = recordingNavigate();
+  bindProfileSetup(page, { profile, choices, current: {}, navigate, document: fakeDocument(page) });
+
+  levels.querySelectorAll('input')[0].checked = true;
+  for (const box of subjects.querySelectorAll('input')) box.checked = true;
+  await page.fire('submit');
+
+  assert.deepEqual(saved, [['level', 'l-3'], ['subjects', ['s-1', 's-2']]]);
+  assert.deepEqual(visited, [SCREENS.studentDashboard]);
+});
+
+test('FR-005: the setup asks for a class before it saves anything', async () => {
+  const { page } = profileSetupPage();
+  const { profile, saved } = recordingProfile();
+  const { navigate, visited } = recordingNavigate();
+  bindProfileSetup(page, { profile, choices, current: {}, navigate, document: fakeDocument(page) });
+
+  await page.fire('submit');
+
+  assert.deepEqual(saved, []);
+  assert.deepEqual(visited, []);
+  assert.equal(page.querySelector('[role=alert]').textContent, 'Choose your class.');
 });
 
 test('FR-008: administrators see each account waiting for deletion, as text', () => {
