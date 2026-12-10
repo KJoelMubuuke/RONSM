@@ -1,15 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAccountsApi } from '../../src/accounts/infrastructure/accounts-api.js';
-
-function recordingHttp() {
-  const calls = [];
-  const http = {};
-  for (const method of ['get', 'post', 'put', 'delete']) {
-    http[method] = async (path, body) => { calls.push(body === undefined ? [method, path] : [method, path, body]); return 'answer'; };
-  }
-  return { http, calls };
-}
+import { recordingHttp } from '../fakes.js';
 
 // Each port method and the request it makes: the endpoints in rest-api/README.md.
 const requests = [

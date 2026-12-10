@@ -26,8 +26,8 @@ export function memoryStorage() {
   };
 }
 
-/** An accounts API port that records calls; each method answers with what `answers` gives for it. */
-export function fakeAccountsApi(answers = {}) {
+/** An API port that records calls; each method answers with what `answers` gives for it. */
+export function fakeApi(answers = {}) {
   const calls = [];
   const api = new Proxy({}, {
     get: (_, method) => async (...args) => {
@@ -54,4 +54,14 @@ export function fakeSession(current = null) {
 /** An error shaped like the ones the HTTP client throws. */
 export function apiError(status, detail = 'refused') {
   return Object.assign(new Error(detail), { name: 'ApiError', status, title: 'Refused', detail });
+}
+
+/** The shared HTTP client (shared/http.js), recording each request; every request answers 'answer'. */
+export function recordingHttp() {
+  const calls = [];
+  const http = {};
+  for (const method of ['get', 'post', 'put', 'delete']) {
+    http[method] = async (path, body) => { calls.push(body === undefined ? [method, path] : [method, path, body]); return 'answer'; };
+  }
+  return { http, calls };
 }

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createProfile } from '../../src/accounts/application/profile.js';
-import { fakeAccountsApi, fakeSession } from '../fakes.js';
+import { fakeApi, fakeSession } from '../fakes.js';
 
 const student = { token: 't-1', userId: 'u-1', role: 'STUDENT', expiresAt: '2026-12-09T12:00:00Z' };
 const profile = {
@@ -10,13 +10,13 @@ const profile = {
 };
 
 test('FR-004: loads the profile of the signed-in user', async () => {
-  const { api } = fakeAccountsApi({ profile });
+  const { api } = fakeApi({ profile });
 
   assert.deepEqual(await createProfile({ api, session: fakeSession(student) }).load(), profile);
 });
 
 test('FR-004: changes the display name', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   await createProfile({ api, session: fakeSession(student) }).changeDisplayName(' Sarah K. ');
 
@@ -24,7 +24,7 @@ test('FR-004: changes the display name', async () => {
 });
 
 test('FR-008: asking to delete the account forgets the session, which the API has ended', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
   const session = fakeSession(student);
 
   await createProfile({ api, session }).requestAccountDeletion();
@@ -34,7 +34,7 @@ test('FR-008: asking to delete the account forgets the session, which the API ha
 });
 
 test('FR-008: a deletion the API refused keeps the session', async () => {
-  const { api } = fakeAccountsApi({ requestAccountDeletion: new Error('refused') });
+  const { api } = fakeApi({ requestAccountDeletion: new Error('refused') });
   const session = fakeSession(student);
 
   await assert.rejects(createProfile({ api, session }).requestAccountDeletion());

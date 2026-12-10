@@ -2,12 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAuthentication } from '../../src/accounts/application/authentication.js';
 import { InputError } from '../../src/shared/errors.js';
-import { fakeAccountsApi, fakeSession, apiError } from '../fakes.js';
+import { fakeApi, fakeSession, apiError } from '../fakes.js';
 
 const student = { token: 't-1', userId: 'u-1', role: 'STUDENT', expiresAt: '2026-12-09T12:00:00Z' };
 
 test('FR-002: signing in keeps the session the API gives', async () => {
-  const { api, calls } = fakeAccountsApi({ signIn: student });
+  const { api, calls } = fakeApi({ signIn: student });
   const session = fakeSession();
 
   const signedIn = await createAuthentication({ api, session }).signIn(' sarah@student.ug ', 'a-long-secret');
@@ -18,7 +18,7 @@ test('FR-002: signing in keeps the session the API gives', async () => {
 });
 
 test('FR-002: a refused sign-in keeps no session', async () => {
-  const { api } = fakeAccountsApi({ signIn: apiError(401, 'Wrong contact or password.') });
+  const { api } = fakeApi({ signIn: apiError(401, 'Wrong contact or password.') });
   const session = fakeSession();
 
   await assert.rejects(createAuthentication({ api, session }).signIn('sarah@student.ug', 'wrong'), { status: 401 });
@@ -26,7 +26,7 @@ test('FR-002: a refused sign-in keeps no session', async () => {
 });
 
 test('FR-001, FR-004: registering signs the new student in and saves the name they gave', async () => {
-  const { api, calls } = fakeAccountsApi({ register: { userId: 'u-1' }, signIn: student });
+  const { api, calls } = fakeApi({ register: { userId: 'u-1' }, signIn: student });
   const session = fakeSession();
 
   await createAuthentication({ api, session })
@@ -41,7 +41,7 @@ test('FR-001, FR-004: registering signs the new student in and saves the name th
 });
 
 test('FR-001: registering without a name only registers and signs in', async () => {
-  const { api, calls } = fakeAccountsApi({ register: { userId: 'u-1' }, signIn: student });
+  const { api, calls } = fakeApi({ register: { userId: 'u-1' }, signIn: student });
 
   await createAuthentication({ api, session: fakeSession() })
     .register({ displayName: '  ', contact: 'sarah@student.ug', password: 'a-long-secret' });
@@ -50,7 +50,7 @@ test('FR-001: registering without a name only registers and signs in', async () 
 });
 
 test('FR-003: asks the API to send a reset code to the contact', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   await createAuthentication({ api, session: fakeSession() }).requestPasswordReset(' sarah@student.ug ');
 
@@ -58,7 +58,7 @@ test('FR-003: asks the API to send a reset code to the contact', async () => {
 });
 
 test('FR-003: resets the password with the code', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   await createAuthentication({ api, session: fakeSession() })
     .resetPassword({ code: ' 482910 ', newPassword: 'a-new-secret', confirmation: 'a-new-secret' });
@@ -67,7 +67,7 @@ test('FR-003: resets the password with the code', async () => {
 });
 
 test('FR-003: a new password typed differently twice is not sent', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   await assert.rejects(
     createAuthentication({ api, session: fakeSession() })
@@ -77,7 +77,7 @@ test('FR-003: a new password typed differently twice is not sent', async () => {
 });
 
 test('FR-007: signing out ends the session on the API and forgets it here', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
   const session = fakeSession(student);
 
   await createAuthentication({ api, session }).signOut();
@@ -87,7 +87,7 @@ test('FR-007: signing out ends the session on the API and forgets it here', asyn
 });
 
 test('FR-007: signing out of a session the API already ended still forgets it', async () => {
-  const { api } = fakeAccountsApi({ signOut: apiError(401) });
+  const { api } = fakeApi({ signOut: apiError(401) });
   const session = fakeSession(student);
 
   await createAuthentication({ api, session }).signOut();
@@ -96,7 +96,7 @@ test('FR-007: signing out of a session the API already ended still forgets it', 
 });
 
 test('FR-007: signing out with no session asks nothing of the API', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   await createAuthentication({ api, session: fakeSession() }).signOut();
 
@@ -104,7 +104,7 @@ test('FR-007: signing out with no session asks nothing of the API', async () => 
 });
 
 test('FR-002: the current user is whoever the API says the session belongs to', async () => {
-  const { api } = fakeAccountsApi({ currentUser: { userId: 'u-1', role: 'ADMINISTRATOR' } });
+  const { api } = fakeApi({ currentUser: { userId: 'u-1', role: 'ADMINISTRATOR' } });
 
   const user = await createAuthentication({ api, session: fakeSession(student) }).currentUser();
 
@@ -112,14 +112,14 @@ test('FR-002: the current user is whoever the API says the session belongs to', 
 });
 
 test('FR-002: with no session there is no current user, and the API is not asked', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   assert.equal(await createAuthentication({ api, session: fakeSession() }).currentUser(), null);
   assert.deepEqual(calls, []);
 });
 
 test('FR-002: a session the API no longer accepts is forgotten', async () => {
-  const { api } = fakeAccountsApi({ currentUser: apiError(401) });
+  const { api } = fakeApi({ currentUser: apiError(401) });
   const session = fakeSession(student);
 
   assert.equal(await createAuthentication({ api, session }).currentUser(), null);
@@ -127,7 +127,7 @@ test('FR-002: a session the API no longer accepts is forgotten', async () => {
 });
 
 test('other failures while finding the current user are reported, not hidden', async () => {
-  const { api } = fakeAccountsApi({ currentUser: apiError(0, 'Cannot reach the server.') });
+  const { api } = fakeApi({ currentUser: apiError(0, 'Cannot reach the server.') });
   const session = fakeSession(student);
 
   await assert.rejects(createAuthentication({ api, session }).currentUser(), { status: 0 });
