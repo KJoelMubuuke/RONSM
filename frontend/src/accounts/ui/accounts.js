@@ -10,7 +10,7 @@ import { createAuthentication } from '../application/authentication.js';
 import { createProfile } from '../application/profile.js';
 import { createUserAdmin } from '../application/user-admin.js';
 import { bindSignIn, bindRegistration, bindResetRequest, bindPasswordReset } from './authentication-screens.js';
-import { showAccount, bindSignOut, bindDeletionRequest, bindEditProfile } from './profile-screens.js';
+import { showAccount, bindSignOut, bindDeletionRequest, bindEditProfile, bindProfileSetup } from './profile-screens.js';
 import { showDeletionRequests, bindRoleChange } from './user-admin-screens.js';
 import { guard } from './guard.js';
 
@@ -43,11 +43,14 @@ async function start() {
     bindDeletionRequest(deletion, { profile, navigate, confirm: text => window.confirm(text), alert: text => window.alert(text) });
   }
 
-  if (session.current() && find('[data-field]')) {
+  const setup = find('form[data-form=profile-setup]');
+  if (session.current() && (find('[data-field]') || setup)) {
     const current = await profile.load();
     showAccount(document, current);
     const edit = find('form[data-form=edit-profile]');
-    if (edit) bindEditProfile(edit, { profile, current, navigate, document });
+    const choices = edit || setup ? await profile.choices() : null;
+    if (edit) bindEditProfile(edit, { profile, current, choices, navigate, document });
+    if (setup) bindProfileSetup(setup, { profile, choices, current, navigate, document });
   }
 
   const waiting = find('[data-list=deletion-requests]');

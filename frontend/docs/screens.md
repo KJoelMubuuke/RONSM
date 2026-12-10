@@ -16,10 +16,10 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [ForgotPassword](../src/accounts/pages/forgot-password/ForgotPassword.html) | FR-003 | Live |
 | [ResetPassword](../src/accounts/pages/reset-password/ResetPassword.html) | FR-003 | Live |
 | [MyAccount](../src/accounts/pages/my-account/MyAccount.html) | FR-004, FR-007, FR-008 | Live |
-| [EditProfile](../src/accounts/pages/edit-profile/EditProfile.html) | FR-004, FR-005 | Live: display name. Education level waits for a curriculum endpoint |
+| [EditProfile](../src/accounts/pages/edit-profile/EditProfile.html) | FR-004, FR-005 | Live |
 | [UserManagement](../src/accounts/pages/admin-users/UserManagement.html) | FR-008, FR-009 | Live: deletion requests and role changes. The user list waits for an endpoint |
 | [AdministratorProfile](../src/accounts/pages/admin-profile/AdministratorProfile.html) | FR-004, FR-007 | Live: sign out |
-| [StudentProfileSetup](../src/accounts/pages/student-profile-setup/StudentProfileSetup.html) | FR-005, FR-006 | Design: needs a curriculum endpoint listing levels and subjects |
+| [StudentProfileSetup](../src/accounts/pages/student-profile-setup/StudentProfileSetup.html) | FR-005, FR-006 | Live |
 | [ChangePassword](../src/accounts/pages/change-password/ChangePassword.html) | 7.3, 16.3 | Design: the API has no change-password endpoint yet (forgotten passwords use FR-003) |
 | [UserDetails](../src/accounts/pages/admin-user-details/UserDetails.html) | FR-009, 14.1 | Design |
 

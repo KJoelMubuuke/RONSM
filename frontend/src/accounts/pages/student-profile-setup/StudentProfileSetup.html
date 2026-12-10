@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col justify-between p-gutter-md sm:p-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="max-w-md w-full mx-auto flex justify-center pt-gutter-md">
       <a href="../../../learning/pages/student-dashboard/StudentDashboard.html" class="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-blue rounded p-1">
@@ -18,32 +18,20 @@
     <main class="max-w-lg w-full mx-auto my-gutter-lg">
       <div class="bg-surface-card border border-outline-subtle rounded-xl p-gutter-lg sm:p-gutter-xl shadow-sm">
         
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-col gap-gutter-lg">
     <div>
       <span data-design-text-token="label-sm" class="inline-flex px-gutter-sm py-gutter-xs rounded-full bg-surface-green text-on-surface-green font-label text-label-sm mb-2">Step 2 of 2</span>
       <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Select your class and subjects</h1>
       <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted mt-1">Personalise your dashboard for your Ugandan secondary school level.</p>
     </div>
-    <form action="../../../learning/pages/student-dashboard/StudentDashboard.html" class="flex flex-col gap-gutter-lg">
+    <form data-form="profile-setup" method="post" class="flex flex-col gap-gutter-lg">
       <div class="flex flex-col gap-gutter-sm">
         <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Education Level</span>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm">
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue cursor-pointer"><input type="radio" name="level" value="S1" class="text-primary"><span class="font-label text-label-md">Senior One (S1)</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue cursor-pointer"><input type="radio" name="level" value="S2" class="text-primary"><span class="font-label text-label-md">Senior Two (S2)</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue cursor-pointer"><input type="radio" name="level" value="S3" class="text-primary"><span class="font-label text-label-md">Senior Three (S3)</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border-2 border-primary bg-surface-blue-tint cursor-pointer"><input type="radio" name="level" value="S4" checked class="text-primary"><span class="font-label text-label-md text-primary">Senior Four (S4)</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue cursor-pointer"><input type="radio" name="level" value="S5" class="text-primary"><span class="font-label text-label-md">Senior Five (S5)</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue cursor-pointer"><input type="radio" name="level" value="S6" class="text-primary"><span class="font-label text-label-md">Senior Six (S6)</span></label>
-        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-gutter-sm" data-list="levels"></div>
       </div>
       <div class="flex flex-col gap-gutter-sm">
         <span data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Preferred Subjects</span>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-secondary-blue bg-surface-blue-tint cursor-pointer"><input type="checkbox" checked class="rounded text-primary"><span class="font-label text-label-lg text-primary">Mathematics</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-secondary-blue bg-surface-blue-tint cursor-pointer"><input type="checkbox" checked class="rounded text-primary"><span class="font-label text-label-lg text-primary">Physics</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-primary-green bg-surface-green cursor-pointer"><input type="checkbox" checked class="rounded text-primary-green"><span class="font-label text-label-lg text-on-surface-green">Chemistry</span></label>
-          <label class="flex items-center gap-2 p-gutter-sm rounded border border-primary-green bg-surface-green cursor-pointer"><input type="checkbox" checked class="rounded text-primary-green"><span class="font-label text-label-lg text-on-surface-green">Biology</span></label>
-        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm" data-list="subjects"></div>
       </div>
       <button type="submit" class="w-full min-h-[44px] rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">Complete Setup &amp; Open Dashboard</button>
     </form>
