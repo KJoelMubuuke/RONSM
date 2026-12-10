@@ -1,6 +1,6 @@
 package com.learningplatform.content.application;
 
-import com.learningplatform.content.domain.StorageReference;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.sharedkernel.ResourceRef;
 
 /**

@@ -21,9 +21,11 @@ Lessons, academic materials, free question papers and premium guides: uploading,
 
 ```
 com.learningplatform.content
-├── api              used by other modules
+├── api              used by other modules and the REST API: ids, ResourceSummary, events, and the value types
+│                    the upload commands carry (ResourceDetails, Classification, ContentSource, DocumentFile,
+│                    LessonMedia, StorageReference)
 ├── domain           business rules
 ├── application      use cases
 │   └── port         interfaces the use cases need
-└── infrastructure   in-memory implementations of the ports
+└── infrastructure   in-memory and PostgreSQL implementations of the ports
 ```

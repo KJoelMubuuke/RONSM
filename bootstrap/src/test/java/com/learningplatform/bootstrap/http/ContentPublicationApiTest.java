@@ -1,0 +1,149 @@
+package com.learningplatform.bootstrap.http;
+
+import org.junit.jupiter.api.Test;
+
+import java.util.List;
+import java.util.Map;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+/** Review, publication, pricing and featuring through the API (SRS 6.10, 14.1, FR-019, FR-038, FR-049, FR-057). */
+class ContentPublicationApiTest extends ContentApiTest {
+
+
+    @Test
+    void aLessonGoesFromDraftToPublishedAndStudentsFindIt() { // SRS 6.10, 14.2, FR-019, FR-038
+        String title = unique("Projectile motion");
+        String id = upload(lesson(title, "FREE"));
+
+        assertEquals(204, step(id, "submit", creatorToken));
+        assertTrue(ids(http.get("/api/content/review-queue", adminToken)).contains(id), "waits for review");
+        assertEquals(204, step(id, "approve", adminToken));
+        assertEquals(204, step(id, "confirm-rights", adminToken));
+        assertEquals(204, step(id, "publish", adminToken));
+
+        Http.Reply found = http.get("/api/content?type=LESSON&keyword=" + title, studentToken);
+        assertEquals(List.of(id), ids(found));
+        Map<String, Object> lesson = found.list().getFirst();
+        assertEquals("PUBLISHED", lesson.get("status"));
+        assertNotNull(lesson.get("publishedAt"));
+    }
+
+    @Test
+    void unpublishedWorkIsInvisibleToStudents() {
+        String title = unique("Secret draft");
+        String id = upload(lesson(title, "FREE"));
+
+        assertEquals(404, http.get("/api/content/lessons/" + id, studentToken).status());
+        assertEquals(List.of(), ids(http.get("/api/content?keyword=" + title, studentToken)));
+    }
+
+    @Test
+    void requestingChangesSendsTheWorkBackToItsCreator() { // FR-019
+        String id = upload(lesson(unique("Needs work"), "FREE"));
+        step(id, "submit", creatorToken);
+
+        assertEquals(204, step(id, "request-changes", adminToken));
+
+        assertEquals("DRAFT", http.get("/api/content/lessons/" + id, creatorToken).text("status"));
+    }
+
+    @Test
+    void onlyAdministratorsApproveAndPublish() { // FR-019
+        String id = upload(lesson(unique("Mine"), "FREE"));
+        step(id, "submit", creatorToken);
+
+        assertEquals(403, step(id, "approve", creatorToken));
+        assertEquals(403, step(id, "publish", studentToken));
+    }
+
+    @Test
+    void aStepThatTheStatusDoesNotAllowIsAConflict() {
+        String id = upload(lesson(unique("Draft"), "FREE"));
+
+        assertEquals(409, step(id, "publish", adminToken)); // a draft is not approved yet
+    }
+
+    @Test
+    void publishingNeedsConfirmedDistributionRights() { // SRS 16.1
+        String id = upload(lesson(unique("Rights unknown"), "FREE"));
+        step(id, "submit", creatorToken);
+        step(id, "approve", adminToken);
+
+        assertEquals(409, step(id, "publish", adminToken));
+    }
+
+    @Test
+    void archivedFreeWorkIsNoLongerOffered() {
+        String id = published(lesson(unique("Old lesson"), "FREE"), "lessons");
+
+        assertEquals(204, step(id, "archive", adminToken));
+
+        assertEquals(404, http.get("/api/content/lessons/" + id, studentToken).status());
+    }
+
+
+    @Test
+    void aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase() { // FR-042, FR-048, FR-049, FR-064
+        String id = upload(lesson(unique("Masterclass"), "PREMIUM"));
+        assertEquals(204, http.put("/api/content/lessons/" + id + "/price", money(5000), adminToken).status());
+        publish("lessons", id);
+
+        Map<String, Object> price = price(http.get("/api/content/lessons/" + id, studentToken));
+        assertEquals(5000, ((Number) price.get("amount")).intValue());
+        assertEquals("UGX", price.get("currency"));
+        assertEquals(403, http.post("/api/content/lessons/" + id + "/open", null, studentToken).status());
+    }
+
+    @Test
+    void onlyAdministratorsSetPrices() { // FR-049
+        String id = upload(lesson(unique("Masterclass"), "PREMIUM"));
+
+        assertEquals(403, http.put("/api/content/lessons/" + id + "/price", money(5000), creatorToken).status());
+    }
+
+    @Test
+    void aResourceIsMadeFreeOrPremium() { // FR-020, FR-028, FR-049
+        String id = published(lesson(unique("Was free"), "FREE"), "lessons");
+
+        assertEquals(204, http.put("/api/content/lessons/" + id + "/access",
+                Map.of("accessLevel", "PREMIUM", "price", money(3000)), adminToken).status());
+        assertEquals("PREMIUM", http.get("/api/content/lessons/" + id, studentToken).text("accessLevel"));
+        assertEquals(3000, ((Number) price(http.get("/api/content/lessons/" + id, studentToken)).get("amount")).intValue());
+
+        assertEquals(204, http.put("/api/content/lessons/" + id + "/access", Map.of("accessLevel", "FREE"), adminToken).status());
+        assertEquals(200, http.post("/api/content/lessons/" + id + "/open", null, studentToken).status());
+    }
+
+    @Test
+    void makingAResourcePremiumNeedsAPrice() {
+        String id = upload(lesson(unique("x"), "FREE"));
+
+        Http.Reply reply = http.put("/api/content/lessons/" + id + "/access", Map.of("accessLevel", "PREMIUM"), adminToken);
+
+        assertEquals(400, reply.status());
+        assertTrue(reply.text("detail").contains("'price'"), reply.text("detail"));
+    }
+
+    @Test
+    void anUnknownCurrencyIsABadRequest() {
+        String id = upload(lesson(unique("x"), "PREMIUM"));
+
+        assertEquals(400, http.put("/api/content/lessons/" + id + "/price",
+                Map.of("amount", 5000, "currency", "XYZ"), adminToken).status());
+    }
+
+    @Test
+    void everyPublicationStepIsAudited() { // SRS 7.3, 17.2
+        String id = published(lesson(unique("Audited"), "FREE"), "lessons");
+
+        List<String> actions = platform.audit().entries().stream()
+                .filter(entry -> entry.target().equals("LESSON:" + id))
+                .map(entry -> entry.action())
+                .toList();
+
+        assertEquals(List.of("SUBMIT_FOR_REVIEW", "APPROVE", "CONFIRM_RIGHTS", "PUBLISH"), actions);
+    }
+}

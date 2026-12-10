@@ -1,6 +1,4 @@
-package com.learningplatform.content.domain.lesson;
-
-import com.learningplatform.content.domain.StorageReference;
+package com.learningplatform.content.api;
 
 import java.time.Duration;
 import java.util.Objects;

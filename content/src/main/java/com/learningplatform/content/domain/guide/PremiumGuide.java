@@ -1,12 +1,14 @@
 package com.learningplatform.content.domain.guide;
 
+import com.learningplatform.content.api.PremiumGuideId;
+
 import com.learningplatform.content.api.AccessLevel;
-import com.learningplatform.content.domain.DocumentFile;
+import com.learningplatform.content.api.DocumentFile;
+import com.learningplatform.content.api.QuestionPaperId;
+import com.learningplatform.content.api.ResourceDetails;
+import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.domain.Resource;
-import com.learningplatform.content.domain.ResourceDetails;
 import com.learningplatform.content.domain.ResourceState;
-import com.learningplatform.content.domain.StorageReference;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;
 

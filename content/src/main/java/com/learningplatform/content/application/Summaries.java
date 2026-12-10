@@ -1,12 +1,12 @@
 package com.learningplatform.content.application;
 
+import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.guide.PremiumGuide;
 import com.learningplatform.content.domain.lesson.Lesson;
 import com.learningplatform.content.domain.material.AcademicMaterial;
 import com.learningplatform.content.domain.paper.QuestionPaper;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
 
 import java.util.Optional;
 

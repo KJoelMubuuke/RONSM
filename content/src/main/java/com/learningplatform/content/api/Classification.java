@@ -1,4 +1,4 @@
-package com.learningplatform.content.domain;
+package com.learningplatform.content.api;
 
 import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;

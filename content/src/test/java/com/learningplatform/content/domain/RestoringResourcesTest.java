@@ -1,17 +1,19 @@
 package com.learningplatform.content.domain;
 
+import com.learningplatform.content.api.DocumentFile;
+
+import com.learningplatform.content.api.AcademicMaterialId;
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.ExaminationType;
+import com.learningplatform.content.api.LessonId;
 import com.learningplatform.content.api.MaterialType;
+import com.learningplatform.content.api.PremiumGuideId;
 import com.learningplatform.content.api.PublicationStatus;
+import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.domain.guide.PremiumGuide;
-import com.learningplatform.content.domain.guide.PremiumGuideId;
 import com.learningplatform.content.domain.lesson.Lesson;
-import com.learningplatform.content.domain.lesson.LessonId;
 import com.learningplatform.content.domain.material.AcademicMaterial;
-import com.learningplatform.content.domain.material.AcademicMaterialId;
 import com.learningplatform.content.domain.paper.QuestionPaper;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
 import com.learningplatform.sharedkernel.Money;
 import org.junit.jupiter.api.Test;
 

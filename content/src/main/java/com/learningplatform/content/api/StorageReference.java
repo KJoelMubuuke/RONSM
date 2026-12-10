@@ -1,4 +1,4 @@
-package com.learningplatform.content.domain;
+package com.learningplatform.content.api;
 
 import java.util.Objects;
 

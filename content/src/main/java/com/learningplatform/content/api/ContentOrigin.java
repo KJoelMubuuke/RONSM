@@ -1,4 +1,4 @@
-package com.learningplatform.content.domain;
+package com.learningplatform.content.api;
 
 /**
  * SRS 16.1: "The platform must distinguish original lessons, teacher-created resources, official examination

@@ -1,17 +1,17 @@
 package com.learningplatform.content.application;
 
+import com.learningplatform.content.api.AcademicMaterialId;
+import com.learningplatform.content.api.Classification;
+import com.learningplatform.content.api.LessonId;
+import com.learningplatform.content.api.PremiumGuideId;
+import com.learningplatform.content.api.QuestionPaperId;
+import com.learningplatform.content.api.ResourceDetails;
 import com.learningplatform.content.application.port.ResourceRepository;
-import com.learningplatform.content.domain.Classification;
 import com.learningplatform.content.domain.Resource;
-import com.learningplatform.content.domain.ResourceDetails;
 import com.learningplatform.content.domain.guide.PremiumGuide;
-import com.learningplatform.content.domain.guide.PremiumGuideId;
 import com.learningplatform.content.domain.lesson.Lesson;
-import com.learningplatform.content.domain.lesson.LessonId;
 import com.learningplatform.content.domain.material.AcademicMaterial;
-import com.learningplatform.content.domain.material.AcademicMaterialId;
 import com.learningplatform.content.domain.paper.QuestionPaper;
-import com.learningplatform.content.domain.paper.QuestionPaperId;
 import com.learningplatform.curriculum.api.CurriculumCatalog;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.AuditEntry;
