@@ -98,7 +98,7 @@ commerce        purchases, payment verification, transaction history, refunds, s
 learning        viewing history, resume position, completion, saved items, dashboard
 support         guide-error reports, payment problems, feedback
 notifications   inbox, push, promotional opt-in, announcements
-rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts so far)
+rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts and content so far)
 bootstrap       wires everything together (Platform) and starts the server; end-to-end, HTTP and architecture tests
 frontend        the web screens (not a Maven module): see frontend/README.md
 ```
@@ -160,7 +160,7 @@ SeededCurriculum curriculum = CurriculumSeed.ugandaSecondary(platform.curriculum
 
 These are outside this stage by design. Each has an interface ready:
 
-- REST endpoints for the modules after accounts, and the screens that use them (they show the design until then)
+- REST endpoints for the modules after accounts and content, and the screens that use them (they show the design until then)
 - real payment providers (`PaymentGateway`)
 - file and video storage (`StorageReference`)
 - Firebase push (`PushSender`)
