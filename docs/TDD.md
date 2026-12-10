@@ -24,8 +24,9 @@ mvn -pl commerce -am test                 # one module (and what it needs)
 mvn -pl commerce -am test -Dtest='PurchaseServiceTest' -Dsurefire.failIfNoSpecifiedTests=false
 ```
 
-The plain-Java tests run in a few seconds, with no database, network or framework. The HTTP tests start the
-real server once (about three seconds) and share it.
+The plain-Java tests run in a few seconds, with no database, network or framework. The storage and HTTP tests
+need Docker: they start PostgreSQL 16 in containers (the first run downloads the `postgres:16-alpine` image).
+The HTTP tests start the real server once (a few seconds) and share it.
 
 ## How the tests are organised
 
@@ -36,8 +37,9 @@ Each module's tests mirror its production packages. Every test class tests one c
 | **Domain tests** | `<module>/src/test/.../domain` | Plain objects only: no mocks, fakes or clocks. | [PurchaseTest](../commerce/src/test/java/com/learningplatform/commerce/domain/PurchaseTest.java) |
 | **Use-case tests** | `<module>/src/test/.../application` | A *fixture* that wires the real service with in-memory adapters, a test clock (`MutableClock`), and small stubs for other modules' `api` interfaces. | [CommerceFixture](../commerce/src/test/java/com/learningplatform/commerce/application/CommerceFixture.java) |
 | **Adapter tests** | `<module>/src/test/.../infrastructure` | The adapter on its own. | [Pbkdf2PasswordHasherTest](../accounts/src/test/java/com/learningplatform/accounts/infrastructure/Pbkdf2PasswordHasherTest.java) |
-| **Journey tests** | `bootstrap/src/test` | The whole platform wired exactly as in production (`Platform.inMemory`), driven only through public use cases. | [PremiumGuideJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java) |
-| **HTTP tests** | `bootstrap/src/test/.../http` | The whole system started by Spring Boot on a random port, as `java -jar` runs it, called over real HTTP with JSON through a small client (`Http`). Each test registers its own users, because the running system is shared. | [AuthenticationApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/AuthenticationApiTest.java) |
+| **Storage tests** | `bootstrap/src/test/.../storage` | Each module's PostgreSQL adapters against a real PostgreSQL in Docker (`TestDatabase`, emptied before each test). What is saved must come back equal, field by field. | [PostgresCommerceStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresCommerceStorageTest.java), [PlatformRestartTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PlatformRestartTest.java) |
+| **Journey tests** | `bootstrap/src/test` | The whole platform with the same wiring as production, on in-memory storage (`Platform.inMemory`), driven only through public use cases. | [PremiumGuideJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java) |
+| **HTTP tests** | `bootstrap/src/test/.../http` | The whole system started by Spring Boot on a random port and its own PostgreSQL container, as `java -jar` runs it, called over real HTTP with JSON through a small client (`Http`). Each test registers its own users, because the running system is shared. | [AuthenticationApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/AuthenticationApiTest.java) |
 | **Architecture tests** | `bootstrap/src/test` | The source files and the poms themselves. | [ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java), [DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java) |
 
 Conventions that make failures easy to read:
@@ -77,7 +79,20 @@ result once it did. The last row is the final run of every module together from 
 | rest-api | Password reset | 4 of 4 failed: 404, and no code was sent | 4 tests, 0 failures |
 | rest-api | My Account: profile, display name, class, subjects, deletion request | 9 of 9 failed: 404 | 9 tests, 0 failures |
 | rest-api | User administration; 403 for a signed-in user without the role | 6 of 7 failed (see note) | 7 tests, 0 failures |
-| **all** | `mvn package` from a clean copy of the project | | **370 tests, 0 failures, 0 errors** |
+| bootstrap | One PostgreSQL schema per module, each with its own Flyway history | compile error: DatabaseMigrations not found | 3 tests, 0 failures |
+| bootstrap | The audit trail in PostgreSQL | compile error: JdbcAuditTrail, AuditLog not found | 3 tests, 0 failures |
+| curriculum | Levels, subjects and topics in PostgreSQL | compile error: JdbcEducationLevelRepository, JdbcSubjectRepository, JdbcTopicRepository not found | 6 tests, 0 failures |
+| entitlements | `restore`, `revokedAt`; entitlements in PostgreSQL | compile error: Entitlement.restore, revokedAt, JdbcEntitlementRepository not found | 5 storage + 2 domain tests, 0 failures |
+| accounts | `restore` for accounts, sessions, reset codes; all three in PostgreSQL | compile error: the three `restore` factories and Jdbc… repositories not found | 13 storage + 5 domain tests, 0 failures |
+| content | `ResourceState` and `restore` for the four types; one resource table | compile error: ResourceState, the four `restore` factories, JdbcResourceRepository not found | 10 storage + 4 domain tests, 0 failures |
+| commerce | `Purchase.restore`; purchases in PostgreSQL | compile error: Purchase.restore, JdbcPurchaseRepository not found | 6 storage + 2 domain tests, 0 failures |
+| learning | `LessonProgress.restore`; history, bookmarks, progress in PostgreSQL | compile error: LessonProgress.restore, JdbcAccessLog, JdbcBookmarkRepository, JdbcLessonProgressRepository not found | 8 storage + 2 domain tests, 0 failures |
+| support | `SupportRequest.restore`; requests in PostgreSQL | compile error: SupportRequest.restore, JdbcSupportRequestRepository not found | 5 storage + 2 domain tests, 0 failures |
+| notifications | `Notification.restore`; notifications and preferences in PostgreSQL | compile error: Notification.restore, JdbcNotificationRepository, JdbcPreferenceRepository not found | 7 storage + 1 domain tests, 0 failures |
+| bootstrap | `Storage` and `Platform.create`: a purchased guide still opens after a restart (SRS 7.3) | compile error: Storage, Platform.create not found | 1 test; all 125 bootstrap tests, 0 failures |
+| bootstrap | The running system on PostgreSQL; first-run setup only once | 2 of 2 failed: `No qualifying bean of type 'javax.sql.DataSource'` | 34 HTTP tests on PostgreSQL, 0 failures |
+| rest-api | One transaction per request | the rollback test failed: `expected: <STUDENT> but was: <CONTENT_CREATOR>`; the rule listed the 3 controllers | 35 HTTP tests and 9 architecture rules, 0 failures |
+| **all** | `mvn package` from a clean copy of the project | | **459 tests, 0 failures, 0 errors** |
 
 Notes, so the record is complete:
 
@@ -95,14 +110,39 @@ Notes, so the record is complete:
   that account.
 - **JUnit 6.** Since the REST API work, every module runs on JUnit 6.0.3, the version Spring Boot 4.1 uses.
   The 337 earlier tests passed unchanged.
-- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (370). The catalogue
-  below counts test methods (340).
+- **Storage red runs.** For the PostgreSQL slices, red is the compile error recorded when the test was
+  committed: the classes it names did not exist yet. Those tests were not run separately before the code,
+  except the last two slices, whose red runs are quoted above.
+- **A live check.** After the last slice, the jar was started twice on a fresh PostgreSQL. The first start
+  created the administrator and seeded the curriculum, the second found them and changed nothing, and a session
+  token from before the restart was still valid.
+- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (459). The catalogue
+  below counts test methods (429).
+
+## The web screens (frontend)
+
+The frontend was test-driven the same way, with `node --test` (no test library). Red is the run before the
+code existed; green is the run after.
+
+| Slice | Red (before the code) | Green |
+|---|---|---|
+| HTTP client, session store, account use cases, API adapter | 6 test files fail: `ERR_MODULE_NOT_FOUND` for `src/shared/http.js`, `src/shared/session.js`, `src/accounts/…` | 47 tests, 0 failures |
+| Server: static files, `/api` passed to the REST API | `ERR_MODULE_NOT_FOUND` for `server.js` | 53 tests, 0 failures |
+| Architecture rules | 3 of 9 fail: no module folders, no screens, no `docs/screens.md` | 62 tests, 0 failures after the screens were added |
+| Account screen binders, fake DOM, guard | 2 test files fail: `ERR_MODULE_NOT_FOUND` for `src/shared/ui/screens.js` and `src/accounts/ui/…` | 87 tests, 0 failures |
+| Roles shown in words | 1 fails: expected `Content creator`, got `CONTENT_CREATOR` | 88 tests, 0 failures |
+| Account forms use POST | written after a live check showed the risk; failed on the forms without `method` until they got it | 89 tests, 0 failures |
+
+A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
+Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,
+staff sign-in, a role change taking effect, account deletion with its confirmation, and the administrators'
+deletion list. The only browser error was a missing favicon.
 
 ## Test catalogue
 
 Generated from the test sources. Each line is one test method; brackets hold the SRS section,
 requirement (FR-…) or assumption (A-…) it checks, where one is noted.
-<!-- generated from the test sources: 340 test methods -->
+<!-- generated from the test sources: 429 test methods -->
 
 ### shared-kernel (8 tests)
 
@@ -164,7 +204,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - A topic must have a name
 - Renaming keeps the topic under its subject
 
-### entitlements (10 tests)
+### entitlements (12 tests)
 
 
 **[EntitlementServiceTest](../entitlements/src/test/java/com/learningplatform/entitlements/application/EntitlementServiceTest.java)** (7)
@@ -177,13 +217,15 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Revoking a purchase that granted nothing is reported
 - Holders of a resource are the users with active access
 
-**[EntitlementTest](../entitlements/src/test/java/com/learningplatform/entitlements/domain/EntitlementTest.java)** (3)
+**[EntitlementTest](../entitlements/src/test/java/com/learningplatform/entitlements/domain/EntitlementTest.java)** (5)
 
 - A new entitlement is active
 - A revoked entitlement is no longer active
 - An entitlement needs a user a resource and the grant that created it
+- A revoked entitlement tells when it was revoked
+- A stored entitlement can be restored with its revocation
 
-### accounts (50 tests)
+### accounts (55 tests)
 
 
 **[AuthenticationServiceTest](../accounts/src/test/java/com/learningplatform/accounts/application/AuthenticationServiceTest.java)** (19)
@@ -240,17 +282,19 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - An eight character password is accepted
 - A missing password is rejected
 
-**[SessionAndResetTokenTest](../accounts/src/test/java/com/learningplatform/accounts/domain/SessionAndResetTokenTest.java)** (5)
+**[SessionAndResetTokenTest](../accounts/src/test/java/com/learningplatform/accounts/domain/SessionAndResetTokenTest.java)** (7)
 
 - *Sessions*
   - A session is active until it expires
   - A revoked session is no longer active
   - A session must expire after it is issued
+  - A stored session is restored with its revocation
 - *Password reset tokens*
   - A reset code can be used only once
   - An expired reset code cannot be used
+  - A stored reset code is restored with its use
 
-**[UserAccountTest](../accounts/src/test/java/com/learningplatform/accounts/domain/UserAccountTest.java)** (6)
+**[UserAccountTest](../accounts/src/test/java/com/learningplatform/accounts/domain/UserAccountTest.java)** (9)
 
 - A new account is active and can sign in
 - Requesting deletion stops the account from signing in
@@ -258,6 +302,9 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - An account pending deletion cannot be changed
 - A display name must not be blank
 - Preferred subjects are copied
+- A stored account is restored with its profile
+- A restored account awaiting deletion still cannot sign in
+- A deletion time is restored exactly when deletion was requested
 
 **[Pbkdf2PasswordHasherTest](../accounts/src/test/java/com/learningplatform/accounts/infrastructure/Pbkdf2PasswordHasherTest.java)** (3)
 
@@ -265,7 +312,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - The same password hashes differently each time because of the salt
 - A malformed stored hash never matches
 
-### content (77 tests)
+### content (81 tests)
 
 
 **[ContentAccessServiceTest](../content/src/test/java/com/learningplatform/content/application/ContentAccessServiceTest.java)** (12)
@@ -337,6 +384,13 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Making a resource free removes its price
 - Archived resources cannot be edited
 
+**[RestoringResourcesTest](../content/src/test/java/com/learningplatform/content/domain/RestoringResourcesTest.java)** (4)
+
+- A published premium lesson comes back published
+- The other resource types come back too
+- The rules still apply to a restored resource
+- Impossible stored states are refused
+
 **[PremiumGuideTest](../content/src/test/java/com/learningplatform/content/domain/guide/PremiumGuideTest.java)** (5)
 
 - Premium guides are always paid
@@ -375,7 +429,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Question papers can be downloaded
 - The year is optional
 
-### commerce (49 tests)
+### commerce (51 tests)
 
 
 **[PurchaseServiceTest](../commerce/src/test/java/com/learningplatform/commerce/application/PurchaseServiceTest.java)** (27)
@@ -429,7 +483,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Every other transition is refused
 - Only initiated and pending purchases are still open
 
-**[PurchaseTest](../commerce/src/test/java/com/learningplatform/commerce/domain/PurchaseTest.java)** (11)
+**[PurchaseTest](../commerce/src/test/java/com/learningplatform/commerce/domain/PurchaseTest.java)** (13)
 
 - A new purchase is initiated and records what was bought and when (FR-050, SRS 10.3)
 - The price must be positive
@@ -442,8 +496,10 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Failed purchases are final (FR-069: a retry is a new purchase)
 - Only a completed purchase can be refunded (FR-072)
 - The error names both statuses (easier debugging)
+- A stored purchase is restored with its payment state
+- Impossible stored payment states are refused
 
-### learning (35 tests)
+### learning (37 tests)
 
 
 **[DashboardServiceTest](../learning/src/test/java/com/learningplatform/learning/application/DashboardServiceTest.java)** (4)
@@ -490,7 +546,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Only administrators see usage reports
 - A report period must not end before it starts
 
-**[LessonProgressTest](../learning/src/test/java/com/learningplatform/learning/domain/LessonProgressTest.java)** (6)
+**[LessonProgressTest](../learning/src/test/java/com/learningplatform/learning/domain/LessonProgressTest.java)** (8)
 
 - Progress starts at the beginning and not completed
 - Only lessons have progress (FR-014, FR-061 are about lessons)
@@ -498,8 +554,10 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - A position cannot be negative
 - Completion is recorded once at the first time (FR-061)
 - Rewatching a completed lesson keeps it completed
+- Stored progress is restored and still keeps the first completion
+- Stored progress must still be valid
 
-### support (14 tests)
+### support (16 tests)
 
 
 **[SupportServiceTest](../support/src/test/java/com/learningplatform/support/application/SupportServiceTest.java)** (8)
@@ -513,7 +571,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Resolving a request is audited (SRS 7.3)
 - Only administrators manage requests
 
-**[SupportRequestTest](../support/src/test/java/com/learningplatform/support/domain/SupportRequestTest.java)** (6)
+**[SupportRequestTest](../support/src/test/java/com/learningplatform/support/domain/SupportRequestTest.java)** (8)
 
 - A new request is open
 - A request must say something
@@ -521,8 +579,10 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Resolving records who resolved it how and when
 - A resolution must explain what was done
 - A resolved request cannot be resolved again
+- A stored request is restored with its resolution
+- A stored request must still be valid
 
-### notifications (15 tests)
+### notifications (16 tests)
 
 
 **[NotificationEventHandlersTest](../notifications/src/test/java/com/learningplatform/notifications/application/NotificationEventHandlersTest.java)** (5)
@@ -542,14 +602,15 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Nobody else can mark my notification read
 - New content alerts are off until the user turns them on (A-33)
 
-**[NotificationTest](../notifications/src/test/java/com/learningplatform/notifications/domain/NotificationTest.java)** (4)
+**[NotificationTest](../notifications/src/test/java/com/learningplatform/notifications/domain/NotificationTest.java)** (5)
 
 - A new notification is unread
 - Reading is recorded once at the first time
 - A notification needs a title and a body
 - Only new content alerts are promotional (SRS 6.9, A-33)
+- A stored notification is restored with its read time
 
-### bootstrap (58 tests)
+### bootstrap (129 tests)
 
 
 **[AccountJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/AccountJourneyTest.java)** (3)
@@ -558,15 +619,16 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - The curriculum is seeded with ugandan secondary levels and core subjects (A-01, A-05)
 - A student chooses their level and subjects (FR-004, FR-005)
 
-**[ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java)** (8)
+**[ArchitectureTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/ArchitectureTest.java)** (9)
 
 - The sources were found
-- Modules use each other only through their api packages
+- Modules use each other only through their API packages
 - The REST API calls use cases only
+- Every controller runs each request in one transaction
 - The shared kernel depends on no other module
 - The domain does not depend on application or infrastructure
 - The application layer does not depend on infrastructure
-- The api exposes no internals
+- The API exposes no internals
 - Domain and application code use no frameworks
 
 **[AuthenticationApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/AuthenticationApiTest.java)** (16)
@@ -591,6 +653,18 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
   - A new password ends every existing session (FR-003)
   - A wrong code is rejected
 
+**[DatabaseApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/DatabaseApiTest.java)** (3)
+
+- A user registered through the API is stored in PostgreSQL (FR-001)
+- Starting again on the same database sets nothing up twice
+- A request that fails part way keeps none of its changes
+
+**[DatabaseMigrationsTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/DatabaseMigrationsTest.java)** (3)
+
+- Every module has its own schema
+- Every schema keeps its own migration history (modules can change their tables independently)
+- Migrating again changes nothing (every start of the application runs the migrations)
+
 **[DependencyStabilityTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/DependencyStabilityTest.java)** (5)
 
 - Every module was read
@@ -609,6 +683,111 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 **[LessonJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/LessonJourneyTest.java)** (1)
 
 - A teacher uploads a lesson that students learn from
+
+**[PlatformRestartTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PlatformRestartTest.java)** (1)
+
+- A purchased guide still opens after a restart
+
+**[PostgresAccountsStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresAccountsStorageTest.java)** (13)
+
+- *User accounts*
+  - A new account comes back with every field
+  - A full profile is kept
+  - Clearing the preferred subjects is kept
+  - A deletion request is kept
+  - An account is found by its email or phone number
+  - A contact belongs to one account only
+  - An unknown id finds nothing
+- *Sessions*
+  - A session comes back with every field
+  - Signing out is kept
+  - Sessions are found by user
+  - An unknown token finds nothing
+- *Password reset tokens*
+  - A reset code comes back and its use is kept
+  - An unknown code finds nothing
+
+**[PostgresAuditTrailTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresAuditTrailTest.java)** (3)
+
+- An entry keeps every field
+- Entries come back oldest first
+- Entries outlive the object that wrote them (SRS 7.3: the log must survive a restart)
+
+**[PostgresCommerceStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresCommerceStorageTest.java)** (6)
+
+- A new purchase comes back with every field
+- The payment state is kept
+- Purchases are found by buyer
+- A purchase is found by its transaction reference
+- A transaction reference pays for one purchase only
+- An unknown id finds nothing
+
+**[PostgresContentStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresContentStorageTest.java)** (10)
+
+- A lesson comes back with every field
+- A lesson without a transcript comes back
+- An academic material comes back with every field
+- Question papers come back with or without a year
+- Guides come back with or without a paper and a preview
+- The workflow state is kept
+- An archived resource stays archived
+- Edited details are kept
+- A resource is found by its type and id
+- All resources are listed
+
+**[PostgresCurriculumStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresCurriculumStorageTest.java)** (6)
+
+- *Education levels*
+  - A saved level comes back with every field
+  - Saving again keeps the edit
+  - An unknown id finds nothing
+- *Subjects*
+  - Saved subjects come back
+  - A rename is kept
+- *Topics*
+  - Topics are found by their subject
+
+**[PostgresEntitlementStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresEntitlementStorageTest.java)** (5)
+
+- A saved entitlement comes back with every field
+- A revocation is kept
+- Entitlements are found by user
+- Entitlements are found by resource
+- An unknown source finds nothing
+
+**[PostgresLearningStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresLearningStorageTest.java)** (8)
+
+- *Access records*
+  - A students records come back in the order they were added
+  - Records are found in a time window
+- *Bookmarks*
+  - A bookmark comes back and is found by student
+  - Saving the same resource again keeps one bookmark
+  - A deleted bookmark is gone
+- *Lesson progress records*
+  - New progress comes back with every field
+  - The position and the completion are kept
+  - Progress belongs to one student and one lesson
+
+**[PostgresNotificationsStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresNotificationsStorageTest.java)** (7)
+
+- *Notifications*
+  - A notification comes back with every field
+  - A notification not about a resource comes back
+  - Reading is kept
+  - Notifications are found by recipient
+  - An unknown id finds nothing
+- *Preferences*
+  - Preferences come back and a choice is kept
+  - Every users preferences are listed
+
+**[PostgresSupportStorageTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/storage/PostgresSupportStorageTest.java)** (5)
+
+- A request comes back with every field
+- A request without a resource comes back
+- The resolution is kept
+- Requests are found by requester
+- An unknown id finds nothing
 
 **[PremiumGuideJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java)** (5)
 

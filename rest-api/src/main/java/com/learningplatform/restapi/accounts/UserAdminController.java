@@ -5,6 +5,7 @@ import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.Role;
 import com.learningplatform.sharedkernel.UserId;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -23,6 +24,7 @@ import static com.learningplatform.restapi.http.Fields.oneOf;
  * without it gets 403.
  */
 @RestController
+@Transactional // one request, one transaction: a request that fails part-way keeps none of its changes
 @RequestMapping("/api/admin")
 class UserAdminController {
 

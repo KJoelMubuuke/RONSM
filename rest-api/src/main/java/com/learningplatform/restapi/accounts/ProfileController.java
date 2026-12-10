@@ -5,6 +5,7 @@ import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.sharedkernel.Actor;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -22,6 +23,7 @@ import static com.learningplatform.restapi.http.Fields.required;
 
 /** "My Account" (SRS 2.2, 6.1): the signed-in user's own profile and choices. Every route needs a session. */
 @RestController
+@Transactional // one request, one transaction: a request that fails part-way keeps none of its changes
 @RequestMapping("/api/me")
 class ProfileController {
 

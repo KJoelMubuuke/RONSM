@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "buildCommand": "npm test",
+  "outputDirectory": "src",
+  "redirects": [
+    { "source": "/", "destination": "/accounts/pages/student-login/StudentLogin.html", "permanent": false }
+  ],
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://ronsm-api.onrender.com/api/:path*" }
+  ]
+}

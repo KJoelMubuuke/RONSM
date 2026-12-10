@@ -1,0 +1,145 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Support Requests — RONSM Admin Portal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../../../shared/ui/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="admin-menu-open" type="button" aria-label="Open admin menu" class="lg:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary"><span class="material-symbols-outlined">menu</span></button>
+        <a href="../../../platform/pages/admin-overview/AdminOverview.html" class="flex items-center gap-gutter-sm shrink-0 py-1">
+          <img src="../../../shared/ui/ronsm-logo.png" alt="RONSM Educational Services" class="h-12 w-auto object-contain">
+          <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm">Admin &amp; Creator Portal</span>
+        </a>
+      </div>
+      <div class="flex items-center gap-gutter-sm">
+        <a href="../../../learning/pages/student-dashboard/StudentDashboard.html" class="hidden sm:inline-flex items-center gap-1 min-h-[44px] px-gutter-md rounded border border-outline-subtle text-secondary-blue hover:bg-surface-blue-tint font-label text-label-md">Student Portal View</a>
+        <a href="../../../accounts/pages/admin-profile/AdministratorProfile.html" class="inline-flex items-center gap-gutter-sm min-h-[44px] pl-1.5 pr-gutter-sm py-1 rounded border border-outline-subtle bg-surface-card hover:bg-surface-blue-tint">
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary inline-flex items-center justify-center font-label text-label-md" data-field="initials"></span>
+          <span class="hidden md:flex flex-col items-start leading-tight"><span class="font-label text-label-md text-on-surface" data-field="displayName">Staff</span><span class="font-label text-label-sm text-primary-green" data-field="role"></span></span>
+        </a>
+      </div>
+    </header>
+    <div class="flex flex-1">
+      <aside class="hidden lg:flex flex-col w-[272px] shrink-0 bg-primary text-on-primary min-h-[1024px] border-r border-secondary-blue/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav aria-label="Administrative Navigation" class="flex-1 px-gutter-sm py-gutter-md flex flex-col gap-1">
+          <a href="../../../platform/pages/admin-overview/AdminOverview.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span class="font-label text-label-md">Overview</span></span>
+    </a>
+          <a href="../../../accounts/pages/admin-users/UserManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span><span class="font-label text-label-md">Users</span></span>
+    </a>
+          <a href="../../../curriculum/pages/admin-subjects/SubjectManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span><span class="font-label text-label-md">Subjects &amp; Topics</span></span>
+    </a>
+          <a href="../../../content/pages/admin-lessons/LessonsManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span><span class="font-label text-label-md">Recorded Lessons</span></span>
+    </a>
+          <a href="../../../content/pages/admin-materials/MaterialsManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span><span class="font-label text-label-md">Academic Materials</span></span>
+    </a>
+          <a href="../../../content/pages/admin-papers/QuestionPapersManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span><span class="font-label text-label-md">Question Papers</span></span>
+    </a>
+          <a href="../../../content/pages/admin-guides/PremiumGuidesManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">workspace_premium</span><span class="font-label text-label-md">Premium Guides</span></span>
+    </a>
+          <a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span class="font-label text-label-md">Content Review</span></span>
+    </a>
+          <a href="../../../commerce/pages/admin-pricing/PricingManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">sell</span><span class="font-label text-label-md">Pricing &amp; Products</span></span>
+    </a>
+          <a href="../../../commerce/pages/admin-transactions/TransactionManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span class="font-label text-label-md">Purchases &amp; Transactions</span></span>
+    </a>
+          <a href="../../../platform/pages/admin-reports/ReportsAndAnalytics.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span class="font-label text-label-md">Reports &amp; Analytics</span></span>
+    </a>
+          <a href="../../../support/pages/admin-support/SupportRequests.html" aria-current="page" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded bg-secondary-blue text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">support_agent</span><span class="font-label text-label-md">Feedback &amp; Support</span></span>
+    </a>
+          <a href="../../../platform/pages/admin-audit-log/AuditLog.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span><span class="font-label text-label-md">Audit Log</span></span>
+    </a>
+          <a href="../../../platform/pages/admin-settings/PlatformSettings.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span class="font-label text-label-md">Settings</span></span>
+    </a>
+        </nav>
+      </aside>
+      <div id="admin-drawer" class="fixed inset-0 z-40 hidden lg:hidden" role="dialog" aria-modal="true">
+        <div id="admin-backdrop" class="fixed inset-0 bg-on-surface/50"></div>
+        <aside class="relative w-72 max-w-[85vw] min-h-[1024px] bg-primary text-on-primary flex flex-col z-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+          <div class="h-16 px-gutter-md flex items-center justify-between border-b border-secondary-blue/40">
+            <span class="font-headline text-title-md">Admin Menu</span>
+            <button id="admin-menu-close" type="button" class="w-[44px] h-[44px] inline-flex items-center justify-center"><span class="material-symbols-outlined">close</span></button>
+          </div>
+          <nav class="flex-1 px-gutter-sm py-gutter-md flex flex-col gap-1 overflow-y-auto"><a href="../../../platform/pages/admin-overview/AdminOverview.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span><span class="font-label text-label-md">Overview</span></span>
+    </a>
+          <a href="../../../accounts/pages/admin-users/UserManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">group</span><span class="font-label text-label-md">Users</span></span>
+    </a>
+          <a href="../../../curriculum/pages/admin-subjects/SubjectManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">category</span><span class="font-label text-label-md">Subjects &amp; Topics</span></span>
+    </a>
+          <a href="../../../content/pages/admin-lessons/LessonsManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span><span class="font-label text-label-md">Recorded Lessons</span></span>
+    </a>
+          <a href="../../../content/pages/admin-materials/MaterialsManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span><span class="font-label text-label-md">Academic Materials</span></span>
+    </a>
+          <a href="../../../content/pages/admin-papers/QuestionPapersManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span><span class="font-label text-label-md">Question Papers</span></span>
+    </a>
+          <a href="../../../content/pages/admin-guides/PremiumGuidesManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">workspace_premium</span><span class="font-label text-label-md">Premium Guides</span></span>
+    </a>
+          <a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">fact_check</span><span class="font-label text-label-md">Content Review</span></span>
+    </a>
+          <a href="../../../commerce/pages/admin-pricing/PricingManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">sell</span><span class="font-label text-label-md">Pricing &amp; Products</span></span>
+    </a>
+          <a href="../../../commerce/pages/admin-transactions/TransactionManagement.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">receipt_long</span><span class="font-label text-label-md">Purchases &amp; Transactions</span></span>
+    </a>
+          <a href="../../../platform/pages/admin-reports/ReportsAndAnalytics.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">bar_chart</span><span class="font-label text-label-md">Reports &amp; Analytics</span></span>
+    </a>
+          <a href="../../../support/pages/admin-support/SupportRequests.html" aria-current="page" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded bg-secondary-blue text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">support_agent</span><span class="font-label text-label-md">Feedback &amp; Support</span></span>
+    </a>
+          <a href="../../../platform/pages/admin-audit-log/AuditLog.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">history</span><span class="font-label text-label-md">Audit Log</span></span>
+    </a>
+          <a href="../../../platform/pages/admin-settings/PlatformSettings.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-1.5 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+      <span class="flex items-center gap-gutter-sm"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">settings</span><span class="font-label text-label-md">Settings</span></span>
+    </a></nav>
+        </aside>
+      </div>
+      <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
+          
+  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex items-center justify-between"><h1 class="font-headline text-headline-xl text-primary">Support Requests</h1><a href="../../../support/pages/admin-feedback/FeedbackManagement.html" class="font-label text-label-lg text-secondary-blue">View Guide Feedback</a></div>
+  <div class="bg-surface-card border border-outline-subtle rounded-lg overflow-x-auto">
+    <table class="w-full text-left border-collapse">
+      <thead><tr class="border-b border-outline-subtle bg-surface"><th class="p-gutter-md font-label text-label-md text-text-muted">Ref</th><th class="p-gutter-md font-label text-label-md text-text-muted">Student</th><th class="p-gutter-md font-label text-label-md text-text-muted">Category</th><th class="p-gutter-md font-label text-label-md text-text-muted">Status</th></tr></thead>
+      <tbody class="divide-y divide-outline-subtle"><tr><td colspan="1" class="p-gutter-md font-body text-body-md text-text-muted">Nothing to show yet: this list is filled from the REST API once it is connected.</td></tr></tbody>
+    </table>
+  </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../../../shared/ui/drawer.js"></script>
+
+  <script type="module" src="../../../accounts/ui/accounts.js"></script>
+</body></html>

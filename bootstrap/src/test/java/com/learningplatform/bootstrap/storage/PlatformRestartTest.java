@@ -98,7 +98,7 @@ class PlatformRestartTest {
         Actor sameAdmin = after.authentication().authenticate(after.authentication().signIn("admin@school.ug", PASSWORD).token());
         assertThat(after.transactions().allTransactions(sameAdmin)).extracting(PurchaseView::status)
                 .containsExactly(PaymentStatus.COMPLETED); // FR-068
-        assertThat(after.audit().entries()).extracting(AuditEntry::action) // FR-055
+        assertThat(after.audit().entries()).extracting(AuditEntry::action) // SRS 7.3, 17.2
                 .contains("PUBLISH", "SET_PRICE " + PRICE);
     }
 

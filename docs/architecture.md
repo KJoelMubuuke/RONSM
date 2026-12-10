@@ -62,7 +62,7 @@ com.learningplatform.<module>
 ├── domain           entities and value objects with the business rules (no framework, no I/O)
 ├── application      use cases ("services"), commands and views
 │   └── port         interfaces the use cases need: repositories, gateways, senders
-└── infrastructure   adapters that implement the ports (in memory for now)
+└── infrastructure   adapters that implement the ports (in memory and PostgreSQL)
 ```
 
 The **dependency rule** is that source code points inwards only:
@@ -79,8 +79,9 @@ infrastructure ──► application ──► domain
 - **application** coordinates the domain and talks to the outside world only through **ports**. Example:
   [PurchaseService](../commerce/src/main/java/com/learningplatform/commerce/application/PurchaseService.java)
   uses `PaymentGateway` without knowing which provider is behind it.
-- **infrastructure** implements ports. Today it has in-memory repositories, PBKDF2 hashing, a fake payment
-  gateway and a recording push sender. A database adapter would go here.
+- **infrastructure** implements ports: PostgreSQL repositories (`Jdbc…`), in-memory repositories (`InMemory…`,
+  used by the fast tests), PBKDF2 hashing, a fake payment gateway and a recording push sender. Only this layer
+  uses Spring JDBC.
 - **api** is the module's public face. Other modules may import *only* these packages.
 
 Where each kind of rule lives:
@@ -108,6 +109,56 @@ HTTP request ──► rest-api controller ──► application service ──�
                                               │
                                               └──► port ◄── infrastructure adapter (chosen in Platform)
 ```
+
+### The web screens (frontend)
+
+`frontend/` holds the web screens. It is not a Maven module: plain HTML and JavaScript modules, tested with
+`node --test`, with no packages. It follows the same rules as the backend:
+
+- **One folder per business module** (`frontend/src/accounts`, `content`, `commerce`, …) plus `shared/`. No
+  module imports another.
+- **The same layers inside a module.** `application/` holds the use cases. They take their ports (the module's
+  API adapter, the session store) as parameters and never touch the browser or HTTP. `infrastructure/` holds the
+  adapter for the module's REST endpoints, built on the one HTTP client in `shared/http.js`. `ui/` binds the
+  screens to the use cases. `pages/` holds the module's screens.
+- **One composition root per module** (`accounts/ui/accounts.js`) joins the use cases to the browser.
+- **Tested the same way.** Use cases run against fakes, and screen binders against a small fake DOM.
+  `frontend/test/architecture.test.js` checks the dependency rules, as `ArchitectureTest` does here.
+
+`frontend/server.js` serves the screens and passes `/api/…` to the REST API, so the API needs no CORS settings.
+See [frontend/README.md](../frontend/README.md).
+
+### Storage: PostgreSQL
+
+Data is kept in PostgreSQL, so nothing is lost when the server restarts (SRS 7.3).
+
+- **One schema per module**: `platform` (the audit trail), `curriculum`, `entitlements`, `accounts`,
+  `content`, `commerce`, `learning`, `support` and `notifications`. A module's tables are its own business,
+  just like its code.
+- **No foreign keys between schemas.** Modules refer to each other's records by id only, as their code does
+  (Commerce stores a resource's type and id, never a link into Content's table). Inside one schema, keys are
+  used normally (a topic belongs to a subject).
+- **Migrations live with the module**: `<module>/src/main/resources/db/migration/<schema>/V1__….sql`.
+  [DatabaseMigrations](../bootstrap/src/main/java/com/learningplatform/bootstrap/DatabaseMigrations.java) runs
+  Flyway once per schema at start-up, each with its own history table. To change a table, add `V2__….sql`;
+  never edit a migration that has already run.
+- **Reading back an object.** Each adapter rebuilds domain objects with the class's `restore(...)` factory. It
+  goes through the normal constructor, so the usual checks apply, and it refuses a stored state the rules could
+  never produce (for example, a completed purchase without a transaction reference).
+- **The database guards the rules that a race could break**: one account per email or phone (unique
+  `contact`, A-13), one purchase per payment (unique `transaction_reference`, FR-070), one grant per purchase
+  (entitlements keyed by purchase).
+- **Times** are stored as `timestamptz` in UTC. PostgreSQL keeps microseconds, so the application clock ticks
+  in microseconds and a time read back equals the time saved.
+- [Storage](../bootstrap/src/main/java/com/learningplatform/bootstrap/Storage.java) holds every store and has
+  two versions: `Storage.postgres(dataSource)` for the running system and `Storage.inMemory()` for the fast
+  journey tests. `Platform.create(clock, hasher, storage)` builds the same platform on either.
+
+**One request, one transaction.** Every REST controller is `@Transactional`
+(`ArchitectureTest.everyControllerRunsEachRequestInOneTransaction`). A request that fails part-way keeps none
+of its changes, so, for example, a completed purchase is never stored without its entitlement. Event handlers
+run inside the same transaction, because the event bus is synchronous. First-run setup (`PlatformSetup`) is
+also one transaction, and it does nothing once an administrator exists.
 
 ## 3. How modules talk to each other
 
@@ -140,8 +191,8 @@ who listens. All subscriptions are listed together in
 | `PurchaseCompleted` | commerce | notifications | purchase confirmation (FR-067) |
 
 The [InMemoryEventBus](../bootstrap/src/main/java/com/learningplatform/bootstrap/InMemoryEventBus.java)
-delivers events **synchronously**. A handler runs inside the call that published the event, so one stack
-trace shows the whole chain and no event is lost silently. A broker or outbox can replace it later without
+delivers events **synchronously**. A handler runs inside the call that published the event, and so inside the
+same database transaction. One stack trace shows the whole chain and no event is lost silently. A broker or outbox can replace it later without
 changing any module.
 
 ## 4. Component principles
@@ -243,7 +294,7 @@ so a log line alone usually explains the failure.
 
 | To add… | Do this | What does not change |
 |---|---|---|
-| A database | Implement the repository ports (for example `PurchaseRepository`) in that module's `infrastructure`, then choose those adapters in `Platform`. | domain, application, tests of both |
+| A table or column | Write the storage test first in `bootstrap/src/test/.../storage`, then add `V2__….sql` in the module's `db/migration/<schema>` folder and update its `Jdbc…` adapter. | domain, application, tests of both |
 | A real payment provider | Implement `PaymentGateway` (Google Play, App Store, mobile money). | `PurchaseService` and all of its rules |
 | REST endpoints for another module | Expose its service as a bean in `PlatformConfiguration`, add a controller under `rest-api/.../restapi/<module>`, and add the module to `rest-api/pom.xml`. Write the HTTP test first in `bootstrap/src/test/.../http`. Errors map by themselves (section 6). | the module itself |
 | Push notifications | Implement `PushSender` with Firebase Cloud Messaging (SRS 9.2). | notifications rules |

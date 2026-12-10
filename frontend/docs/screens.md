@@ -1,0 +1,117 @@
+# Screens and the SRS
+
+Every screen of the Stitch design, the module it belongs to, the SRS requirements it serves, and whether it
+talks to the REST API yet. **Live** screens call the API. **Design** screens show the approved layout under a
+preview notice: their tables are empty and the sample people are gone, but cards (lessons, guides, papers) still
+show the design's sample titles. Each becomes live when its module gets REST endpoints.
+`test/architecture.test.js` checks that this list and the screens in `src/` match.
+
+## Accounts (SRS 6.1)
+
+| Screen | SRS | State |
+|---|---|---|
+| [StudentLogin](../src/accounts/pages/student-login/StudentLogin.html) | FR-002 | Live |
+| [AdminLogin](../src/accounts/pages/admin-login/AdminLogin.html) | FR-002, FR-009 | Live |
+| [StudentRegistration](../src/accounts/pages/student-registration/StudentRegistration.html) | FR-001, FR-004 | Live |
+| [ForgotPassword](../src/accounts/pages/forgot-password/ForgotPassword.html) | FR-003 | Live |
+| [ResetPassword](../src/accounts/pages/reset-password/ResetPassword.html) | FR-003 | Live |
+| [MyAccount](../src/accounts/pages/my-account/MyAccount.html) | FR-004, FR-007, FR-008 | Live |
+| [EditProfile](../src/accounts/pages/edit-profile/EditProfile.html) | FR-004, FR-005 | Live: display name. Education level waits for a curriculum endpoint |
+| [UserManagement](../src/accounts/pages/admin-users/UserManagement.html) | FR-008, FR-009 | Live: deletion requests and role changes. The user list waits for an endpoint |
+| [AdministratorProfile](../src/accounts/pages/admin-profile/AdministratorProfile.html) | FR-004, FR-007 | Live: sign out |
+| [StudentProfileSetup](../src/accounts/pages/student-profile-setup/StudentProfileSetup.html) | FR-005, FR-006 | Design: needs a curriculum endpoint listing levels and subjects |
+| [ChangePassword](../src/accounts/pages/change-password/ChangePassword.html) | 7.3, 16.3 | Design: the API has no change-password endpoint yet (forgotten passwords use FR-003) |
+| [UserDetails](../src/accounts/pages/admin-user-details/UserDetails.html) | FR-009, 14.1 | Design |
+
+## Curriculum (SRS 5)
+
+| Screen | SRS | State |
+|---|---|---|
+| [SubjectManagement](../src/curriculum/pages/admin-subjects/SubjectManagement.html) | 5.2, 14.1 | Design |
+| [TopicManagement](../src/curriculum/pages/admin-topics/TopicManagement.html) | 5.3, 14.1 | Design |
+
+## Content (SRS 6.2 to 6.5, 6.10)
+
+| Screen | SRS | State |
+|---|---|---|
+| [LessonsCatalogue](../src/content/pages/lessons-catalogue/LessonsCatalogue.html) | FR-010, FR-012, 8.2 | Design |
+| [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010 | Design |
+| [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Design |
+| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-012, FR-020 | Design |
+| [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017 | Design |
+| [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028 | Design |
+| [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Design |
+| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-029 | Design |
+| [DownloadableMaterials](../src/content/pages/downloadable-materials/DownloadableMaterials.html) | FR-025, 13.1 | Design |
+| [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030, FR-040, 8.3 | Design |
+| [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Design |
+| [QuestionPaperDetails](../src/content/pages/question-paper-details/QuestionPaperDetails.html) | FR-034, FR-035, FR-036, FR-039 | Design |
+| [PremiumGuidesCatalogue](../src/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html) | FR-041, FR-042, 8.4 | Design |
+| [PremiumGuidesBySubject](../src/content/pages/premium-guides-subject/PremiumGuidesBySubject.html) | FR-041 | Design |
+| [PremiumGuideDetails](../src/content/pages/premium-guide-details/PremiumGuideDetails.html) | FR-042, FR-043, FR-052 | Design |
+| [LessonsManagement](../src/content/pages/admin-lessons/LessonsManagement.html) | FR-018, 14.1 | Design |
+| [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-018, 14.2 | Design |
+| [EditLesson](../src/content/pages/admin-edit-lesson/EditLesson.html) | FR-018, 6.10 | Design |
+| [MaterialsManagement](../src/content/pages/admin-materials/MaterialsManagement.html) | FR-027, 14.1 | Design |
+| [AddAcademicMaterial](../src/content/pages/admin-add-material/AddAcademicMaterial.html) | FR-027, 14.2 | Design |
+| [QuestionPapersManagement](../src/content/pages/admin-papers/QuestionPapersManagement.html) | FR-037, 14.1 | Design |
+| [AddQuestionPaper](../src/content/pages/admin-add-paper/AddQuestionPaper.html) | FR-037, FR-038, 14.2 | Design |
+| [PremiumGuidesManagement](../src/content/pages/admin-guides/PremiumGuidesManagement.html) | FR-051, 14.1 | Design |
+| [AddPremiumGuide](../src/content/pages/admin-add-guide/AddPremiumGuide.html) | FR-051, 14.2, 16.1 | Design |
+| [EditPremiumGuide](../src/content/pages/admin-edit-guide/EditPremiumGuide.html) | FR-051 | Design |
+| [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10 | Design |
+| [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, 16.1 | Design |
+| [ContentRejection](../src/content/pages/admin-request-changes/ContentRejection.html) | FR-019, 16.2 | Design |
+| [PublishedContent](../src/content/pages/admin-published/PublishedContent.html) | 6.10 | Design |
+| [ArchivedContent](../src/content/pages/admin-archived/ArchivedContent.html) | 6.10 | Design |
+
+## Learning (SRS 6.7, 13)
+
+| Screen | SRS | State |
+|---|---|---|
+| [StudentDashboard](../src/learning/pages/student-dashboard/StudentDashboard.html) | FR-057, FR-058, FR-060, FR-062, 8.1 | Design |
+| [VideoLessonPlayer](../src/learning/pages/video-lesson-player/VideoLessonPlayer.html) | FR-013, FR-014, FR-015 | Design |
+| [FavouriteLessons](../src/learning/pages/favourite-lessons/FavouriteLessons.html) | FR-016 | Design |
+| [LearningProgress](../src/learning/pages/learning-progress/LearningProgress.html) | FR-059, FR-061 | Design |
+| [MyLibrary](../src/learning/pages/my-library/MyLibrary.html) | FR-046, FR-047, FR-063 | Design |
+| [MyDownloads](../src/learning/pages/my-downloads/MyDownloads.html) | 7.6, 13.3 | Design |
+| [DownloadDetails](../src/learning/pages/download-details/DownloadDetails.html) | 7.6, 13.1, 13.2 | Design |
+
+## Commerce (SRS 6.8, 12)
+
+| Screen | SRS | State |
+|---|---|---|
+| [PurchaseConfirmation](../src/commerce/pages/purchase-confirmation/PurchaseConfirmation.html) | FR-044, FR-064, FR-067 | Design |
+| [PaymentProcessing](../src/commerce/pages/payment-processing/PaymentProcessing.html) | FR-065, 12.3 | Design |
+| [PaymentSuccessful](../src/commerce/pages/payment-successful/PaymentSuccessful.html) | FR-066, FR-067, 12.1 | Design |
+| [PaymentFailed](../src/commerce/pages/payment-failed/PaymentFailed.html) | FR-069, 12.2 | Design |
+| [PaymentCancelled](../src/commerce/pages/payment-cancelled/PaymentCancelled.html) | FR-069, 12.3 | Design |
+| [PurchaseHistory](../src/commerce/pages/purchase-history/PurchaseHistory.html) | FR-050, FR-068 | Design |
+| [PricingManagement](../src/commerce/pages/admin-pricing/PricingManagement.html) | FR-049, 14.1 | Design |
+| [TransactionManagement](../src/commerce/pages/admin-transactions/TransactionManagement.html) | FR-068, FR-069, 14.1 | Design |
+| [TransactionDetails](../src/commerce/pages/admin-transaction-details/TransactionDetails.html) | FR-050, FR-072 | Design |
+| [PurchasesManagement](../src/commerce/pages/admin-purchases/PurchasesManagement.html) | FR-070, FR-072, 14.1 | Design |
+
+## Support
+
+| Screen | SRS | State |
+|---|---|---|
+| [HelpAndSupport](../src/support/pages/help-support/HelpAndSupport.html) | FR-052, FR-071 | Design |
+| [SupportRequests](../src/support/pages/admin-support/SupportRequests.html) | FR-071, FR-072, 14.1 | Design |
+| [FeedbackManagement](../src/support/pages/admin-feedback/FeedbackManagement.html) | FR-052, 14.1 | Design |
+
+## Notifications (SRS 6.9)
+
+| Screen | SRS | State |
+|---|---|---|
+| [Notifications](../src/notifications/pages/notifications/Notifications.html) | 6.9 | Design |
+
+## Platform administration (SRS 14.1)
+
+| Screen | SRS | State |
+|---|---|---|
+| [AdminOverview](../src/platform/pages/admin-overview/AdminOverview.html) | 14.1 | Design |
+| [AuditLog](../src/platform/pages/admin-audit-log/AuditLog.html) | 7.3, 17.2 | Design |
+| [ReportsAndAnalytics](../src/platform/pages/admin-reports/ReportsAndAnalytics.html) | 14.1 | Design |
+| [PlatformSettings](../src/platform/pages/admin-settings/PlatformSettings.html) | 14.1 | Design |
+| [PrivacyAndTerms](../src/platform/pages/privacy-terms/PrivacyAndTerms.html) | 7.8, 16.3 | Design |

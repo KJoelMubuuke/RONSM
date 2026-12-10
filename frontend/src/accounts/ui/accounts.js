@@ -1,0 +1,66 @@
+// Composition root of the accounts screens, loaded by every screen: it builds the use cases on the browser's HTTP
+// client, keeps visitors off screens that need a signed-in user, fills the signed-in user into the page (the top
+// bar of every screen), and binds whichever account forms the screen has. The binders are tested in
+// test/accounts/screens.test.js; this file only joins them to the browser.
+import { http, session, navigate } from '../../shared/ui/browser.js';
+import { showMessage } from '../../shared/ui/forms.js';
+import { signInFor } from '../../shared/ui/screens.js';
+import { createAccountsApi } from '../infrastructure/accounts-api.js';
+import { createAuthentication } from '../application/authentication.js';
+import { createProfile } from '../application/profile.js';
+import { createUserAdmin } from '../application/user-admin.js';
+import { bindSignIn, bindRegistration, bindResetRequest, bindPasswordReset } from './authentication-screens.js';
+import { showAccount, bindSignOut, bindDeletionRequest, bindEditProfile } from './profile-screens.js';
+import { showDeletionRequests, bindRoleChange } from './user-admin-screens.js';
+import { guard } from './guard.js';
+
+const api = createAccountsApi(http);
+const authentication = createAuthentication({ api, session });
+const profile = createProfile({ api, session });
+const userAdmin = createUserAdmin({ api });
+const find = selector => document.querySelector(selector);
+
+const FORMS = {
+  'sign-in': bindSignIn,
+  register: bindRegistration,
+  'reset-request': bindResetRequest,
+  'password-reset': bindPasswordReset,
+};
+
+async function start() {
+  const requirement = document.body.dataset.requires;
+  if (requirement && !(await guard(requirement, { authentication, navigate }))) return;
+
+  for (const [name, bind] of Object.entries(FORMS)) {
+    const form = find(`form[data-form=${name}]`);
+    if (form) bind(form, { authentication, navigate, document });
+  }
+  for (const link of document.querySelectorAll('[data-action=sign-out]')) {
+    bindSignOut(link, { authentication, navigate, home: signInFor(requirement) });
+  }
+  const deletion = find('[data-action=request-deletion]');
+  if (deletion) {
+    bindDeletionRequest(deletion, { profile, navigate, confirm: text => window.confirm(text), alert: text => window.alert(text) });
+  }
+
+  if (session.current() && find('[data-field]')) {
+    const current = await profile.load();
+    showAccount(document, current);
+    const edit = find('form[data-form=edit-profile]');
+    if (edit) bindEditProfile(edit, { profile, current, navigate, document });
+  }
+
+  const waiting = find('[data-list=deletion-requests]');
+  if (waiting) showDeletionRequests(waiting, await userAdmin.deletionRequests(), document);
+  const roles = find('form[data-form=role-change]');
+  if (roles) bindRoleChange(roles, { userAdmin, document });
+}
+
+start().catch(error => {
+  if (error.status === 401) {
+    session.clear();
+    if (document.body.dataset.requires) navigate(signInFor(document.body.dataset.requires));
+    return;
+  }
+  showMessage(find('main') ?? document.body, error.message, document);
+});

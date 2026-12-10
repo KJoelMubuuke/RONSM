@@ -1,0 +1,224 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Payment Failed — RONSM Academic Learning Platform</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="../../../shared/ui/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+      <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
+        <button id="mobile-menu-open" type="button" aria-label="Open navigation menu" aria-controls="student-sidebar-drawer" aria-expanded="false" class="lg:hidden inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary hover:bg-surface-blue-tint transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[22px]">menu</span>
+        </button>
+        <a href="../../../learning/pages/student-dashboard/StudentDashboard.html" class="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-blue rounded py-1">
+          <img src="../../../shared/ui/ronsm-logo.png" alt="RONSM Educational Services" class="h-12 w-auto object-contain">
+        </a>
+      </div>
+      <div class="hidden md:block flex-1 max-w-md mx-gutter-md">
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" action="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="relative flex items-center w-full">
+          <span class="material-symbols-outlined text-text-muted text-[20px] absolute left-3 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search lessons, materials, question papers, and guides" placeholder="Search lessons, notes, past papers, or guides..." class="w-full min-h-[44px] pl-10 pr-12 py-2 rounded bg-surface border border-outline-subtle text-on-surface font-body text-body-md placeholder:text-text-muted focus:border-secondary-blue focus:bg-surface-card focus:ring-2 focus:ring-secondary-blue/20 focus:outline-none transition-colors duration-state-change">
+          <button type="submit" aria-label="Submit search" class="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 rounded text-primary hover:bg-surface-blue-tint transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+          </button>
+        </form>
+      </div>
+      <div class="flex items-center gap-gutter-sm sm:gap-gutter-md shrink-0">
+        <a href="../../../accounts/pages/student-profile-setup/StudentProfileSetup.html" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-blue-tint text-on-surface-blue-tint border border-outline-subtle hover:border-secondary-blue">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">school</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md">Education Level</span>
+        </a>
+        <a href="../../../notifications/pages/notifications/Notifications.html" aria-label="Notifications" class="relative inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-surface-card border border-outline-subtle text-on-surface hover:bg-surface-blue-tint hover:text-primary transition-colors duration-state-change">
+          <span class="material-symbols-outlined text-[20px]">notifications</span>
+        </a>
+        <a href="../../../accounts/pages/my-account/MyAccount.html" aria-label="My Account" class="inline-flex items-center gap-gutter-sm min-h-[44px] pl-1.5 pr-gutter-sm py-1 rounded border border-outline-subtle bg-surface-card hover:bg-surface-blue-tint transition-colors duration-state-change">
+          <span class="w-8 h-8 rounded-full bg-primary text-on-primary inline-flex items-center justify-center shrink-0">
+            <span data-design-text-token="label-md" class="font-label text-label-md" data-field="initials"></span>
+          </span>
+          <span class="hidden xl:flex flex-col items-start text-left leading-tight">
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface" data-field="displayName">My Account</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted" data-field="role"></span>
+          </span>
+        </a>
+      </div>
+    </header>
+
+    <div class="flex flex-1">
+      <aside class="hidden lg:flex flex-col w-[272px] shrink-0 bg-primary text-on-primary min-h-[1024px] border-r border-secondary-blue/30" data-stitch-vh="min-h-[1024px]===min-h-screen">
+        <nav aria-label="Student Portal Navigation" class="flex-1 px-gutter-sm py-gutter-lg flex flex-col gap-gutter-xs">
+          
+          <a href="../../../learning/pages/student-dashboard/StudentDashboard.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Lessons</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../content/pages/materials-catalogue/MaterialsCatalogue.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Materials</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../content/pages/question-papers-library/QuestionPapersLibrary.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Question Papers</span>
+            </span>
+            <span data-design-text-token="label-sm" class="shrink-0 px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
+          </a>
+
+          <a href="../../../content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html" aria-current="page" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded bg-secondary-blue text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">workspace_premium</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Premium Guides</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../learning/pages/my-library/MyLibrary.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmarks</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My Library</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">offline_pin</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Downloads</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../learning/pages/learning-progress/LearningProgress.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning Progress</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../notifications/pages/notifications/Notifications.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+            </span>
+          </a>
+<div class="my-gutter-sm border-t border-secondary-blue/40"></div>
+          <a href="../../../support/pages/help-support/HelpAndSupport.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Help and Support</span>
+            </span>
+            
+          </a>
+
+          <a href="../../../accounts/pages/my-account/MyAccount.html" class="flex items-center justify-between gap-gutter-xs min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60 hover:text-on-primary transition-colors duration-state-change">
+            <span class="flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My Account</span>
+            </span>
+            
+          </a>
+        </nav>
+      </aside>
+
+      <div id="student-sidebar-drawer" class="fixed inset-0 z-40 hidden lg:hidden" role="dialog" aria-modal="true" aria-label="Student Portal Navigation">
+        <div id="mobile-drawer-backdrop" class="fixed inset-0 bg-on-surface/50"></div>
+        <aside class="relative w-72 max-w-[85vw] min-h-[1024px] bg-primary text-on-primary flex flex-col z-50" data-stitch-vh="min-h-[1024px]===min-h-screen">
+          <div class="h-16 px-gutter-md flex items-center justify-between border-b border-secondary-blue/40">
+            <span data-design-text-token="title-md" class="font-headline text-title-md text-on-primary">RONSM Menu</span>
+            <button id="mobile-menu-close" type="button" aria-label="Close navigation menu" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded text-on-primary hover:bg-secondary-blue">
+              <span class="material-symbols-outlined text-[22px]">close</span>
+            </button>
+          </div>
+          <nav class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-xs overflow-y-auto">
+            <a href="../../../learning/pages/student-dashboard/StudentDashboard.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">dashboard</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Dashboard</span>
+            </a>
+            <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Lessons</span>
+            </a>
+            <a href="../../../content/pages/materials-catalogue/MaterialsCatalogue.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Academic Materials</span>
+            </a>
+            <a href="../../../content/pages/question-papers-library/QuestionPapersLibrary.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">description</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Question Papers</span>
+            </a>
+            <a href="../../../content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded bg-secondary-blue text-on-primary">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">workspace_premium</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Premium Guides</span>
+            </a>
+            <a href="../../../learning/pages/my-library/MyLibrary.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmarks</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My Library</span>
+            </a>
+            <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">offline_pin</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Downloads</span>
+            </a>
+            <a href="../../../learning/pages/learning-progress/LearningProgress.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">trending_up</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Learning Progress</span>
+            </a>
+            <a href="../../../notifications/pages/notifications/Notifications.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">notifications</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Notifications</span>
+            </a>
+            <a href="../../../support/pages/help-support/HelpAndSupport.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">help</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">Help and Support</span>
+            </a>
+            <a href="../../../accounts/pages/my-account/MyAccount.html" class="flex items-center gap-gutter-sm min-h-[44px] px-gutter-md py-2 rounded text-on-primary/90 hover:bg-secondary-blue/60">
+              <span class="material-symbols-outlined text-[20px]" aria-hidden="true">person</span>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg">My Account</span>
+            </a>
+          </nav>
+        </aside>
+      </div>
+
+      <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+        <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
+          
+  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="max-w-xl mx-auto bg-surface-card border border-error/40 rounded-lg p-gutter-xl flex flex-col gap-gutter-md">
+    <div class="flex items-center gap-gutter-sm">
+      <div class="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center"><span class="material-symbols-outlined text-[28px]">error</span></div>
+      <div><span class="px-2 py-0.5 rounded-full bg-error text-on-error font-label text-label-sm">Failed</span><h1 class="font-headline text-headline-lg text-primary mt-1">Payment Could Not Be Completed</h1></div>
+    </div>
+    <p class="font-body text-body-md text-on-surface">Your transaction was not confirmed, so premium access to this guide has not been granted. No duplicate charge was applied.</p>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <a href="../../../commerce/pages/purchase-confirmation/PurchaseConfirmation.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg">Retry Payment</a>
+      <a href="../../../support/pages/help-support/HelpAndSupport.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">Help &amp; Support</a>
+    </div>
+  </div>
+
+        </div>
+      </main>
+    </div>
+  </div>
+  <script src="../../../shared/ui/drawer.js"></script>
+
+  <script type="module" src="../../../accounts/ui/accounts.js"></script>
+</body></html>
