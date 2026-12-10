@@ -1,0 +1,12 @@
+# Only the Maven modules are needed to build the REST API image. Keeping the rest out makes the
+# build faster and keeps local build output and git history out of the image.
+.git
+.github
+.idea
+.vscode
+**/target
+frontend
+docs
+*.md
+Dockerfile
+.dockerignore
