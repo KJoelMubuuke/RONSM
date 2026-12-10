@@ -8,6 +8,7 @@ import com.learningplatform.content.application.ContentAccessService;
 import com.learningplatform.content.application.ContentAuthoringService;
 import com.learningplatform.content.application.ContentQueryService;
 import com.learningplatform.content.application.PublicationService;
+import com.learningplatform.curriculum.application.CurriculumService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -50,6 +51,11 @@ class PlatformConfiguration {
     @Bean
     ProfileService profileService(Platform platform) {
         return platform.profiles();
+    }
+
+    @Bean
+    CurriculumService curriculumService(Platform platform) {
+        return platform.curriculum();
     }
 
     @Bean
