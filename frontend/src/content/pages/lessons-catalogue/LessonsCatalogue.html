@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -201,82 +201,26 @@
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
     <div>
       <h1 class="font-headline text-headline-xl text-primary">Recorded Lessons Catalogue</h1>
-      <p class="font-body text-body-md text-text-muted mt-1">Structured video lessons across S1–S6 Mathematics, Physics, Chemistry, and Biology.</p>
+      <p class="font-body text-body-md text-text-muted mt-1">Recorded video lessons by class, subject and topic.</p>
     </div>
     <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" class="inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint font-label text-label-lg">
       <span class="material-symbols-outlined text-[18px]" aria-hidden="true">favorite</span>My Favourites
     </a>
   </div>
-  <section class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-sm">
-    <select aria-label="Filter by Education Level" class="min-h-[44px] rounded border border-outline-subtle text-body-md"><option>All Levels (S1–S6)</option><option selected>Senior Four (S4)</option><option>Senior Six (S6)</option></select>
-    <select aria-label="Filter by Subject" class="min-h-[44px] rounded border border-outline-subtle text-body-md"><option>All Subjects</option><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>Biology</option></select>
-    <select aria-label="Filter by Topic" class="min-h-[44px] rounded border border-outline-subtle text-body-md"><option>All Topics</option><option>Quadratic Equations</option><option>Optics &amp; Waves</option><option>Volumetric Analysis</option></select>
-    <select aria-label="Filter by Access" class="min-h-[44px] rounded border border-outline-subtle text-body-md"><option>All Access (Free &amp; Premium)</option><option>Free Only</option><option>Premium Only</option></select>
-  </section>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-    
-  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-    <div>
-      <div class="relative aspect-video bg-surface-neutral-tint">
-        <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-        <div class="absolute top-2 right-2"><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span></div>
-      </div>
-      <div class="p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-md text-secondary-blue">Mathematics • S4 • 42 mins</span>
-        <h3 class="font-title text-title-md text-on-surface">Solving Quadratic Equations &amp; Graphs</h3>
-        <p class="font-body text-body-sm text-text-muted">Topic: Quadratic Equations</p>
-        <div class="mt-2 flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-secondary-green rounded-full" style="width:68%"></div></div><span class="font-label text-label-sm text-primary-green tabular-nums">68%</span></div>
-      </div>
+  <form data-form="lesson-filters" method="post" role="search" aria-label="Filter lessons" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-gutter-sm">
+    <select name="educationLevelId" aria-label="Filter by class" class="min-h-[44px] rounded border border-outline-subtle text-body-md"></select>
+    <select name="subjectId" aria-label="Filter by subject" class="min-h-[44px] rounded border border-outline-subtle text-body-md"></select>
+    <select name="topicId" aria-label="Filter by topic" class="min-h-[44px] rounded border border-outline-subtle text-body-md"></select>
+    <select name="access" aria-label="Filter by access" class="min-h-[44px] rounded border border-outline-subtle text-body-md"><option value="">All access (free and premium)</option><option value="FREE">Free only</option><option value="PREMIUM">Premium only</option></select>
+    <div class="relative flex items-center">
+      <input type="search" name="keyword" aria-label="Search lessons by keyword" placeholder="Search lessons..." class="w-full min-h-[44px] rounded border border-outline-subtle text-body-md pl-3 pr-12">
+      <button type="submit" aria-label="Search" class="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 rounded text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span></button>
     </div>
-    <div class="px-gutter-md pb-gutter-md flex items-center gap-gutter-sm">
-      <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">Watch Lesson</a>
-      <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" aria-label="Save to favourites" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]">favorite_border</span></a>
-    </div>
-  </article>
-    
-  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-    <div>
-      <div class="relative aspect-video bg-surface-neutral-tint">
-        <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-        <div class="absolute top-2 right-2"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>PREMIUM</span></div>
-      </div>
-      <div class="p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-md text-secondary-blue">Physics • S4 • 38 mins</span>
-        <h3 class="font-title text-title-md text-on-surface">Refraction of Light Through Prisms</h3>
-        <p class="font-body text-body-sm text-text-muted">Topic: Geometrical Optics</p>
-        <div class="mt-2 flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-secondary-green rounded-full" style="width:40%"></div></div><span class="font-label text-label-sm text-primary-green tabular-nums">40%</span></div>
-      </div>
-    </div>
-    <div class="px-gutter-md pb-gutter-md flex items-center gap-gutter-sm">
-      <a href="../../../content/pages/lesson-details/LessonDetails.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">View Lesson</a>
-      <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" aria-label="Save to favourites" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]">favorite_border</span></a>
-    </div>
-  </article>
-    
-  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-    <div>
-      <div class="relative aspect-video bg-surface-neutral-tint">
-        <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-        <div class="absolute top-2 right-2"><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span></div>
-      </div>
-      <div class="p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-md text-secondary-blue">Chemistry • S4 • 45 mins</span>
-        <h3 class="font-title text-title-md text-on-surface">Volumetric Analysis &amp; Titration</h3>
-        <p class="font-body text-body-sm text-text-muted">Topic: Mole Concept</p>
-        <div class="mt-2 flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-secondary-green rounded-full" style="width:85%"></div></div><span class="font-label text-label-sm text-primary-green tabular-nums">85%</span></div>
-      </div>
-    </div>
-    <div class="px-gutter-md pb-gutter-md flex items-center gap-gutter-sm">
-      <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">Watch Lesson</a>
-      <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" aria-label="Save to favourites" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]">favorite_border</span></a>
-    </div>
-  </article>
-  </div>
-
+  </form>
+  <div data-list="lessons" aria-live="polite" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md"></div>
         </div>
       </main>
     </div>
@@ -284,4 +228,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>
