@@ -127,13 +127,15 @@ test('FR-010: when no lesson matches, the list says so', async () => {
   assert.equal(list.text, 'No lesson matches these filters yet.');
 });
 
+/** As on the page: the breadcrumb is above the lesson's panel, not in it. */
 function lessonScreen(catalogue, id = 'a') {
   const slot = name => el('span', { 'data-lesson': name });
-  const view = el('div', { 'data-view': 'lesson' }, slot('crumb'), slot('meta'), slot('access'), slot('duration'),
+  const breadcrumb = el('nav', {}, el('a', {}, 'Lessons'), slot('crumb'));
+  const view = el('div', { 'data-view': 'lesson' }, slot('meta'), slot('access'), slot('duration'),
     el('h1', { 'data-lesson': 'title' }), el('p', { 'data-lesson': 'description' }), slot('topic'), slot('price'));
-  const document = fakeDocument(view);
+  const document = fakeDocument(breadcrumb, view);
   const ready = bindLessonDetails(view, { catalogue, id, document });
-  const shown = name => view.querySelector(`[data-lesson=${name}]`);
+  const shown = name => document.querySelector(`[data-lesson=${name}]`);
   return { view, ready, shown };
 }
 
