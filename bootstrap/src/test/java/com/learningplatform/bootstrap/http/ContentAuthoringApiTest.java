@@ -89,6 +89,8 @@ class ContentAuthoringApiTest extends ContentApiTest {
                 "videoKey", "videos/x", "durationSeconds", 60), creatorToken);
 
         assertEquals(404, reply.status());
+        // a 404 alone would also pass if the route were missing: the message proves the curriculum said no
+        assertTrue(reply.text("detail").startsWith("No subject"), reply.text("detail"));
     }
 
     @Test
