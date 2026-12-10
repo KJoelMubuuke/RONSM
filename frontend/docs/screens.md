@@ -27,8 +27,8 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [SubjectManagement](../src/curriculum/pages/admin-subjects/SubjectManagement.html) | 5.2, 14.1 | Design |
-| [TopicManagement](../src/curriculum/pages/admin-topics/TopicManagement.html) | 5.3, 14.1 | Design |
+| [SubjectManagement](../src/curriculum/pages/admin-subjects/SubjectManagement.html) | 5.2, 14.1, FR-027 | Live |
+| [TopicManagement](../src/curriculum/pages/admin-topics/TopicManagement.html) | 5.3, 14.1, FR-027 | Live |
 
 ## Content (SRS 6.2 to 6.5, 6.10)
 
