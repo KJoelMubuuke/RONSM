@@ -49,3 +49,30 @@ test('initials for the avatar come from the display name, or the contact when th
   assert.equal(initials({ displayName: null, contact: 'sarah@student.ug' }), 'S');
   assert.equal(initials({ displayName: null, contact: '+256772123456' }), '+');
 });
+
+const levels = [{ id: 'l-4', code: 'S4', name: 'Senior 4', stage: 'LOWER_SECONDARY' }];
+const subjects = [{ id: 's-1', name: 'Biology' }, { id: 's-2', name: 'Physics' }];
+
+test('FR-005, FR-006: the choices are the levels and subjects of the curriculum', async () => {
+  const { api } = fakeApi({ levels, subjects });
+
+  assert.deepEqual(await createProfile({ api, session: fakeSession(student) }).choices(), { levels, subjects });
+});
+
+test('FR-005: choosing a class saves it', async () => {
+  const { api, calls } = fakeApi();
+
+  await createProfile({ api, session: fakeSession(student) }).chooseLevel('l-4');
+
+  assert.deepEqual(calls, [['selectEducationLevel', 'l-4']]);
+});
+
+test('FR-006: choosing subjects saves them, and choosing none clears them', async () => {
+  const { api, calls } = fakeApi();
+  const use = createProfile({ api, session: fakeSession(student) });
+
+  await use.chooseSubjects(['s-1', 's-2']);
+  await use.chooseSubjects([]);
+
+  assert.deepEqual(calls, [['selectPreferredSubjects', ['s-1', 's-2']], ['selectPreferredSubjects', []]]);
+});

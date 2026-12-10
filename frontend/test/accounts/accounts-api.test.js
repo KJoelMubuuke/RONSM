@@ -16,6 +16,10 @@ const requests = [
   ['requestAccountDeletion', [], ['delete', '/api/me']],
   ['deletionRequests', [], ['get', '/api/admin/deletion-requests']],
   ['assignRole', ['u/1', 'ADMINISTRATOR'], ['put', '/api/admin/users/u%2F1/role', { role: 'ADMINISTRATOR' }]],
+  ['levels', [], ['get', '/api/curriculum/levels']],
+  ['subjects', [], ['get', '/api/curriculum/subjects']],
+  ['selectEducationLevel', ['l-4'], ['put', '/api/me/education-level', { educationLevelId: 'l-4' }]],
+  ['selectPreferredSubjects', [['s-1', 's-2']], ['put', '/api/me/preferred-subjects', { subjectIds: ['s-1', 's-2'] }]],
 ];
 
 for (const [method, args, request] of requests) {
