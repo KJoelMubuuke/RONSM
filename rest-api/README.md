@@ -12,6 +12,7 @@ Bodies are JSON. After signing in, send the token on every request as `Authoriza
 
 | Method and path | Who | Body | Success | SRS |
 |---|---|---|---|---|
+| `GET /api/health` | anyone | | 200 `{status: "UP"}`; never touches the database | 7.2, 7.3 |
 | `POST /api/auth/register` | anyone | `{contact, password}` | 201 `{userId}` | FR-001 |
 | `POST /api/auth/sign-in` | anyone | `{contact, password}` | 200 `{token, userId, role, expiresAt}` | FR-002 |
 | `GET /api/auth/session` | signed in | | 200 `{userId, role}` | FR-009 |
