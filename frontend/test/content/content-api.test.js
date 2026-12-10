@@ -1,0 +1,33 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createContentApi } from '../../src/content/infrastructure/content-api.js';
+import { recordingHttp } from '../fakes.js';
+
+// Each port method and the request it makes: the endpoints in rest-api/README.md.
+const requests = [
+  ['search', [{ type: 'LESSON', subjectId: 's/1', keyword: 'light waves' }],
+    ['get', '/api/content?type=LESSON&subjectId=s%2F1&keyword=light+waves']],
+  ['search', [{ type: 'LESSON', educationLevelId: '', topicId: null, year: undefined }], ['get', '/api/content?type=LESSON']],
+  ['describe', ['lessons', 'l/1'], ['get', '/api/content/lessons/l%2F1']],
+  ['levels', [], ['get', '/api/curriculum/levels']],
+  ['subjects', [], ['get', '/api/curriculum/subjects']],
+  ['topicsOf', ['s/1'], ['get', '/api/curriculum/subjects/s%2F1/topics']],
+  ['profile', [], ['get', '/api/me']],
+];
+
+for (const [method, args, request] of requests) {
+  test(`${method}(${JSON.stringify(args).slice(1, -1)}) calls ${request[0].toUpperCase()} ${request[1]}`, async () => {
+    const { http, calls } = recordingHttp();
+
+    const answer = await createContentApi(http)[method](...args);
+
+    assert.deepEqual(calls, [request]);
+    assert.equal(answer, 'answer');
+  });
+}
+
+test('the adapter offers exactly the methods the use cases need', () => {
+  const { http } = recordingHttp();
+
+  assert.deepEqual(Object.keys(createContentApi(http)).sort(), [...new Set(requests.map(([method]) => method))].sort());
+});
