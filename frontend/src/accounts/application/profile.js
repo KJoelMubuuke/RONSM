@@ -9,6 +9,18 @@ export function createProfile({ api, session }) {
     /** FR-004 */
     changeDisplayName: name => api.changeDisplayName(name.trim()),
 
+    /** FR-005, FR-006: what a student can choose from, the levels and subjects of the curriculum. */
+    async choices() {
+      const [levels, subjects] = await Promise.all([api.levels(), api.subjects()]);
+      return { levels, subjects };
+    },
+
+    /** FR-005 */
+    chooseLevel: educationLevelId => api.selectEducationLevel(educationLevelId),
+
+    /** FR-006: an empty list clears the preferred subjects. */
+    chooseSubjects: subjectIds => api.selectPreferredSubjects(subjectIds),
+
     /** FR-008: the API closes the account and ends its sessions at once. */
     async requestAccountDeletion() {
       await api.requestAccountDeletion();
