@@ -87,6 +87,15 @@ test('a refusal is shown in the form', async () => {
   assert.equal(alert().text, 'A title is required');
 });
 
+test('a lesson must have a topic, so its form asks for one rather than offering none', async () => {
+  const { field, ready } = addScreen(bindAddLesson, 'addLesson', { files: ['video', 'transcript'], extra: [access] });
+  await ready;
+  field('subjectId').value = 's-2';
+  await field('subjectId').fire('change');
+
+  assert.deepEqual(options(field('topicId')), ['Choose a topic', 'Light']);
+});
+
 test('FR-018, FR-017: Add Lesson sends the video, and the transcript when one is chosen', async () => {
   const { form, field, ready, received, alert } = addScreen(bindAddLesson, 'addLesson', { files: ['video', 'transcript'], extra: [access] });
   await ready;
