@@ -3,9 +3,11 @@
 # available on GitHub's Ubuntu runners). No secrets are needed: the tests create their own users.
 name: Tests
 
+# Once per change: on pull requests to main, and on main itself after a merge.
 on:
-  push:
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 jobs:
