@@ -161,8 +161,8 @@ code existed; green is the run after.
 | Add Academic Material: adapter, upload to storage, use case and form (FR-027, FR-049, SRS 9.3) | 8 fail: four adapter requests, the exact-methods rule, and three new test files fail to load | 230 tests, 0 failures |
 
 Until 12 December 2026 the test command also counted the two helper files, `test/dom.js` and `test/fakes.js`,
-as passing tests once each existed, so the green figures above 152 and up to that date are two too high
-at most. From the student content screens row on, only real tests are counted.
+as passing tests once each existed, so each green figure up to 152 is at most two too high. From the
+student content screens row on, only real tests are counted.
 
 A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
 Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,
