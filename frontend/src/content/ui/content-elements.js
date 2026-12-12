@@ -85,7 +85,8 @@ function option(document, value, text) {
   return made;
 }
 
-function fill(select, document, first, items, label = item => item.name) {
+/** Puts the items in a select, after a first choice with no value. */
+export function fill(select, document, first, items, label = item => item.name) {
   select.replaceChildren(option(document, '', first), ...items.map(item => option(document, item.id, label(item))));
 }
 
