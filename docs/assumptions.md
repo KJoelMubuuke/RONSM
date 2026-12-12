@@ -87,13 +87,14 @@ Each table has these columns:
 | A-34 | Announcements go to every registered user. Notifications learns about users from the `UserRegistered` event. | SRS 6.9 "platform announcements". | `anAnnouncementReachesEveryRegisteredUser` |
 | A-35 | Content is for signed-in users: browsing, searching and opening all need a session. | The SRS does not mention browsing without an account; every use case already acts for a signed-in `Actor` (FR-009), and premium checks need to know who is asking. | `ContentCatalogueApiTest.contentIsForSignedInUsers` |
 | A-36 | The curriculum (education levels, subjects and topics) can be read without signing in; only administrators change it. | SRS 5 makes it the structure that all content is filed under. Reading it says nothing about any user, and the use cases that read it need no `Actor`. Changes follow FR-027 and SRS 6.10. | `CurriculumApiTest.Reading`, `onlyAdministratorsChangeTheCurriculum` |
+| A-37 | Files go between the browser and Cloudflare R2 (S3-compatible) through signed links, never through the API server. Lesson videos are MP4 and transcripts WebVTT, the formats every browser plays; documents are PDF, PNG or JPEG (A-14). An upload link lasts 1 hour, a link to watch or read 3 hours, a download link 15 minutes. | SRS 9.3 (files are not stored in the database), 14.2 ("validate ... supported file formats"), 15 (cloud storage). The SRS names no formats for videos or transcripts, nor how long links last. | `FileStorageServiceTest`, `S3FileStorageTest` |
 
 ## Not decided yet (left open on purpose)
 
 These are outside "domain + use cases" or need a business decision first:
 
 - **Which payment providers**: SRS 6.8 and 20 item 57 say to confirm app-store billing rules first. The code has a `PaymentGateway` port and a `FakePaymentGateway`.
-- **Storage and streaming** of videos and files: `StorageReference` is only a key. A storage adapter will turn it into a signed URL (SRS 9.3).
+- **Adaptive video streaming** (SRS 6.2: compression, adaptive streaming): R2 serves the MP4 as uploaded (A-37); a video service can replace it behind the same port.
 - **Data retention** after account deletion: SRS 16.3.
 - **Parent or guardian accounts**: SRS 4.4, optional.
 - **Offline downloads on the device**: SRS 13. The backend says what *may* be downloaded; keeping files offline is the app's job.
