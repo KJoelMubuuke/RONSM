@@ -7,6 +7,10 @@ import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
 import com.learningplatform.content.application.ContentAccessService;
 import com.learningplatform.content.application.ContentAuthoringService;
 import com.learningplatform.content.application.ContentQueryService;
+import com.learningplatform.content.application.FileStorageService;
+import com.learningplatform.content.application.port.FileStorage;
+import com.learningplatform.content.infrastructure.S3FileStorage;
+import com.learningplatform.content.infrastructure.UnconfiguredFileStorage;
 import com.learningplatform.content.application.PublicationService;
 import com.learningplatform.curriculum.application.CurriculumService;
 import org.springframework.context.annotation.Bean;
@@ -14,8 +18,10 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 
 import javax.sql.DataSource;
+import java.net.URI;
 import java.time.Clock;
 import java.time.Duration;
+import java.util.stream.Stream;
 
 /**
  * Hands the use-case services that {@link Platform} builds to Spring, so the REST controllers can receive them.
@@ -76,5 +82,24 @@ class PlatformConfiguration {
     @Bean
     ContentQueryService contentQueryService(Platform platform) {
         return platform.catalog();
+    }
+
+    /**
+     * SRS 9.3, A-37: files in Cloudflare R2, or another S3-compatible store, when PLATFORM_STORAGE_ENDPOINT,
+     * PLATFORM_STORAGE_BUCKET, PLATFORM_STORAGE_ACCESS_KEY and PLATFORM_STORAGE_SECRET_KEY are set
+     * (PLATFORM_STORAGE_REGION is "auto", R2's, unless set). Until then the rest works, and uploading or opening a
+     * file answers 503.
+     */
+    @Bean
+    FileStorageService fileStorageService(Clock clock, Environment environment) {
+        String endpoint = environment.getProperty("platform.storage.endpoint", "");
+        String bucket = environment.getProperty("platform.storage.bucket", "");
+        String accessKey = environment.getProperty("platform.storage.access.key", "");
+        String secretKey = environment.getProperty("platform.storage.secret.key", "");
+        String region = environment.getProperty("platform.storage.region", "auto");
+        FileStorage storage = Stream.of(endpoint, bucket, accessKey, secretKey).anyMatch(String::isBlank)
+                ? new UnconfiguredFileStorage()
+                : new S3FileStorage(URI.create(endpoint), bucket, region, accessKey, secretKey, clock);
+        return new FileStorageService(storage, clock);
     }
 }
