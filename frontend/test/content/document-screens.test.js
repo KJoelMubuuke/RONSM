@@ -1,12 +1,12 @@
 // The screens for academic materials, question papers and premium guides (SRS 6.3 to 6.5, 8.3, 8.4), tested with a
-// fake catalogue, as the lesson screens are in screens.test.js.
+// fake catalogue, as the lesson screens are in lesson-screens.test.js.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bindMaterialsCatalogue, bindPapersLibrary, bindGuidesCatalogue,
   bindMaterialsBySubject, bindPapersBySubject, bindGuidesBySubject,
   bindMaterialDetails, bindPaperDetails, bindGuideDetails,
-} from '../../src/content/ui/content-screens.js';
+} from '../../src/content/ui/document-screens.js';
 import { el, fakeDocument } from '../dom.js';
 import { apiError } from '../fakes.js';
 

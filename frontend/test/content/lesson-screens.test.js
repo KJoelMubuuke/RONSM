@@ -1,7 +1,7 @@
-// The content screens: each binder takes the page's elements and the use cases, so it is tested with fakes.
+// The lesson screens: each binder takes the page's elements and the use cases, so it is tested with fakes.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindLessonsCatalogue, bindLessonDetails, bindSubjectLessons, bindTopicLessons } from '../../src/content/ui/content-screens.js';
+import { bindLessonsCatalogue, bindLessonDetails, bindSubjectLessons, bindTopicLessons } from '../../src/content/ui/lesson-screens.js';
 import { el, fakeDocument } from '../dom.js';
 import { apiError } from '../fakes.js';
 
