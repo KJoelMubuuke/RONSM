@@ -78,7 +78,7 @@ function lessonCard(document, lesson) {
 
 function showLessons(list, document, lessons, none) {
   if (lessons.length === 0) {
-    list.replaceChildren(element(document, 'p', 'md:col-span-3 font-body text-body-md text-text-muted', none));
+    list.replaceChildren(element(document, 'p', 'col-span-full font-body text-body-md text-text-muted', none));
     return;
   }
   list.replaceChildren(...lessons.map(lesson => lessonCard(document, lesson)));
