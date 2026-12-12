@@ -62,6 +62,9 @@ export function createCatalogue({ api }) {
   const titled = guide => ({ id: guide.id, title: guide.title });
 
   return {
+    /** What a card or a details page shows of any resource, in any status (SRS 6.10). */
+    describe,
+
     /** FR-010, FR-005: the classes and subjects to filter by, starting at the class the student chose. */
     async choices() {
       const [allLevels, allSubjects, profile] = await Promise.all([levels(), subjects(), api.profile()]);
@@ -143,6 +146,7 @@ function money({ amount, currency }) {
 }
 
 /** FR-029: '12 Nov 2026', the day in UTC, as the API's times are. */
-function day(instant) {
+/** '12 Dec 2026' */
+export function day(instant) {
   return instant ? new Date(instant).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
 }
