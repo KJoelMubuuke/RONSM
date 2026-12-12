@@ -85,9 +85,10 @@ function option(document, value, text) {
   return made;
 }
 
-/** Puts the items in a select, after a first choice with no value. */
+/** Puts the items in a select, after a first choice with no value, which becomes the chosen one. */
 export function fill(select, document, first, items, label = item => item.name) {
   select.replaceChildren(option(document, '', first), ...items.map(item => option(document, item.id, label(item))));
+  select.value = '';
 }
 
 /** The filters a catalogue form may have, besides the class, subject and keyword that every one has. */

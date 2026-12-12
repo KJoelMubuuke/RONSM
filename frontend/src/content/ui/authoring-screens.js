@@ -13,11 +13,12 @@ import { fill } from './content-elements.js';
  */
 function bindAddForm(form, { catalogue, document }, add, { after = async () => {}, noTopic = 'No topic' } = {}) {
   const field = name => form.querySelector(`[name=${name}]`);
+  const refill = refiller(document);
   const price = form.querySelector('[data-part=price]');
   const showPrice = () => {
     if (price && field('access')) price.hidden = field('access').value !== 'PREMIUM';
   };
-  const fillTopics = async () => fill(field('topicId'), document, noTopic, await catalogue.topicsOf(field('subjectId').value));
+  const fillTopics = () => refill(field('topicId'), noTopic, () => catalogue.topicsOf(field('subjectId').value));
   const chosenFiles = () => Object.fromEntries([...form.querySelectorAll('input[type=file]')].map(input => [input.name, input.files?.[0] ?? null]));
 
   field('access')?.addEventListener('change', showPrice);
@@ -42,6 +43,23 @@ function bindAddForm(form, { catalogue, document }, add, { after = async () => {
   })();
 }
 
+/**
+ * Fills a select from an answer that may come late: an answer to an earlier choice is ignored once a later one was
+ * asked for, and the chosen item stays chosen if the new list still offers it.
+ */
+function refiller(document) {
+  const latest = new Map();
+  return async (select, first, load, label) => {
+    const asked = (latest.get(select) ?? 0) + 1;
+    latest.set(select, asked);
+    const items = await load();
+    if (latest.get(select) !== asked) return;
+    const chosen = select.value;
+    fill(select, document, first, items, label);
+    if (items.some(item => item.id === chosen)) select.value = chosen;
+  };
+}
+
 /** FR-027 */
 export const bindAddMaterial = (form, { authoring, catalogue, document }) =>
   bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addMaterial(fields, files));
@@ -57,9 +75,8 @@ export const bindAddPaper = (form, { authoring, catalogue, document }) =>
 /** FR-039: the published papers of the chosen class and subject are offered, to link the one the guide solves. */
 export function bindAddGuide(form, { authoring, catalogue, document }) {
   const field = name => form.querySelector(`[name=${name}]`);
-  const fillPapers = async () => {
-    const papers = await catalogue.papers({ educationLevelId: field('educationLevelId').value, subjectId: field('subjectId').value });
-    fill(field('questionPaperId'), document, 'No linked paper', papers, paper => paper.title);
-  };
+  const refill = refiller(document);
+  const fillPapers = () => refill(field('questionPaperId'), 'No linked paper',
+    () => catalogue.papers({ educationLevelId: field('educationLevelId').value, subjectId: field('subjectId').value }), paper => paper.title);
   return bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addGuide(fields, files), { after: fillPapers });
 }
