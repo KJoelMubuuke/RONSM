@@ -50,14 +50,14 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [PremiumGuidesBySubject](../src/content/pages/premium-guides-subject/PremiumGuidesBySubject.html) | FR-041 | Live |
 | [PremiumGuideDetails](../src/content/pages/premium-guide-details/PremiumGuideDetails.html) | FR-039, FR-042, FR-043, FR-052 | Live: details, the paper it solves, opening once bought and the free sample (FR-043). Purchase (FR-044) waits for the payments phase |
 | [LessonsManagement](../src/content/pages/admin-lessons/LessonsManagement.html) | FR-018, 14.1 | Design |
-| [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-018, 14.2 | Design |
+| [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-012, FR-017, FR-018, FR-049, 9.3, 14.2, 16.1 | Live: uploads the video (its length read from the file) and an optional transcript, records the lesson, prices it if premium (administrators only) and submits it for review |
 | [EditLesson](../src/content/pages/admin-edit-lesson/EditLesson.html) | FR-018, 6.10 | Design |
 | [MaterialsManagement](../src/content/pages/admin-materials/MaterialsManagement.html) | FR-027, 14.1 | Design |
 | [AddAcademicMaterial](../src/content/pages/admin-add-material/AddAcademicMaterial.html) | FR-027, FR-049, 9.3, 14.2, 16.1 | Live: uploads the file to storage, records the material, prices it if premium (administrators only) and submits it for review |
 | [QuestionPapersManagement](../src/content/pages/admin-papers/QuestionPapersManagement.html) | FR-037, 14.1 | Design |
-| [AddQuestionPaper](../src/content/pages/admin-add-paper/AddQuestionPaper.html) | FR-037, FR-038, 14.2 | Design |
+| [AddQuestionPaper](../src/content/pages/admin-add-paper/AddQuestionPaper.html) | FR-030, FR-033, FR-037, FR-038, 9.3, 14.2, 16.1 | Live: uploads the paper, records its type, year, origin and attribution (always free) and submits it for review. Rights are confirmed at approval (FR-038) |
 | [PremiumGuidesManagement](../src/content/pages/admin-guides/PremiumGuidesManagement.html) | FR-051, 14.1 | Design |
-| [AddPremiumGuide](../src/content/pages/admin-add-guide/AddPremiumGuide.html) | FR-051, 14.2, 16.1 | Design |
+| [AddPremiumGuide](../src/content/pages/admin-add-guide/AddPremiumGuide.html) | FR-039, FR-043, FR-049, FR-051, 9.3, 14.2, 16.1 | Live: uploads the guide and an optional free sample, links a published paper, sets the price (administrators only) and submits it for review |
 | [EditPremiumGuide](../src/content/pages/admin-edit-guide/EditPremiumGuide.html) | FR-051 | Design |
 | [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10 | Design |
 | [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, 16.1 | Design |
