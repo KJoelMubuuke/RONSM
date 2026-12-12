@@ -21,8 +21,9 @@ function attributes(element, values) {
  * @param view     the details page; its buttons carry data-action open, download or preview
  * @param reading  content/application/reading.js
  * @param kind     lessons, materials, question-papers or premium-guides
+ * @param save     content/infrastructure/file-saver.js
  */
-export function bindFileActions(view, { reading, kind, id, document, navigate }) {
+export function bindFileActions(view, { reading, kind, id, document, navigate, save }) {
   const viewer = view.querySelector('[data-part=viewer]');
   const show = element => {
     if (!viewer) return;
@@ -47,5 +48,14 @@ export function bindFileActions(view, { reading, kind, id, document, navigate })
     const { url, shownAs } = await reading.preview(id);
     show(VIEWERS[shownAs](document, url));
   });
-  on('download', async () => navigate(await reading.download(kind, id)));
+  // FR-025, FR-035: saved under the title the page shows; if the page may not fetch the file, the browser opens it.
+  on('download', async () => {
+    const title = view.querySelector('[data-resource=title]')?.textContent ?? '';
+    const { url, fileName } = await reading.download(kind, id, title);
+    try {
+      await save(url, fileName);
+    } catch {
+      navigate(url);
+    }
+  });
 }

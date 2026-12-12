@@ -6,6 +6,7 @@
 import { http, navigate } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createContentApi } from '../infrastructure/content-api.js';
+import { createFileSaver } from '../infrastructure/file-saver.js';
 import { createCatalogue } from '../application/catalogue.js';
 import { createReading } from '../application/reading.js';
 import { bindLessonsCatalogue, bindLessonDetails, bindSubjectLessons, bindTopicLessons } from './lesson-screens.js';
@@ -19,6 +20,7 @@ import { bindFileActions } from './file-actions.js';
 const api = createContentApi(http);
 const catalogue = createCatalogue({ api });
 const reading = createReading({ api });
+const save = createFileSaver({ fetch: window.fetch.bind(window), document, URL: window.URL });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -53,7 +55,7 @@ async function start() {
     const view = find(`[data-view=${name}]`);
     if (!view) continue;
     await bind(view, { catalogue, id: query.id, document });
-    bindFileActions(view, { reading, kind, id: query.id, document, navigate });
+    bindFileActions(view, { reading, kind, id: query.id, document, navigate, save });
   }
 }
 
