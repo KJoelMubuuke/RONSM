@@ -24,6 +24,14 @@ export function createContentApi(http) {
     download: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/download`),
     /** FR-043: a link to a guide's free sample */
     preview: guideId => http.get(`/api/content/premium-guides/${encode(guideId)}/preview`),
+    /** SRS 9.3, A-37: a signed link to send a new file to storage, and the key it will have there */
+    prepareUpload: request => http.post('/api/content/uploads', request),
+    /** FR-018, FR-027, FR-037, FR-051: a new resource, as a draft */
+    create: (kind, body) => http.post(`/api/content/${kind}`, body),
+    /** FR-049 */
+    setPrice: (kind, id, price) => http.put(`/api/content/${kind}/${encode(id)}/price`, price),
+    /** SRS 14.2 */
+    submit: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/submit`),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),
