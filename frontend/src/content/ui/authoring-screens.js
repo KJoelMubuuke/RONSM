@@ -8,15 +8,16 @@ import { fill } from './content-elements.js';
  * What every Add form does. Gives a promise for the filled form.
  *
  * @param add   the use case: (the form's fields, its chosen files by input name) => { title }
- * @param after extra filling, run when the form is first shown, after the class or subject changes, and after a reset
+ * @param after   extra filling, run when the form is first shown, after the class or subject changes, and after a reset
+ * @param noTopic the first topic choice: none, or a request to choose one where a topic is required
  */
-function bindAddForm(form, { catalogue, document }, add, after = async () => {}) {
+function bindAddForm(form, { catalogue, document }, add, { after = async () => {}, noTopic = 'No topic' } = {}) {
   const field = name => form.querySelector(`[name=${name}]`);
   const price = form.querySelector('[data-part=price]');
   const showPrice = () => {
     if (price && field('access')) price.hidden = field('access').value !== 'PREMIUM';
   };
-  const fillTopics = async () => fill(field('topicId'), document, 'No topic', await catalogue.topicsOf(field('subjectId').value));
+  const fillTopics = async () => fill(field('topicId'), document, noTopic, await catalogue.topicsOf(field('subjectId').value));
   const chosenFiles = () => Object.fromEntries([...form.querySelectorAll('input[type=file]')].map(input => [input.name, input.files?.[0] ?? null]));
 
   field('access')?.addEventListener('change', showPrice);
@@ -45,9 +46,9 @@ function bindAddForm(form, { catalogue, document }, add, after = async () => {})
 export const bindAddMaterial = (form, { authoring, catalogue, document }) =>
   bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addMaterial(fields, files));
 
-/** FR-018 */
+/** FR-018; a lesson must be classified under a topic. */
 export const bindAddLesson = (form, { authoring, catalogue, document }) =>
-  bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addLesson(fields, files));
+  bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addLesson(fields, files), { noTopic: 'Choose a topic' });
 
 /** FR-037 */
 export const bindAddPaper = (form, { authoring, catalogue, document }) =>
@@ -60,5 +61,5 @@ export function bindAddGuide(form, { authoring, catalogue, document }) {
     const papers = await catalogue.papers({ educationLevelId: field('educationLevelId').value, subjectId: field('subjectId').value });
     fill(field('questionPaperId'), document, 'No linked paper', papers, paper => paper.title);
   };
-  return bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addGuide(fields, files), fillPapers);
+  return bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addGuide(fields, files), { after: fillPapers });
 }
