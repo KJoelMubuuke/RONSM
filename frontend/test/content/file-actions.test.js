@@ -18,7 +18,7 @@ function fakeReading(answers = {}) {
     asked,
     reading: {
       open: (kind, id) => answer('open', kind, id),
-      download: (kind, id) => answer('download', kind, id),
+      download: (kind, id, title) => answer('download', kind, id, title),
       preview: id => answer('preview', id),
     },
   };
@@ -26,7 +26,7 @@ function fakeReading(answers = {}) {
 
 function detailsPage(reading, kind = 'materials', id = 'm', save = async () => {}) {
   const button = name => el('button', { type: 'button', 'data-action': name });
-  const view = el('div', {}, el('h1', { 'data-resource': 'title' }, 'Physics Paper 1 (2024)'), button('open'), button('download'), button('preview'), el('div', { 'data-part': 'viewer', hidden: '' }));
+  const view = el('div', {}, Object.assign(el('h1', { 'data-resource': 'title' }), { textContent: 'Physics Paper 1 (2024)' }), button('open'), button('download'), button('preview'), el('div', { 'data-part': 'viewer', hidden: '' }));
   const document = fakeDocument(view);
   const { navigate, visited } = recordingNavigate();
   bindFileActions(view, { reading, kind, id, document, navigate, save });
