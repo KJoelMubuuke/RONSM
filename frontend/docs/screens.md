@@ -39,16 +39,16 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Live |
 | [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-010, FR-011, FR-012, FR-020 | Live |
 | [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017 | Design |
-| [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028 | Design |
-| [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Design |
-| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-029 | Design |
+| [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028, FR-029 | Live |
+| [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Live |
+| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-029 | Live: details. Preview (FR-024), download (FR-025) and save to library (FR-026) wait for file storage and the learning endpoints |
 | [DownloadableMaterials](../src/content/pages/downloadable-materials/DownloadableMaterials.html) | FR-025, 13.1 | Design |
-| [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030, FR-040, 8.3 | Design |
-| [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Design |
-| [QuestionPaperDetails](../src/content/pages/question-paper-details/QuestionPaperDetails.html) | FR-034, FR-035, FR-036, FR-039 | Design |
-| [PremiumGuidesCatalogue](../src/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html) | FR-041, FR-042, 8.4 | Design |
-| [PremiumGuidesBySubject](../src/content/pages/premium-guides-subject/PremiumGuidesBySubject.html) | FR-041 | Design |
-| [PremiumGuideDetails](../src/content/pages/premium-guide-details/PremiumGuideDetails.html) | FR-042, FR-043, FR-052 | Design |
+| [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030 to FR-033, FR-039, FR-040, 8.3 | Live |
+| [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Live |
+| [QuestionPaperDetails](../src/content/pages/question-paper-details/QuestionPaperDetails.html) | FR-034, FR-035, FR-036, FR-039 | Live: details and guides. Preview (FR-034) and download (FR-035) wait for file storage |
+| [PremiumGuidesCatalogue](../src/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html) | FR-041, FR-042, 8.4 | Live |
+| [PremiumGuidesBySubject](../src/content/pages/premium-guides-subject/PremiumGuidesBySubject.html) | FR-041 | Live |
+| [PremiumGuideDetails](../src/content/pages/premium-guide-details/PremiumGuideDetails.html) | FR-039, FR-042, FR-043, FR-052 | Live: details and the paper it solves. Preview (FR-043) waits for file storage; purchase (FR-044) for the payments phase |
 | [LessonsManagement](../src/content/pages/admin-lessons/LessonsManagement.html) | FR-018, 14.1 | Design |
 | [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-018, 14.2 | Design |
 | [EditLesson](../src/content/pages/admin-edit-lesson/EditLesson.html) | FR-018, 6.10 | Design |
