@@ -27,6 +27,9 @@ export function createCatalogue({ api }) {
       duration: minutes(resource.durationSeconds),
       access: resource.accessLevel,
       price: resource.accessLevel === 'PREMIUM' && resource.price ? money(resource.price) : null,
+      educationLevelId: resource.educationLevelId,
+      subjectId: resource.subjectId,
+      topicId: resource.topicId,
     };
   }
 
@@ -39,6 +42,23 @@ export function createCatalogue({ api }) {
 
     /** FR-011 */
     topicsOf,
+
+    /**
+     * FR-010, FR-011: the class, subject and topic a page is about, found by their ids (null when not in the
+     * curriculum), with the subject's topics. A link that names no class means the class the student chose (FR-005).
+     */
+    async place({ educationLevelId, subjectId, topicId }) {
+      const [allLevels, allSubjects, subjectTopics, profile] = await Promise.all(
+        [levels(), subjects(), topicsOf(subjectId), educationLevelId ? null : api.profile()]);
+      const levelId = educationLevelId || profile?.educationLevelId;
+      const find = (list, id) => list.find(item => item.id === id) ?? null;
+      return {
+        level: find(allLevels, levelId),
+        subject: find(allSubjects, subjectId),
+        topic: find(subjectTopics, topicId),
+        topics: subjectTopics,
+      };
+    },
 
     /**
      * FR-010, FR-011, FR-020, SRS 8.2. The API filters by class, subject, topic and keyword; free or premium is
