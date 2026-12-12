@@ -30,6 +30,9 @@ mvn test                     # build every module and run all tests
 mvn -pl commerce -am test    # one module (plus what it depends on)
 ```
 
+GitHub Actions runs every backend and frontend test on each push and pull request
+([.github/workflows/tests.yml](.github/workflows/tests.yml)), so a full run does not need your computer.
+
 ## Run the API
 
 ### 1. Create the database (once)

@@ -16,7 +16,8 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY . .
 # The tests need Docker to start their own PostgreSQL, which a build container does not have, so
-# they run on the developer's machine before a push. maven.test.skip also skips compiling them.
+# they run in GitHub Actions on every push (.github/workflows/tests.yml). maven.test.skip also skips
+# compiling them.
 RUN mvn --batch-mode --no-transfer-progress -Dmaven.test.skip=true --projects bootstrap --also-make package \
  && cp bootstrap/target/bootstrap-*.jar app.jar
 
