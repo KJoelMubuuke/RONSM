@@ -16,6 +16,8 @@ export function createContentApi(http) {
     },
     /** @param kind lessons, materials, question-papers or premium-guides */
     describe: (kind, id) => http.get(`/api/content/${kind}/${encode(id)}`),
+    /** FR-039: the published guides that solve a question paper */
+    guidesFor: paperId => http.get(`/api/content/question-papers/${encode(paperId)}/guides`),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),
