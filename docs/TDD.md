@@ -159,6 +159,9 @@ code existed; green is the run after.
 | Open, Watch, Download and Preview buttons (FR-013, FR-024, FR-025, FR-034, FR-035, FR-043) | 8 fail: three adapter requests, the exact-methods rule, two details-page rules, and two new test files fail to load | 209 tests, 0 failures |
 | Download saves the file under the resource's title | 5 fail: two button tests, two file-name tests, and the saver's test file fails to load | 213 tests, 0 failures |
 | Add Academic Material: adapter, upload to storage, use case and form (FR-027, FR-049, SRS 9.3) | 8 fail: four adapter requests, the exact-methods rule, and three new test files fail to load | 230 tests, 0 failures |
+| Add Lesson, Add Question Paper and Add Premium Guide: use cases, the video's length, one binder for every Add form | 12 fail: the new and changed use-case tests, and two new test files fail to load | 243 tests, 0 failures |
+| The Add Lesson form asks for a topic | 1 fails: expected `Choose a topic`, got `No topic` | 244 tests, 0 failures |
+| A late answer to an earlier choice is ignored; a chosen paper that is still offered stays chosen | written after the live check linked no paper: 2 fail, a stale choice kept and a late list shown | 246 tests, 0 failures |
 
 Until 12 December 2026 the test command also counted the two helper files, `test/dom.js` and `test/fakes.js`,
 as passing tests once each existed, so each green figure up to 152 is at most two too high. From the
