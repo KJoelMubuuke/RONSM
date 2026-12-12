@@ -145,6 +145,7 @@ async function bindDetails(view, { id, document }, { load, what, bySubject, kind
   writeAccess(slot('access'), item.access);
   write(slot('facts'), facts(item));
   write(slot('topic'), item.topic ? `Topic: ${item.topic}` : '');
+  if (slot('topic')) slot('topic').hidden = !item.topic;
   write(slot('description'), item.description ?? '');
   writePrice(slot('price'), item.price);
   return item;
