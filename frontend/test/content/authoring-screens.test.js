@@ -22,7 +22,7 @@ const catalogue = {
 const options = select => select.querySelectorAll('option').map(option => option.text);
 
 /** A form with the curriculum, the given file inputs and other fields, bound by 'bind'. */
-function addScreen(bind, method, { files = ['file'], extra = [], answer = async fields => ({ id: 'r-1', title: fields.title.trim() }) } = {}) {
+function addScreen(bind, method, { files = ['file'], extra = [], answer = async fields => ({ id: 'r-1', title: fields.title.trim() }), curriculum = catalogue } = {}) {
   const received = [];
   const authoring = { [method]: async (fields, chosen) => { received.push([fields, chosen]); return answer(fields, chosen); } };
   const select = name => el('select', { name });
@@ -32,7 +32,7 @@ function addScreen(bind, method, { files = ['file'], extra = [], answer = async 
     ...files.map(name => input(name, { type: 'file' })), ...extra.map(make => make({ select, input })),
     select('origin'), input('attribution'), el('button', { type: 'submit' }));
   const document = fakeDocument(form);
-  const ready = bind(form, { authoring, catalogue, document });
+  const ready = bind(form, { authoring, catalogue: curriculum, document });
   const field = name => form.querySelector(`[name=${name}]`);
   return { form, field, ready, received, alert: () => form.querySelector('[role=alert]') };
 }
@@ -150,4 +150,41 @@ test('FR-039, FR-043: Add Premium Guide sends the guide and its free sample', as
 
   assert.deepEqual(received[0][1], { file, preview });
   assert.equal(alert().text, '“Paper 1 worked guide” was submitted for review.');
+});
+
+const guideExtras = [({ select }) => select('questionPaperId'), ({ input }) => input('price')];
+
+test('a chosen paper stays chosen when the list is filled again and still offers it, and only then', async () => {
+  const { field, ready } = addScreen(bindAddGuide, 'addGuide', { files: ['file', 'preview'], extra: guideExtras });
+  await ready;
+  field('questionPaperId').value = 'p-1';
+
+  field('educationLevelId').value = 'l-4';
+  await field('educationLevelId').fire('change');
+  assert.equal(field('questionPaperId').value, 'p-1');
+
+  field('subjectId').value = 's-1';
+  await field('subjectId').fire('change');
+  assert.equal(field('questionPaperId').value, '');
+});
+
+test('when answers arrive out of order, the list shows the answer to the latest choice', async () => {
+  const waiting = [];
+  const slow = { ...catalogue, papers: filters => new Promise(resolve => waiting.push(() => resolve(catalogue.papers(filters)))) };
+  const asked = async count => { while (waiting.length < count) await new Promise(resolve => setImmediate(resolve)); };
+  const { field, ready } = addScreen(bindAddGuide, 'addGuide', { files: ['file', 'preview'], extra: guideExtras, curriculum: slow });
+  await asked(1);
+  waiting.shift()();
+  await ready;
+
+  field('educationLevelId').value = 'l-4';
+  const byClass = field('educationLevelId').fire('change');
+  field('subjectId').value = 's-2';
+  const bySubject = field('subjectId').fire('change');
+  await asked(2);
+  waiting.pop()(); // the answer for the subject, the latest choice, comes first
+  waiting.pop()(); // the answer for the class alone comes last
+  await Promise.all([byClass, bySubject]);
+
+  assert.deepEqual(options(field('questionPaperId')), ['No linked paper', 'Physics Paper 1 (2024)']);
 });
