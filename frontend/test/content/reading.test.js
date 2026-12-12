@@ -20,11 +20,19 @@ test('FR-013: a lesson is always shown as a video; an image as an image', async 
   assert.equal((await images.open('materials', 'm')).shownAs, 'image');
 });
 
-test('FR-025, FR-035: downloading gives the signed link to the file', async () => {
+test('FR-025, FR-035: downloading gives the signed link and a file name made of the title and the file\'s ending', async () => {
   const { api, calls } = fakeApi({ download: delivery('documents/p.pdf') });
 
-  assert.equal(await createReading({ api }).download('question-papers', 'p'), 'https://store.test/documents/p.pdf?signed');
+  assert.deepEqual(await createReading({ api }).download('question-papers', 'p', 'Physics Paper 1 (2024)'),
+    { url: 'https://store.test/documents/p.pdf?signed', fileName: 'Physics Paper 1 (2024).pdf' });
   assert.deepEqual(calls, [['download', 'question-papers', 'p']]);
+});
+
+test('a file name keeps no character that a computer refuses in one, and is never empty', async () => {
+  const reading = createReading({ api: fakeApi({ download: delivery('documents/d.JPG') }).api });
+
+  assert.equal((await reading.download('materials', 'm', ' S4: Waves/Light? ')).fileName, 'S4- Waves-Light-.JPG');
+  assert.equal((await reading.download('materials', 'm', '')).fileName, 'download.JPG');
 });
 
 test('FR-043: a guide\'s preview is shown as a PDF', async () => {

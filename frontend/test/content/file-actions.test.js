@@ -24,12 +24,12 @@ function fakeReading(answers = {}) {
   };
 }
 
-function detailsPage(reading, kind = 'materials', id = 'm') {
+function detailsPage(reading, kind = 'materials', id = 'm', save = async () => {}) {
   const button = name => el('button', { type: 'button', 'data-action': name });
-  const view = el('div', {}, button('open'), button('download'), button('preview'), el('div', { 'data-part': 'viewer', hidden: '' }));
+  const view = el('div', {}, el('h1', { 'data-resource': 'title' }, 'Physics Paper 1 (2024)'), button('open'), button('download'), button('preview'), el('div', { 'data-part': 'viewer', hidden: '' }));
   const document = fakeDocument(view);
   const { navigate, visited } = recordingNavigate();
-  bindFileActions(view, { reading, kind, id, document, navigate });
+  bindFileActions(view, { reading, kind, id, document, navigate, save });
   const viewer = view.querySelector('[data-part=viewer]');
   return { click: name => view.querySelector(`[data-action=${name}]`).fire('click'), viewer, visited };
 }
@@ -66,13 +66,24 @@ test('FR-023: an image is shown as an image', async () => {
   assert.equal(page.viewer.querySelector('img').getAttribute('src'), 'https://store.test/d.png?signed');
 });
 
-test('FR-025, FR-035: downloading takes the browser to the file', async () => {
-  const { reading, asked } = fakeReading({ download: 'https://store.test/p.pdf?signed' });
-  const page = detailsPage(reading, 'question-papers', 'p');
+test('FR-025, FR-035: downloading saves the file under the title shown, and the student stays on the page', async () => {
+  const { reading, asked } = fakeReading({ download: { url: 'https://store.test/p.pdf?signed', fileName: 'Physics Paper 1 (2024).pdf' } });
+  const saved = [];
+  const page = detailsPage(reading, 'question-papers', 'p', async (url, fileName) => saved.push([url, fileName]));
 
   await page.click('download');
 
-  assert.deepEqual(asked, [['download', 'question-papers', 'p']]);
+  assert.deepEqual(asked, [['download', 'question-papers', 'p', 'Physics Paper 1 (2024)']]);
+  assert.deepEqual(saved, [['https://store.test/p.pdf?signed', 'Physics Paper 1 (2024).pdf']]);
+  assert.deepEqual(page.visited, []);
+});
+
+test('a file the page cannot fetch, as when the store does not allow this site, is opened by the browser instead', async () => {
+  const { reading } = fakeReading({ download: { url: 'https://store.test/p.pdf?signed', fileName: 'p.pdf' } });
+  const page = detailsPage(reading, 'question-papers', 'p', async () => { throw new TypeError('Failed to fetch'); });
+
+  await page.click('download');
+
   assert.deepEqual(page.visited, ['https://store.test/p.pdf?signed']);
 });
 
