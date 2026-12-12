@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -126,14 +126,17 @@
       </div>
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><h1 class="font-headline text-headline-xl text-primary">Request Changes or Reject Submission</h1>
-  <form action="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md max-w-2xl">
-    <div><label class="font-label text-label-md block mb-1">Decision</label><select class="w-full min-h-[44px] rounded border border-outline-subtle"><option>Request Changes (Return to Creator)</option><option>Reject Submission</option></select></div>
-    <div><label class="font-label text-label-md block mb-1">Reviewer Feedback for Creator</label><textarea rows="4" placeholder="Specify calculation, diagram, or explanation corrections needed..." class="w-full rounded border border-outline-subtle p-3"></textarea></div>
-    <button type="submit" class="w-fit min-h-[44px] px-gutter-lg rounded bg-error text-on-error font-label text-label-lg">Send Feedback to Creator</button>
-  </form>
-
+  <nav aria-label="Breadcrumb" class="text-body-sm text-text-muted"><a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="hover:text-primary">Review Queue</a> / <span class="text-primary font-label">Request Changes</span></nav>
+  <div data-view="changes" aria-live="polite" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md max-w-2xl">
+    <h1 class="font-headline text-headline-xl text-primary">Request Changes</h1>
+    <p class="font-body text-body-md text-on-surface">Send <strong data-review="title"></strong> (<span data-review="status"></span>) back to its creator. It becomes a draft again, which they can correct and submit once more.</p>
+    <p class="font-body text-body-md text-on-surface" data-review="note" hidden></p>
+    <form data-form="request-changes" method="post" class="flex flex-col gap-gutter-md">
+      <p class="font-body text-body-sm text-text-muted">The platform does not keep a written note with the request yet, so tell the creator directly what to change.</p>
+      <button type="submit" class="w-fit min-h-[44px] px-gutter-lg inline-flex items-center rounded border border-error text-error font-label text-label-lg disabled:opacity-60">Send Back to Creator</button>
+    </form>
+    <a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="w-fit font-label text-label-md text-secondary-blue hover:underline">Back to the review queue</a>
+  </div>
         </div>
       </main>
     </div>
@@ -141,4 +144,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

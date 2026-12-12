@@ -1,7 +1,7 @@
 // Composition root of the content screens: it builds the use cases on the browser's HTTP client and binds whichever
 // content views the screen has. accounts/ui/accounts.js, loaded by the same screens, keeps visitors out and fills
 // the top bar. The binders are tested in test/content/lesson-screens.test.js, document-screens.test.js and
-// file-actions.test.js and authoring-screens.test.js; this
+// file-actions.test.js, authoring-screens.test.js and review-screens.test.js; this
 // file only joins them to the browser.
 import { http, navigate } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
@@ -12,6 +12,7 @@ import { createVideoDuration } from '../infrastructure/video-duration.js';
 import { createCatalogue } from '../application/catalogue.js';
 import { createReading } from '../application/reading.js';
 import { createAuthoring } from '../application/authoring.js';
+import { createReview } from '../application/review.js';
 import { bindLessonsCatalogue, bindLessonDetails, bindSubjectLessons, bindTopicLessons } from './lesson-screens.js';
 import {
   bindMaterialsCatalogue, bindPapersLibrary, bindGuidesCatalogue,
@@ -20,10 +21,12 @@ import {
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
 import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper } from './authoring-screens.js';
+import { bindApprovalDetails, bindRequestChanges, bindReviewQueue } from './review-screens.js';
 
 const api = createContentApi(http);
 const catalogue = createCatalogue({ api });
 const reading = createReading({ api });
+const review = createReview({ api, catalogue });
 const save = createFileSaver({ fetch: window.fetch.bind(window), document, URL: window.URL });
 const authoring = createAuthoring({
   api, sendFile: createFileSender({ fetch: window.fetch.bind(window) }), videoDuration: createVideoDuration({ document, URL: window.URL }),
@@ -51,7 +54,21 @@ const details = [
   ['paper', bindPaperDetails, 'question-papers'], ['guide', bindGuideDetails, 'premium-guides'],
 ];
 
+/** The review screens (administrators): the queue, one item's review, and sending a submission back. */
+async function startReview() {
+  const waiting = find('[data-list=review]');
+  if (waiting) await bindReviewQueue({ waiting, approved: find('[data-list=approved]') }, { review, document });
+  const approval = find('[data-view=approval]');
+  if (approval) {
+    await bindApprovalDetails(approval, { review, kind: query.kind, id: query.id, document });
+    bindFileActions(approval, { reading, kind: query.kind, id: query.id, document, navigate, save });
+  }
+  const changes = find('[data-view=changes]');
+  if (changes) await bindRequestChanges(changes, { review, kind: query.kind, id: query.id, document });
+}
+
 async function start() {
+  await startReview();
   for (const [name, bind] of additions) {
     const form = find(`form[data-form=${name}]`);
     if (form) await bind(form, { authoring, catalogue, document });

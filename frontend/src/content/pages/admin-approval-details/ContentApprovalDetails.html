@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -126,22 +126,47 @@
       </div>
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav class="text-body-sm text-text-muted"><a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="hover:text-primary">Review Queue</a> / <span class="text-primary font-label">UCE Biology Paper 1 — Worked Guide</span></nav>
-  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-    <h1 class="font-headline text-headline-lg text-primary">Academic Review: UCE Biology Paper 1 — Worked Guide</h1>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
-      <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" checked class="rounded text-primary-green"><span class="text-body-sm">Accuracy of worked solutions verified</span></label>
-      <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" checked class="rounded text-primary-green"><span class="text-body-sm">Scientific explanations &amp; diagrams accurate</span></label>
-      <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" checked class="rounded text-primary-green"><span class="text-body-sm">Consistent with linked free question paper</span></label>
-      <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" checked class="rounded text-primary-green"><span class="text-body-sm">Source &amp; licensing documentation complete</span></label>
+  <nav aria-label="Breadcrumb" class="text-body-sm text-text-muted"><a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="hover:text-primary">Review Queue</a> / <span class="text-primary font-label" data-review="crumb"></span></nav>
+  <div data-view="approval" aria-live="polite" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex flex-wrap items-center gap-2">
+      <span class="px-2 py-0.5 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm" data-review="type"></span>
+      <span class="px-2 py-0.5 rounded-full bg-surface text-on-surface border border-outline-subtle font-label text-label-sm" data-review="status"></span>
+      <span data-review="access"></span>
     </div>
-    <div class="flex flex-wrap gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-      <a href="../../../content/pages/admin-published/PublishedContent.html" class="min-h-[44px] px-gutter-lg inline-flex items-center rounded bg-primary-green text-on-primary-green font-label text-label-lg">Approve &amp; Publish</a>
-      <a href="../../../content/pages/admin-request-changes/ContentRejection.html" class="min-h-[44px] px-gutter-md inline-flex items-center rounded border border-error text-error font-label text-label-lg">Request Changes / Reject</a>
+    <h1 class="font-headline text-headline-lg text-primary">Academic Review: <span data-review="title"></span></h1>
+    <p class="font-label text-label-md text-secondary-blue" data-review="meta"></p>
+    <p class="font-label text-label-md text-secondary-blue" data-review="topic" hidden></p>
+    <p class="font-body text-body-sm text-text-muted" data-review="facts"></p>
+    <p class="font-body text-body-md text-on-surface" data-review="description"></p>
+    <dl class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+      <div><dt class="font-label text-label-md text-text-muted">Price</dt><dd class="font-body text-body-md text-on-surface tabular-nums" data-review="price"></dd></div>
+      <div><dt class="font-label text-label-md text-text-muted">Origin</dt><dd class="font-body text-body-md text-on-surface" data-review="origin"></dd></div>
+      <div><dt class="font-label text-label-md text-text-muted">Author, source and permission</dt><dd class="font-body text-body-md text-on-surface" data-review="source"></dd></div>
+      <div><dt class="font-label text-label-md text-text-muted">Distribution rights</dt><dd class="font-body text-body-md text-on-surface" data-review="rights"></dd></div>
+      <div data-part="paper-row" hidden><dt class="font-label text-label-md text-text-muted">Solves the free paper</dt><dd class="font-body text-body-md text-on-surface" data-review="paper"></dd></div>
+    </dl>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <button type="button" data-action="open" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>Open the file</button>
+    </div>
+    <div data-part="viewer" aria-live="polite" hidden></div>
+    <div data-part="publish" hidden>
+      <form data-form="approve" method="post" class="flex flex-col gap-gutter-md pt-gutter-md border-t border-outline-subtle">
+        <h2 class="font-headline text-headline-sm text-primary">Review checklist</h2>
+        <div data-part="guide-checks" hidden><div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm">
+          <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" name="answers" required class="rounded text-primary-green"><span class="text-body-sm">Answers and worked solutions checked</span></label>
+          <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" name="working" required class="rounded text-primary-green"><span class="text-body-sm">Calculations, diagrams and marking guidance verified</span></label>
+        </div></div>
+        <div data-part="paper-check" hidden><label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" name="paper" required class="rounded text-primary-green"><span class="text-body-sm">Consistent with the linked free question paper</span></label></div>
+        <label class="flex items-center gap-2 p-gutter-sm rounded bg-surface border border-outline-subtle"><input type="checkbox" name="rights" required class="rounded text-primary-green"><span class="text-body-sm">Source and licensing complete; distribution rights verified</span></label>
+        <div data-part="price" hidden><label for="approval-price" class="font-label text-label-lg block mb-1">Price (UGX)</label><input id="approval-price" name="price" type="number" min="1" step="1" inputmode="numeric" required class="w-full max-w-xs min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card">
+          <p class="font-body text-body-sm text-text-muted mt-1">A premium resource is published only with a price.</p></div>
+        <div class="flex flex-wrap gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
+          <button type="submit" class="min-h-[44px] px-gutter-lg inline-flex items-center rounded bg-primary-green text-on-primary-green font-label text-label-lg disabled:opacity-60">Approve &amp; Publish</button>
+          <a data-part="changes" hidden href="../../../content/pages/admin-request-changes/ContentRejection.html" class="min-h-[44px] px-gutter-md inline-flex items-center rounded border border-error text-error font-label text-label-lg">Request Changes</a>
+        </div>
+      </form>
     </div>
   </div>
-
         </div>
       </main>
     </div>
@@ -149,4 +174,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>
