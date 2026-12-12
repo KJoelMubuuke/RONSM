@@ -148,6 +148,12 @@ async function bindDetails(view, { id, document }, { load, what, bySubject, kind
   if (slot('topic')) slot('topic').hidden = !item.topic;
   write(slot('description'), item.description ?? '');
   writePrice(slot('price'), item.price);
+  const offer = (name, offered) => {
+    const part = view.querySelector(`[data-part=${name}]`);
+    if (part) part.hidden = !offered;
+  };
+  offer('download', item.downloadable); // FR-025, FR-035
+  offer('preview', item.previewAvailable); // FR-043
   return item;
 }
 
