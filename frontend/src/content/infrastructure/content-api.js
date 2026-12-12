@@ -18,6 +18,12 @@ export function createContentApi(http) {
     describe: (kind, id) => http.get(`/api/content/${kind}/${encode(id)}`),
     /** FR-039: the published guides that solve a question paper */
     guidesFor: paperId => http.get(`/api/content/question-papers/${encode(paperId)}/guides`),
+    /** FR-013, FR-024, FR-034: a short-lived link to read or watch the file (SRS 9.3, A-37) */
+    open: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/open`),
+    /** FR-025, FR-035: a short-lived link to download the file, where downloading is allowed */
+    download: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/download`),
+    /** FR-043: a link to a guide's free sample */
+    preview: guideId => http.get(`/api/content/premium-guides/${encode(guideId)}/preview`),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),
