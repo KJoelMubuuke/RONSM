@@ -38,11 +38,14 @@ export function createCatalogue({ api }) {
       case 'LESSON':
         return { ...card, duration: minutes(resource.durationSeconds) };
       case 'ACADEMIC_MATERIAL':
-        return { ...card, materialType: MATERIAL_TYPES[resource.materialType] ?? '', updated: day(resource.updatedAt) };
+        return { ...card, materialType: MATERIAL_TYPES[resource.materialType] ?? '', updated: day(resource.updatedAt), downloadable: Boolean(resource.downloadable) };
       case 'QUESTION_PAPER':
-        return { ...card, examinationType: EXAMINATION_TYPES[resource.examinationType] ?? '', year: resource.year ?? null, source: resource.source ?? '' };
+        return {
+          ...card, examinationType: EXAMINATION_TYPES[resource.examinationType] ?? '', year: resource.year ?? null,
+          source: resource.source ?? '', downloadable: Boolean(resource.downloadable),
+        };
       case 'PREMIUM_GUIDE':
-        return { ...card, questionPaperId: resource.questionPaperId ?? null };
+        return { ...card, questionPaperId: resource.questionPaperId ?? null, previewAvailable: Boolean(resource.previewAvailable) };
       default:
         return card;
     }
