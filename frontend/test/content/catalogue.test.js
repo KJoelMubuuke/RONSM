@@ -244,3 +244,15 @@ test('FR-022, FR-042: one material or one guide, by its id', async () => {
   assert.equal((await catalogue.guide('g')).price, 'UGX 15,000');
   assert.deepEqual(calls.filter(([method]) => method === 'describe'), [['describe', 'materials', 'm'], ['describe', 'premium-guides', 'g']]);
 });
+
+test('SRS 6.10: describe names the class, subject and topic of any resource, whatever its status', async () => {
+  const { catalogue } = catalogueWith();
+
+  const described = await catalogue.describe(lesson('d', { status: 'SUBMITTED_FOR_REVIEW' }));
+
+  assert.equal(described.title, 'Lesson d');
+  assert.equal(described.subject, 'Physics');
+  assert.equal(described.level, 'S4');
+  assert.equal(described.topic, 'Light');
+  assert.equal(described.duration, '42 min');
+});
