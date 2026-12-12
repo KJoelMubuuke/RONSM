@@ -35,9 +35,9 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | Screen | SRS | State |
 |---|---|---|
 | [LessonsCatalogue](../src/content/pages/lessons-catalogue/LessonsCatalogue.html) | FR-010, FR-011, FR-012, FR-020, 8.2 | Live |
-| [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010 | Design |
-| [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Design |
-| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-012, FR-020 | Live |
+| [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010, FR-011 | Live |
+| [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Live |
+| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-010, FR-011, FR-012, FR-020 | Live |
 | [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017 | Design |
 | [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028 | Design |
 | [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Design |
