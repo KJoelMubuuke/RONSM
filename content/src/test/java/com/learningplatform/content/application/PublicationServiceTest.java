@@ -1,6 +1,9 @@
 package com.learningplatform.content.application;
 
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.ContentOrigin;
+import com.learningplatform.content.api.ManagedResource;
+import com.learningplatform.content.api.MaterialType;
 import com.learningplatform.content.api.ContentQuery;
 import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.content.api.ResourceArchived;
@@ -14,10 +17,13 @@ import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
 import org.junit.jupiter.api.Test;
 
+import java.time.Duration;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -125,5 +131,64 @@ class PublicationServiceTest {
     void unknownResourcesAreReported() {
         assertThrows(NotFoundException.class,
                 () -> publication.approve(fx.admin, new ResourceRef(ResourceType.LESSON, UUID.randomUUID())));
+    }
+
+    /** SRS 6.10, 14.1: each section of the dashboard lists its resources in every status, most recently changed first. */
+    @Test
+    void administratorsListEveryResourceOfATypeInAnyStatus() {
+        ResourceRef draft = fx.draftLesson("Still a draft", AccessLevel.FREE);
+        fx.clock.advance(Duration.ofMinutes(1));
+        ResourceRef submitted = fx.draftLesson("Waiting for review", AccessLevel.FREE);
+        publication.submitForReview(fx.creator, submitted);
+        ResourceRef published = fx.publishedFreeLesson("Already out");
+        fx.publishedMaterial("Not a lesson", MaterialType.NOTES, AccessLevel.FREE);
+
+        assertEquals(List.of(published, submitted, draft),
+                refs(publication.managed(fx.admin, Optional.of(ResourceType.LESSON), Optional.empty())));
+        assertEquals(4, publication.managed(fx.admin, Optional.empty(), Optional.empty()).size());
+    }
+
+    /** SRS 6.10: published and archived content are managed apart. */
+    @Test
+    void administratorsListTheResourcesInOneStatus() {
+        ResourceRef archived = fx.publishedFreeLesson("Old lesson");
+        publication.archive(fx.admin, archived);
+        fx.publishedFreeLesson("Current lesson");
+
+        assertEquals(List.of(archived),
+                refs(publication.managed(fx.admin, Optional.empty(), Optional.of(PublicationStatus.ARCHIVED))));
+    }
+
+    /** SRS 16.1, FR-038: the review shows where a resource comes from and whether it may be distributed. */
+    @Test
+    void aManagedResourceShowsItsOriginAndWhetherItsRightsAreConfirmed() {
+        ResourceRef lesson = fx.draftLesson("Ohm's law", AccessLevel.FREE);
+        publication.submitForReview(fx.creator, lesson);
+
+        ManagedResource before = publication.managed(fx.admin, lesson);
+        publication.approve(fx.admin, lesson);
+        publication.confirmDistributionRights(fx.admin, lesson);
+        ManagedResource after = publication.managed(fx.admin, lesson);
+
+        assertEquals(lesson, before.summary().ref());
+        assertEquals(PublicationStatus.SUBMITTED_FOR_REVIEW, before.summary().status());
+        assertEquals(ContentOrigin.OFFICIAL_EXAMINATION, before.origin());
+        assertFalse(before.distributionRightsConfirmed());
+        assertTrue(after.distributionRightsConfirmed());
+    }
+
+    /** SRS 4.3, 6.10: managing content is for administrators. */
+    @Test
+    void onlyAdministratorsSeeTheResourcesTheyManage() {
+        ResourceRef lesson = fx.draftLesson("Mine", AccessLevel.FREE);
+
+        assertThrows(AccessDeniedException.class, () -> publication.managed(fx.creator, Optional.empty(), Optional.empty()));
+        assertThrows(AccessDeniedException.class, () -> publication.managed(fx.creator, lesson));
+        assertThrows(NotFoundException.class,
+                () -> publication.managed(fx.admin, new ResourceRef(ResourceType.LESSON, UUID.randomUUID())));
+    }
+
+    private static List<ResourceRef> refs(List<ManagedResource> managed) {
+        return managed.stream().map(resource -> resource.summary().ref()).toList();
     }
 }
