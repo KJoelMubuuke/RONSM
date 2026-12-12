@@ -35,7 +35,7 @@ function detailsPage(reading, kind = 'materials', id = 'm') {
 }
 
 test('FR-024, FR-034: opening shows the document in the page', async () => {
-  const { reading, asked } = fakeReading({ open: { url: 'https://store.test/a.pdf?signed', shownAs: 'document' } });
+  const { reading, asked } = fakeReading({ open: { url: 'https://store.test/a.pdf?signed', shownAs: 'pdf' } });
   const page = detailsPage(reading, 'question-papers', 'p');
 
   await page.click('open');
@@ -77,7 +77,7 @@ test('FR-025, FR-035: downloading takes the browser to the file', async () => {
 });
 
 test('FR-043: a guide\'s free sample is shown in the page', async () => {
-  const { reading, asked } = fakeReading({ preview: { url: 'https://store.test/s.pdf?signed', shownAs: 'document' } });
+  const { reading, asked } = fakeReading({ preview: { url: 'https://store.test/s.pdf?signed', shownAs: 'pdf' } });
   const page = detailsPage(reading, 'premium-guides', 'g');
 
   await page.click('preview');
