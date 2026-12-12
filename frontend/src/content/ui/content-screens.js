@@ -1,8 +1,25 @@
-// Screens: Lessons Catalogue and Lesson Details (students). Text only: nothing from the API is read as HTML.
+// Screens: Lessons Catalogue, Subject Lessons, Topic Lessons and Lesson Details (students). Text only: nothing from
+// the API is read as HTML.
 import { onSubmit, fieldsOf } from '../../shared/ui/forms.js';
 
 export const LESSON_DETAILS = '/content/pages/lesson-details/LessonDetails.html';
-const NOT_AVAILABLE = 'This lesson is not available. It may have been removed, or the link is incomplete.';
+export const SUBJECT_LESSONS = '/content/pages/subject-lessons/SubjectLessons.html';
+export const TOPIC_LESSONS = '/content/pages/topic-lessons/TopicLessons.html';
+const notAvailable = what => `This ${what} is not available. It may have been removed, or the link is incomplete.`;
+
+/** A page's address with the given query, leaving out the parts that are empty. */
+function address(path, query) {
+  const search = new URLSearchParams();
+  for (const [name, value] of Object.entries(query)) if (value) search.append(name, value);
+  const text = search.toString();
+  return text ? `${path}?${text}` : path;
+}
+
+/** Finds a page's slot in the view, or above it (the breadcrumb is outside the view). */
+const slots = (view, document, key) => name => view.querySelector(`[data-${key}=${name}]`) ?? document.querySelector(`[data-${key}=${name}]`);
+const write = (found, value) => { if (found) found.textContent = value; };
+const link = (found, href) => { if (found) found.setAttribute('href', href); };
+const say = (view, document, text) => view.replaceChildren(element(document, 'p', 'font-body text-body-lg text-on-surface', text));
 
 function element(document, tag, className, text) {
   const made = document.createElement(tag);
@@ -59,6 +76,14 @@ function lessonCard(document, lesson) {
   return article;
 }
 
+function showLessons(list, document, lessons, none) {
+  if (lessons.length === 0) {
+    list.replaceChildren(element(document, 'p', 'md:col-span-3 font-body text-body-md text-text-muted', none));
+    return;
+  }
+  list.replaceChildren(...lessons.map(lesson => lessonCard(document, lesson)));
+}
+
 /**
  * FR-010, FR-011, FR-012, FR-020, SRS 8.2: the filters (class, subject, topic, access, keyword) and one card per
  * lesson. Choosing a filter or searching lists the lessons again. Gives a promise for the first showing.
@@ -67,12 +92,7 @@ export function bindLessonsCatalogue({ filters, list }, { catalogue, document })
   const field = name => filters.querySelector(`[name=${name}]`);
 
   async function show() {
-    const lessons = await catalogue.lessons(fieldsOf(filters));
-    if (lessons.length === 0) {
-      list.replaceChildren(element(document, 'p', 'md:col-span-3 font-body text-body-md text-text-muted', 'No lesson matches these filters yet.'));
-      return;
-    }
-    list.replaceChildren(...lessons.map(lesson => lessonCard(document, lesson)));
+    showLessons(list, document, await catalogue.lessons(fieldsOf(filters)), 'No lesson matches these filters yet.');
   }
   const showing = action => async () => {
     try {
@@ -101,24 +121,85 @@ export function bindLessonsCatalogue({ filters, list }, { catalogue, document })
   })();
 }
 
-/** FR-012, FR-020: one lesson's page. A missing or unknown lesson says so instead of showing an empty page. */
-export async function bindLessonDetails(view, { catalogue, id, document }) {
-  const notAvailable = () => view.replaceChildren(element(document, 'p', 'font-body text-body-lg text-on-surface', NOT_AVAILABLE));
-  if (!id) return notAvailable();
-  let lesson;
+/** Something the API cannot find (404), or a malformed id in the link (400), is null: the page says it is missing. */
+async function found(load) {
   try {
-    lesson = await catalogue.lesson(id);
+    return await load();
   } catch (error) {
-    if (error.status === 404 || error.status === 400) return notAvailable();
+    if (error.status === 404 || error.status === 400) return null;
     throw error;
   }
-  const slot = name => view.querySelector(`[data-lesson=${name}]`) ?? document.querySelector(`[data-lesson=${name}]`); // the breadcrumb is above the panel
-  const text = (name, value) => { const found = slot(name); if (found) found.textContent = value; };
+}
+
+/** 'Physics (S4)', or 'Physics' for every class. */
+const subjectIn = ({ subject, level }) => (level ? `${subject.name} (${level.code})` : subject.name);
+/** 'S4 Physics', or 'Physics' for every class. */
+const levelAndSubject = ({ subject, level }) => [level?.code, subject.name].filter(Boolean).join(' ');
+const recorded = count => (count === 0 ? 'No recorded lessons yet' : `${count} recorded lesson${count === 1 ? '' : 's'}`);
+
+/**
+ * FR-010, FR-011: the lessons of one subject, for the class in the link or the student's own class, with a way to
+ * each of the subject's topics. The link gives subjectId and, optionally, educationLevelId.
+ */
+export async function bindSubjectLessons(view, { catalogue, query, document }) {
+  const place = query.subjectId ? await found(() => catalogue.place(query)) : null;
+  if (!place?.subject) return say(view, document, notAvailable('subject'));
+  const educationLevelId = place.level?.id ?? '';
+  const lessons = await catalogue.lessons({ educationLevelId, subjectId: place.subject.id });
+
+  const slot = slots(view, document, 'place');
+  write(slot('crumb'), subjectIn(place));
+  write(slot('title'), `${levelAndSubject(place)} Lessons`);
+  write(slot('summary'), recorded(lessons.length));
+  const topics = view.querySelector('[data-list=topics]');
+  if (topics && place.topics.length > 0) {
+    topics.replaceChildren(...place.topics.map(topic => {
+      const chip = element(document, 'a', 'inline-flex items-center min-h-[44px] px-gutter-md rounded-full border border-outline-subtle bg-surface-card text-primary hover:bg-surface-blue-tint font-label text-label-md', topic.name);
+      chip.setAttribute('href', address(TOPIC_LESSONS, { subjectId: place.subject.id, topicId: topic.id, educationLevelId }));
+      return chip;
+    }));
+    view.querySelector('[data-part=topics]').hidden = false;
+  }
+  showLessons(view.querySelector('[data-list=lessons]'), document, lessons, 'No lesson in this subject yet.');
+}
+
+/** FR-011: the lessons on one topic. The link gives subjectId, topicId and, optionally, educationLevelId. */
+export async function bindTopicLessons(view, { catalogue, query, document }) {
+  const place = query.subjectId && query.topicId ? await found(() => catalogue.place(query)) : null;
+  if (!place?.subject || !place.topic) return say(view, document, notAvailable('topic'));
+  const educationLevelId = place.level?.id ?? '';
+  const lessons = await catalogue.lessons({ educationLevelId, subjectId: place.subject.id, topicId: place.topic.id });
+
+  const slot = slots(view, document, 'place');
+  write(slot('subject'), subjectIn(place));
+  link(slot('subject'), address(SUBJECT_LESSONS, { subjectId: place.subject.id, educationLevelId }));
+  write(slot('crumb'), place.topic.name);
+  write(slot('badge'), `Topic • ${levelAndSubject(place)}`);
+  write(slot('title'), place.topic.name);
+  write(slot('summary'), recorded(lessons.length));
+  showLessons(view.querySelector('[data-list=lessons]'), document, lessons, 'No lesson on this topic yet.');
+}
+
+/**
+ * FR-012, FR-020: one lesson's page, with links to more lessons in its subject and on its topic (FR-010, FR-011).
+ * A missing or unknown lesson says so instead of showing an empty page.
+ */
+export async function bindLessonDetails(view, { catalogue, id, document }) {
+  const lesson = id ? await found(() => catalogue.lesson(id)) : null;
+  if (!lesson) return say(view, document, notAvailable('lesson'));
+  const slot = slots(view, document, 'lesson');
+  const text = (name, value) => write(slot(name), value);
   text('crumb', lesson.title);
   text('title', lesson.title);
   text('description', lesson.description ?? '');
   text('meta', [lesson.subject, lesson.level].filter(Boolean).join(' • '));
+  link(slot('meta'), address(SUBJECT_LESSONS, { subjectId: lesson.subjectId, educationLevelId: lesson.educationLevelId }));
   text('topic', lesson.topic ? `Topic: ${lesson.topic}` : '');
+  const topic = slot('topic');
+  if (topic) {
+    topic.hidden = !lesson.topicId;
+    if (lesson.topicId) link(topic, address(TOPIC_LESSONS, { subjectId: lesson.subjectId, topicId: lesson.topicId, educationLevelId: lesson.educationLevelId }));
+  }
   text('duration', lesson.duration);
   const access = slot('access');
   if (access) {
