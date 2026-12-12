@@ -53,7 +53,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-018, 14.2 | Design |
 | [EditLesson](../src/content/pages/admin-edit-lesson/EditLesson.html) | FR-018, 6.10 | Design |
 | [MaterialsManagement](../src/content/pages/admin-materials/MaterialsManagement.html) | FR-027, 14.1 | Design |
-| [AddAcademicMaterial](../src/content/pages/admin-add-material/AddAcademicMaterial.html) | FR-027, 14.2 | Design |
+| [AddAcademicMaterial](../src/content/pages/admin-add-material/AddAcademicMaterial.html) | FR-027, FR-049, 9.3, 14.2, 16.1 | Live: uploads the file to storage, records the material, prices it if premium (administrators only) and submits it for review |
 | [QuestionPapersManagement](../src/content/pages/admin-papers/QuestionPapersManagement.html) | FR-037, 14.1 | Design |
 | [AddQuestionPaper](../src/content/pages/admin-add-paper/AddQuestionPaper.html) | FR-037, FR-038, 14.2 | Design |
 | [PremiumGuidesManagement](../src/content/pages/admin-guides/PremiumGuidesManagement.html) | FR-051, 14.1 | Design |
