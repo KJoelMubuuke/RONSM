@@ -19,7 +19,7 @@ function button(document, text, href, filled = true) {
   const style = filled
     ? 'bg-primary text-on-primary hover:bg-secondary-blue'
     : 'border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint';
-  const made = element(document, 'a', `flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change ${style}`, text);
+  const made = element(document, 'a', `flex-1 inline-flex items-center justify-center whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change ${style}`, text);
   made.setAttribute('href', href);
   return made;
 }
@@ -39,7 +39,7 @@ function card(document, item, { bySubject, line, actions }) {
   if (line) top.append(element(document, 'p', 'font-body text-body-sm text-text-muted', line));
   if (item.topic) top.append(element(document, 'p', 'font-body text-body-sm text-text-muted', `Topic: ${item.topic}`));
 
-  const bottom = element(document, 'div', 'flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle');
+  const bottom = element(document, 'div', 'flex flex-wrap items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle');
   if (item.price) bottom.append(element(document, 'span', 'font-title text-title-md text-primary tabular-nums', item.price));
   bottom.append(...actions);
   article.append(top, bottom);
