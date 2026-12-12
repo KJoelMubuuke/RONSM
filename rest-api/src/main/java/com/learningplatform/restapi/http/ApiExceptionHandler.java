@@ -1,5 +1,6 @@
 package com.learningplatform.restapi.http;
 
+import com.learningplatform.content.api.FileStorageNotConfiguredException;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.ConflictException;
 import com.learningplatform.sharedkernel.NotFoundException;
@@ -50,6 +51,12 @@ class ApiExceptionHandler {
     @ExceptionHandler({ConflictException.class, IllegalStateException.class})
     ProblemDetail conflict(RuntimeException exception) {
         return problem(HttpStatus.CONFLICT, exception);
+    }
+
+    /** Uploading or opening a file before the platform has file storage (A-37). */
+    @ExceptionHandler(FileStorageNotConfiguredException.class)
+    ProblemDetail storageNotConfigured(FileStorageNotConfiguredException exception) {
+        return problem(HttpStatus.SERVICE_UNAVAILABLE, exception);
     }
 
     private static ProblemDetail problem(HttpStatus status, RuntimeException exception) {

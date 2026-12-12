@@ -129,13 +129,13 @@ final class ContentJson {
     }
 
     /**
-     * Permission to open a resource: where its video or file is. A storage adapter will turn the key into a
-     * short-lived signed URL once file storage is built (SRS 9.3; docs/assumptions.md, "Storage and streaming").
+     * Permission to open a resource: where its video or file is, and {@code url}, a short-lived signed link to it
+     * in file storage (SRS 9.3, A-37).
      */
-    public record Delivery(String type, String id, String storageKey, boolean downloadAllowed) {
+    public record Delivery(String type, String id, String storageKey, boolean downloadAllowed, String url) {
     }
 
-    /** FR-043: where a premium guide's free sample is. */
-    public record Preview(String storageKey) {
+    /** FR-043: where a premium guide's free sample is, with a short-lived signed link to it (A-37). */
+    public record Preview(String storageKey, String url) {
     }
 }
