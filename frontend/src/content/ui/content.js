@@ -1,14 +1,16 @@
 // Composition root of the content screens: it builds the use cases on the browser's HTTP client and binds whichever
 // content views the screen has. accounts/ui/accounts.js, loaded by the same screens, keeps visitors out and fills
 // the top bar. The binders are tested in test/content/lesson-screens.test.js, document-screens.test.js and
-// file-actions.test.js; this
+// file-actions.test.js and authoring-screens.test.js; this
 // file only joins them to the browser.
 import { http, navigate } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createContentApi } from '../infrastructure/content-api.js';
 import { createFileSaver } from '../infrastructure/file-saver.js';
+import { createFileSender } from '../infrastructure/file-sender.js';
 import { createCatalogue } from '../application/catalogue.js';
 import { createReading } from '../application/reading.js';
+import { createAuthoring } from '../application/authoring.js';
 import { bindLessonsCatalogue, bindLessonDetails, bindSubjectLessons, bindTopicLessons } from './lesson-screens.js';
 import {
   bindMaterialsCatalogue, bindPapersLibrary, bindGuidesCatalogue,
@@ -16,11 +18,13 @@ import {
   bindMaterialDetails, bindPaperDetails, bindGuideDetails,
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
+import { bindAddMaterial } from './authoring-screens.js';
 
 const api = createContentApi(http);
 const catalogue = createCatalogue({ api });
 const reading = createReading({ api });
 const save = createFileSaver({ fetch: window.fetch.bind(window), document, URL: window.URL });
+const authoring = createAuthoring({ api, sendFile: createFileSender({ fetch: window.fetch.bind(window) }) });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -36,6 +40,8 @@ const places = [
   ['subject', bindSubjectLessons], ['topic', bindTopicLessons],
   ['materials-subject', bindMaterialsBySubject], ['papers-subject', bindPapersBySubject], ['guides-subject', bindGuidesBySubject],
 ];
+/** Forms that add content: the form, and its binder. */
+const additions = [['add-material', bindAddMaterial]];
 /** Details pages: the link gives the id; their buttons open, download or preview the file of this kind. */
 const details = [
   ['lesson', bindLessonDetails, 'lessons'], ['material', bindMaterialDetails, 'materials'],
@@ -43,6 +49,10 @@ const details = [
 ];
 
 async function start() {
+  for (const [name, bind] of additions) {
+    const form = find(`form[data-form=${name}]`);
+    if (form) await bind(form, { authoring, catalogue, document });
+  }
   for (const [form, list, bind] of catalogues) {
     const filters = find(`form[data-form=${form}]`);
     if (filters) await bind({ filters, list: find(`[data-list=${list}]`) }, { catalogue, document });
