@@ -59,9 +59,9 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [PremiumGuidesManagement](../src/content/pages/admin-guides/PremiumGuidesManagement.html) | FR-051, 14.1 | Design |
 | [AddPremiumGuide](../src/content/pages/admin-add-guide/AddPremiumGuide.html) | FR-039, FR-043, FR-049, FR-051, 9.3, 14.2, 16.1 | Live: uploads the guide and an optional free sample, links a published paper, sets the price (administrators only) and submits it for review |
 | [EditPremiumGuide](../src/content/pages/admin-edit-guide/EditPremiumGuide.html) | FR-051 | Design |
-| [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10 | Design |
-| [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, 16.1 | Design |
-| [ContentRejection](../src/content/pages/admin-request-changes/ContentRejection.html) | FR-019, 16.2 | Design |
+| [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10, 14.1 | Live: what waits for review, and what is approved but not yet published, each leading to its review |
+| [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, FR-038, FR-049, 6.10, 16.1, 16.2 | Live: the item, its origin, attribution and rights, its file, and the checklist (for guides the SRS 16.2 checks). A submission is approved and published, or sent back; an approved item is published. The checklist itself is not stored; the rights confirmation is |
+| [ContentRejection](../src/content/pages/admin-request-changes/ContentRejection.html) | FR-019, 16.2 | Live: sends a submission back to its creator as a draft. The API keeps no written note, so the page asks for none; there is no separate rejection |
 | [PublishedContent](../src/content/pages/admin-published/PublishedContent.html) | 6.10 | Design |
 | [ArchivedContent](../src/content/pages/admin-archived/ArchivedContent.html) | 6.10 | Design |
 
