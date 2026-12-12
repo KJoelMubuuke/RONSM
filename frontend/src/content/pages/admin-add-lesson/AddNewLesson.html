@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -126,24 +126,42 @@
       </div>
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><h1 class="font-headline text-headline-xl text-primary">Add New Recorded Lesson</h1>
-  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md flex flex-wrap gap-2">
-    <span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface-green text-on-surface-green">1. Type</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface-green text-on-surface-green">2. Info</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface-green text-on-surface-green">3. Classification</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-primary text-on-primary">4. Upload</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface text-text-muted">5. Pricing</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface text-text-muted">6. Licensing</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface text-text-muted">7. Preview</span><span class="px-2.5 py-1 rounded-full font-label text-label-sm bg-surface text-text-muted">8. Submit</span>
-  </div>
-  <form action="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-      <div><label class="font-label text-label-md block mb-1">Lesson Title</label><input type="text" placeholder="e.g. Organic Chemistry: Alkanes" class="w-full min-h-[44px] rounded border border-outline-subtle px-3"></div>
-      <div><label class="font-label text-label-md block mb-1">Subject &amp; Level</label><select class="w-full min-h-[44px] rounded border border-outline-subtle"><option>Chemistry • S4</option><option>Mathematics • S4</option></select></div>
-    </div>
-    <div class="p-gutter-lg rounded-lg border-2 border-dashed border-secondary-blue bg-surface-blue-tint text-center"><span class="material-symbols-outlined text-primary text-[32px]">cloud_upload</span><p class="font-title text-title-sm text-primary mt-1">Upload Video File (MP4 / WebM) &amp; Transcript</p></div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-      <div><label class="font-label text-label-md block mb-1">Source &amp; Content Owner</label><input type="text" placeholder="RONSM Internal Studio" class="w-full min-h-[44px] rounded border border-outline-subtle px-3"></div>
-      <div><label class="font-label text-label-md block mb-1">Licensing &amp; Permission</label><input type="text" placeholder="Full Educational Distribution Rights" class="w-full min-h-[44px] rounded border border-outline-subtle px-3"></div>
-    </div>
-    <div class="flex gap-gutter-sm"><button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg">Submit for Review</button><a href="../../../content/pages/admin-lessons/LessonsManagement.html" class="min-h-[44px] px-gutter-md inline-flex items-center rounded border border-outline-subtle font-label text-label-lg">Save as Draft</a></div>
+  <h1 class="font-headline text-headline-xl text-primary">Add New Recorded Lesson</h1>
+  <p class="font-body text-body-md text-text-muted max-w-2xl">The video is uploaded to secure storage and its length is read from the file. The lesson is then sent for review. Students see it only once an administrator has approved and published it.</p>
+  <form data-form="add-lesson" method="post" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-lg max-w-2xl">
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">1. Information</legend>
+      <div><label for="lesson-title" class="font-label text-label-lg block mb-1">Title</label><input id="lesson-title" name="title" type="text" required maxlength="200" class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></div>
+      <div><label for="lesson-description" class="font-label text-label-lg block mb-1">Description</label><textarea id="lesson-description" name="description" rows="3" class="w-full rounded border border-outline-subtle px-3 py-2 bg-surface-card"></textarea></div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">2. Classification</legend>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+        <div><label for="lesson-class" class="font-label text-label-lg block mb-1">Class</label><select id="lesson-class" name="educationLevelId" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></select></div>
+        <div><label for="lesson-subject" class="font-label text-label-lg block mb-1">Subject</label><select id="lesson-subject" name="subjectId" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></select></div>
+        <div><label for="lesson-topic" class="font-label text-label-lg block mb-1">Topic</label><select id="lesson-topic" name="topicId" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></select></div>
+      </div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">3. Video and transcript</legend>
+      <div><label for="lesson-video" class="font-label text-label-lg block mb-1">Video</label><input id="lesson-video" name="video" type="file" required accept=".mp4,video/mp4" class="w-full font-body text-body-md file:mr-3 file:min-h-[44px] file:px-gutter-md file:rounded file:border-0 file:bg-surface-blue-tint file:text-on-surface-blue-tint file:font-label">
+        <p class="font-body text-body-sm text-text-muted mt-1">MP4.</p></div>
+      <div><label for="lesson-transcript" class="font-label text-label-lg block mb-1">Transcript</label><input id="lesson-transcript" name="transcript" type="file" accept=".vtt,text/vtt" class="w-full font-body text-body-md file:mr-3 file:min-h-[44px] file:px-gutter-md file:rounded file:border-0 file:bg-surface-blue-tint file:text-on-surface-blue-tint file:font-label">
+        <p class="font-body text-body-sm text-text-muted mt-1">Optional: a WebVTT (.vtt) file.</p></div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">4. Access and price</legend>
+      <div><label for="lesson-access" class="font-label text-label-lg block mb-1">Access</label><select id="lesson-access" name="access" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"><option value="FREE">Free</option><option value="PREMIUM">Premium</option></select></div>
+      <div data-part="price" hidden><label for="lesson-price" class="font-label text-label-lg block mb-1">Price (UGX)</label><input id="lesson-price" name="price" type="number" min="1" step="1" inputmode="numeric" class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card">
+        <p class="font-body text-body-sm text-text-muted mt-1">Only an administrator can set a price.</p></div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">5. Origin and licensing</legend>
+      <div><label for="lesson-origin" class="font-label text-label-lg block mb-1">Origin</label><select id="lesson-origin" name="origin" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"><option value="">Choose the origin</option><option value="ORIGINAL">Original to the platform</option><option value="TEACHER_CREATED">Teacher-created</option><option value="OFFICIAL_EXAMINATION">Official examination</option><option value="THIRD_PARTY">Third-party</option><option value="LICENSED">Licensed</option></select></div>
+      <div><label for="lesson-attribution" class="font-label text-label-lg block mb-1">Author, source and permission</label><input id="lesson-attribution" name="attribution" type="text" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></div>
+    </fieldset>
+    <button type="submit" class="w-fit min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary-blue transition-colors duration-state-change disabled:opacity-60">Upload and Submit for Review</button>
   </form>
-
         </div>
       </main>
     </div>
@@ -151,4 +169,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

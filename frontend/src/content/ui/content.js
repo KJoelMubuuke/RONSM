@@ -8,6 +8,7 @@ import { showMessage } from '../../shared/ui/forms.js';
 import { createContentApi } from '../infrastructure/content-api.js';
 import { createFileSaver } from '../infrastructure/file-saver.js';
 import { createFileSender } from '../infrastructure/file-sender.js';
+import { createVideoDuration } from '../infrastructure/video-duration.js';
 import { createCatalogue } from '../application/catalogue.js';
 import { createReading } from '../application/reading.js';
 import { createAuthoring } from '../application/authoring.js';
@@ -18,13 +19,15 @@ import {
   bindMaterialDetails, bindPaperDetails, bindGuideDetails,
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
-import { bindAddMaterial } from './authoring-screens.js';
+import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper } from './authoring-screens.js';
 
 const api = createContentApi(http);
 const catalogue = createCatalogue({ api });
 const reading = createReading({ api });
 const save = createFileSaver({ fetch: window.fetch.bind(window), document, URL: window.URL });
-const authoring = createAuthoring({ api, sendFile: createFileSender({ fetch: window.fetch.bind(window) }) });
+const authoring = createAuthoring({
+  api, sendFile: createFileSender({ fetch: window.fetch.bind(window) }), videoDuration: createVideoDuration({ document, URL: window.URL }),
+});
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -41,7 +44,7 @@ const places = [
   ['materials-subject', bindMaterialsBySubject], ['papers-subject', bindPapersBySubject], ['guides-subject', bindGuidesBySubject],
 ];
 /** Forms that add content: the form, and its binder. */
-const additions = [['add-material', bindAddMaterial]];
+const additions = [['add-lesson', bindAddLesson], ['add-material', bindAddMaterial], ['add-paper', bindAddPaper], ['add-guide', bindAddGuide]];
 /** Details pages: the link gives the id; their buttons open, download or preview the file of this kind. */
 const details = [
   ['lesson', bindLessonDetails, 'lessons'], ['material', bindMaterialDetails, 'materials'],
