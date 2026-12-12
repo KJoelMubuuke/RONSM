@@ -5,10 +5,10 @@ import { fakeApi } from '../fakes.js';
 
 const delivery = (storageKey, url = `https://store.test/${storageKey}?signed`) => ({ type: 'X', id: 'x', storageKey, downloadAllowed: true, url });
 
-test('FR-024, FR-034: opening a document gives its signed link, to be shown as a document', async () => {
+test('FR-024, FR-034: opening a document gives its signed link, to be shown as a PDF', async () => {
   const { api, calls } = fakeApi({ open: delivery('documents/a.pdf') });
 
-  assert.deepEqual(await createReading({ api }).open('materials', 'm'), { url: 'https://store.test/documents/a.pdf?signed', shownAs: 'document' });
+  assert.deepEqual(await createReading({ api }).open('materials', 'm'), { url: 'https://store.test/documents/a.pdf?signed', shownAs: 'pdf' });
   assert.deepEqual(calls, [['open', 'materials', 'm']]);
 });
 
@@ -27,8 +27,8 @@ test('FR-025, FR-035: downloading gives the signed link to the file', async () =
   assert.deepEqual(calls, [['download', 'question-papers', 'p']]);
 });
 
-test('FR-043: a guide\'s preview is shown as a document', async () => {
+test('FR-043: a guide\'s preview is shown as a PDF', async () => {
   const { api } = fakeApi({ preview: { storageKey: 'documents/s.pdf', url: 'https://store.test/s' } });
 
-  assert.deepEqual(await createReading({ api }).preview('g'), { url: 'https://store.test/s', shownAs: 'document' });
+  assert.deepEqual(await createReading({ api }).preview('g'), { url: 'https://store.test/s', shownAs: 'pdf' });
 });
