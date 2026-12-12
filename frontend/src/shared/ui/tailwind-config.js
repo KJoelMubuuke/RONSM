@@ -91,3 +91,9 @@ globalThis.tailwind.config = {
   },
 };
 if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+
+// The hidden attribute always hides, even an element with a display class such as flex or inline-flex, which would
+// otherwise win (Tailwind 4 does the same). The screens hide and show their parts with it.
+const hiddenRule = document.createElement('style');
+hiddenRule.textContent = '[hidden] { display: none !important; }';
+document.head.append(hiddenRule);
