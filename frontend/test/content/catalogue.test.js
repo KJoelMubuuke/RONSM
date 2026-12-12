@@ -139,17 +139,17 @@ test('a subject or topic that is not in the curriculum is named as missing', asy
 const material = (id, changes = {}) => ({
   type: 'ACADEMIC_MATERIAL', id, title: `Material ${id}`, description: 'Notes', status: 'PUBLISHED',
   educationLevelId: 'l-4', subjectId: 's-2', topicId: null, accessLevel: 'FREE', price: null,
-  materialType: 'FORMULA_SHEET', updatedAt: '2026-11-12T08:30:00Z', ...changes,
+  materialType: 'FORMULA_SHEET', updatedAt: '2026-11-12T08:30:00Z', downloadable: true, ...changes,
 });
 const paper = (id, changes = {}) => ({
   type: 'QUESTION_PAPER', id, title: `Paper ${id}`, description: null, status: 'PUBLISHED',
   educationLevelId: 'l-4', subjectId: 's-2', topicId: null, accessLevel: 'FREE', price: null,
-  examinationType: 'PAST_PAPER', year: 2024, source: 'UNEB', ...changes,
+  examinationType: 'PAST_PAPER', year: 2024, source: 'UNEB', downloadable: true, ...changes,
 });
 const guide = (id, changes = {}) => ({
   type: 'PREMIUM_GUIDE', id, title: `Guide ${id}`, description: 'Worked solutions', status: 'PUBLISHED',
   educationLevelId: 'l-4', subjectId: 's-2', topicId: null, accessLevel: 'PREMIUM', price: { amount: 15000, currency: 'UGX' },
-  questionPaperId: 'p-1', ...changes,
+  questionPaperId: 'p-1', previewAvailable: true, ...changes,
 });
 /** The search answers by the type asked for, as the API does. */
 const byType = lists => query => lists[query.type] ?? [];
@@ -169,6 +169,7 @@ test('FR-028, FR-029: each material shows its kind, whether it is free, and when
   assert.deepEqual(await catalogue.materials({}), [{
     id: 'm', title: 'Material m', description: 'Notes', subject: 'Physics', level: 'S4', topic: '', access: 'FREE',
     price: null, educationLevelId: 'l-4', subjectId: 's-2', topicId: null, materialType: 'Formula sheet', updated: '12 Nov 2026',
+    downloadable: true,
   }]);
 });
 
@@ -198,7 +199,7 @@ test('FR-036, FR-039: each paper shows its subject, class, year, examination typ
   assert.deepEqual(first, {
     id: 'p-1', title: 'Paper p-1', description: null, subject: 'Physics', level: 'S4', topic: '', access: 'FREE', price: null,
     educationLevelId: 'l-4', subjectId: 's-2', topicId: null, examinationType: 'Past paper', year: 2024, source: 'UNEB',
-    guides: [{ id: 'g-1', title: 'Guide g-1' }],
+    downloadable: true, guides: [{ id: 'g-1', title: 'Guide g-1' }],
   });
   assert.deepEqual(second.guides, []);
   assert.equal(calls.filter(([method, query]) => method === 'search' && query.type === 'PREMIUM_GUIDE').length, 1);
@@ -232,6 +233,7 @@ test('FR-041, FR-042: guides are searched by class, subject and keyword, each wi
   assert.deepEqual(guides, [{
     id: 'g-1', title: 'Guide g-1', description: 'Worked solutions', subject: 'Physics', level: 'S4', topic: '',
     access: 'PREMIUM', price: 'UGX 15,000', educationLevelId: 'l-4', subjectId: 's-2', topicId: null, questionPaperId: 'p-1',
+    previewAvailable: true,
   }]);
 });
 
