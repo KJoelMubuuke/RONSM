@@ -162,6 +162,8 @@ code existed; green is the run after.
 | Add Lesson, Add Question Paper and Add Premium Guide: use cases, the video's length, one binder for every Add form | 12 fail: the new and changed use-case tests, and two new test files fail to load | 243 tests, 0 failures |
 | The Add Lesson form asks for a topic | 1 fails: expected `Choose a topic`, got `No topic` | 244 tests, 0 failures |
 | A late answer to an earlier choice is ignored; a chosen paper that is still offered stays chosen | written after the live check linked no paper: 2 fail, a stale choice kept and a late list shown | 246 tests, 0 failures |
+| Review screens: the queue, reviewing and publishing one item, requesting changes (SRS 14.1, 16.1, 16.2, FR-019, FR-038, FR-049) | 11 fail: seven adapter requests, the exact-methods rule, the catalogue's describe, and two new test files fail to load | 274 tests, 0 failures |
+| The hidden attribute hides on every screen | written after the live check found the Request Changes form still showing: the new test fails, no style added | 276 tests, 0 failures |
 
 Until 12 December 2026 the test command also counted the two helper files, `test/dom.js` and `test/fakes.js`,
 as passing tests once each existed, so each green figure up to 152 is at most two too high. From the
