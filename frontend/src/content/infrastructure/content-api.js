@@ -1,19 +1,22 @@
 // Adapter: the content endpoints of the REST API (rest-api/README.md), and the curriculum and profile endpoints the
 // content screens read names from, behind the port the use cases call.
 
+/** The path with the filters as its query; a filter left empty is not sent. */
+function withQuery(path, filters) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(filters)) {
+    if (value !== undefined && value !== null && value !== '') query.append(name, value);
+  }
+  const text = query.toString();
+  return text ? `${path}?${text}` : path;
+}
+
 /** @param http shared/http.js */
 export function createContentApi(http) {
   const encode = encodeURIComponent;
   return {
     /** Published resources; a filter left empty is not sent. */
-    search: filters => {
-      const query = new URLSearchParams();
-      for (const [name, value] of Object.entries(filters)) {
-        if (value !== undefined && value !== null && value !== '') query.append(name, value);
-      }
-      const text = query.toString();
-      return http.get(text ? `/api/content?${text}` : '/api/content');
-    },
+    search: filters => http.get(withQuery('/api/content', filters)),
     /** @param kind lessons, materials, question-papers or premium-guides */
     describe: (kind, id) => http.get(`/api/content/${kind}/${encode(id)}`),
     /** FR-039: the published guides that solve a question paper */
@@ -32,6 +35,19 @@ export function createContentApi(http) {
     setPrice: (kind, id, price) => http.put(`/api/content/${kind}/${encode(id)}/price`, price),
     /** SRS 14.2 */
     submit: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/submit`),
+    /** SRS 14.1: what waits for review, oldest first */
+    reviewQueue: () => http.get('/api/content/review-queue'),
+    /** SRS 6.10: every resource in any status, by type and status; administrators only */
+    managed: filters => http.get(withQuery('/api/content/manage', filters)),
+    /** SRS 6.10, 16.1: one resource in any status, with its origin and whether its rights are confirmed */
+    managedOne: (kind, id) => http.get(`/api/content/manage/${kind}/${encode(id)}`),
+    /** FR-019 */
+    approve: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/approve`),
+    /** SRS 16.1, FR-038 */
+    confirmRights: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/confirm-rights`),
+    publish: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/publish`),
+    /** FR-019: back to its creator as a draft */
+    requestChanges: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/request-changes`),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),
