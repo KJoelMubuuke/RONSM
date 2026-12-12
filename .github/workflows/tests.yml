@@ -1,0 +1,45 @@
+# Runs every test on GitHub's machines on each push and pull request, so a full run does not need the
+# developer's computer. The backend tests start their own PostgreSQL with Testcontainers (Docker is
+# available on GitHub's Ubuntu runners). No secrets are needed: the tests create their own users.
+name: Tests
+
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: Backend (Maven, Java 21)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Build every module and run all tests
+        run: mvn --batch-mode --no-transfer-progress test
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: '**/target/surefire-reports/'
+
+  frontend:
+    name: Frontend (node --test)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Run the frontend tests
+        run: npm test
