@@ -5,6 +5,7 @@ import com.learningplatform.content.api.ContentOrigin;
 import com.learningplatform.content.api.ContentSource;
 import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.DocumentFormat;
+import com.learningplatform.content.api.ManagedResource;
 import com.learningplatform.content.api.ResourceDetails;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.content.api.StorageReference;
@@ -63,6 +64,17 @@ final class ContentJson {
                     summary.year().map(Year::getValue).orElse(null),
                     summary.questionPaper().map(paper -> paper.id().toString()).orElse(null),
                     summary.previewAvailable());
+        }
+    }
+
+    /**
+     * A resource as an administrator manages it (SRS 6.10, 16.1): the resource in any status, its origin (ORIGINAL,
+     * TEACHER_CREATED, OFFICIAL_EXAMINATION, THIRD_PARTY or LICENSED) and whether its distribution rights are confirmed.
+     */
+    public record Managed(Resource resource, String origin, boolean rightsConfirmed) {
+
+        static Managed from(ManagedResource managed) {
+            return new Managed(Resource.from(managed.summary()), managed.origin().name(), managed.distributionRightsConfirmed());
         }
     }
 

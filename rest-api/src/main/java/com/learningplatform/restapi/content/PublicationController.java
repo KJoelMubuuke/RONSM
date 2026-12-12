@@ -1,8 +1,10 @@
 package com.learningplatform.restapi.content;
 
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.content.application.PublicationService;
 import com.learningplatform.sharedkernel.Actor;
+import com.learningplatform.sharedkernel.ResourceType;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -11,10 +13,12 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.Optional;
 
 import static com.learningplatform.restapi.http.Fields.oneOf;
 import static com.learningplatform.restapi.http.Fields.required;
@@ -112,5 +116,26 @@ class PublicationController {
     @GetMapping("/review-queue")
     List<ContentJson.Resource> reviewQueue(Actor actor) {
         return publication.reviewQueue(actor).stream().map(ContentJson.Resource::from).toList();
+    }
+
+    /**
+     * SRS 6.10, 14.1: every resource in any status, most recently changed first, for administrators. {@code type}
+     * (LESSON, ACADEMIC_MATERIAL, QUESTION_PAPER, PREMIUM_GUIDE) and {@code status} (DRAFT, SUBMITTED_FOR_REVIEW,
+     * APPROVED, PUBLISHED, ARCHIVED) narrow the list.
+     */
+    @GetMapping("/manage")
+    List<ContentJson.Managed> managed(Actor actor,
+                                      @RequestParam(required = false) String type,
+                                      @RequestParam(required = false) String status) {
+        return publication.managed(actor,
+                        Optional.ofNullable(type).map(value -> oneOf(ResourceType.class, value, "type")),
+                        Optional.ofNullable(status).map(value -> oneOf(PublicationStatus.class, value, "status")))
+                .stream().map(ContentJson.Managed::from).toList();
+    }
+
+    /** SRS 6.10, 16.1: one resource in any status, with its origin and whether its distribution rights are confirmed. */
+    @GetMapping("/manage/{kind}/{id}")
+    ContentJson.Managed managedResource(Actor actor, @PathVariable String kind, @PathVariable String id) {
+        return ContentJson.Managed.from(publication.managed(actor, ResourcePaths.ref(kind, id)));
     }
 }
