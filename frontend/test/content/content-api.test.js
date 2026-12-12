@@ -9,6 +9,7 @@ const requests = [
     ['get', '/api/content?type=LESSON&subjectId=s%2F1&keyword=light+waves']],
   ['search', [{ type: 'LESSON', educationLevelId: '', topicId: null, year: undefined }], ['get', '/api/content?type=LESSON']],
   ['describe', ['lessons', 'l/1'], ['get', '/api/content/lessons/l%2F1']],
+  ['guidesFor', ['p/1'], ['get', '/api/content/question-papers/p%2F1/guides']],
   ['levels', [], ['get', '/api/curriculum/levels']],
   ['subjects', [], ['get', '/api/curriculum/subjects']],
   ['topicsOf', ['s/1'], ['get', '/api/curriculum/subjects/s%2F1/topics']],
