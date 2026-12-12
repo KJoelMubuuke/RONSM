@@ -131,6 +131,8 @@ Notes, so the record is complete:
 - **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test: 511, the 496 of the last full
   run and the 15 curriculum HTTP tests, which have no parameterized rows. The catalogue below counts test
   methods (481).
+- **The count today.** After the content management view and the file storage slices (12 December 2026), the
+  full run in GitHub Actions counts 533 tests, 0 failures.
 
 ## The web screens (frontend)
 
@@ -153,6 +155,14 @@ code existed; green is the run after.
 | Lesson catalogue use case (FR-010 to FR-012, FR-020) | the new test file fails: `ERR_MODULE_NOT_FOUND` for `src/content/application/catalogue.js` | 140 tests, 0 failures |
 | Lessons Catalogue and Lesson Details screens | the new test file fails: `ERR_MODULE_NOT_FOUND` for `src/content/ui/content-screens.js` | 152 tests, 0 failures |
 | The lesson's breadcrumb sits above its panel | written after the live check found it empty: 1 of 12 fails, expected `Refraction`, got `''` | 152 tests, 0 failures |
+| Student content screens: materials, papers, guides, the by-subject pages and the details pages | each slice's tests were committed failing before its code (the `test(content)` commits of 12 December 2026) | 194 tests, 0 failures |
+| Open, Watch, Download and Preview buttons (FR-013, FR-024, FR-025, FR-034, FR-035, FR-043) | 8 fail: three adapter requests, the exact-methods rule, two details-page rules, and two new test files fail to load | 209 tests, 0 failures |
+| Download saves the file under the resource's title | 5 fail: two button tests, two file-name tests, and the saver's test file fails to load | 213 tests, 0 failures |
+| Add Academic Material: adapter, upload to storage, use case and form (FR-027, FR-049, SRS 9.3) | 8 fail: four adapter requests, the exact-methods rule, and three new test files fail to load | 230 tests, 0 failures |
+
+Until 12 December 2026 the test command also counted the two helper files, `test/dom.js` and `test/fakes.js`,
+as passing tests once each existed, so the green figures above 152 and up to that date are two too high
+at most. From the student content screens row on, only real tests are counted.
 
 A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
 Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,

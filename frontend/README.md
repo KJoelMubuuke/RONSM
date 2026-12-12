@@ -25,7 +25,7 @@ API needs no CORS settings. The screens load Tailwind and the fonts from their C
 
 ```bash
 cd frontend
-npm test          # node --test: 152 tests, about one second, no browser needed
+npm test          # node --test: 230 tests, a few seconds, no browser needed
 ```
 
 ## What works, and what is still a design

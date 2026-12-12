@@ -10,7 +10,7 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
 
 - **Plain Java 21 + Maven**, organised as a **modular monolith** following **DDD**, **Clean Architecture**,
   **SOLID** and the **component principles**.
-- **Built test-first (TDD).** 511 tests: the business rules run in seconds, 82 HTTP tests start the real
+- **Built test-first (TDD).** 533 tests: the business rules run in seconds, 90 HTTP tests start the real
   server, and the storage tests run against a real PostgreSQL. See [docs/TDD.md](docs/TDD.md).
 - **REST API on Spring Boot 4.1**, in two outer modules only (`rest-api`, `bootstrap`). The business modules
   stay plain Java.
@@ -18,8 +18,8 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
   (SRS 7.3). The business rules only see interfaces (ports), so they run in memory in their own tests.
 - **One transaction per HTTP request**: a request that fails part-way keeps none of its changes.
 - **Web screens** in [frontend/](frontend/README.md): the 70 screens of the approved Stitch design, one folder per
-  module, built test-first with the same layers (152 tests, `node --test`). The account, curriculum and lesson screens call the API; the
-  others show the design until their modules get endpoints.
+  module, built test-first with the same layers (230 tests, `node --test`). The account and curriculum screens, the student
+  content screens and Add Academic Material call the API; the others show the design until their modules get endpoints.
 
 ## Quick start
 
