@@ -34,7 +34,7 @@ test('FR-012: each lesson shows its subject, class, topic, duration and whether 
 
   assert.deepEqual(await catalogue.lessons({}), [{
     id: 'a', title: 'Lesson a', description: 'About it', subject: 'Physics', level: 'S4', topic: 'Light',
-    duration: '42 min', access: 'FREE', price: null,
+    duration: '42 min', access: 'FREE', price: null, educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2',
   }]);
 });
 
@@ -100,4 +100,38 @@ test('the names of the curriculum are fetched once, however often lessons are li
 
   assert.deepEqual(calls.filter(([method]) => method !== 'search').map(([method]) => method).sort(),
     ['levels', 'subjects', 'topicsOf']);
+});
+
+test('FR-010: a subject page names its subject and class, and offers the subject\'s topics', async () => {
+  const { catalogue } = catalogueWith();
+
+  assert.deepEqual(await catalogue.place({ educationLevelId: 'l-3', subjectId: 's-2' }),
+    { level: levels[0], subject: subjects[1], topic: null, topics: topics['s-2'] });
+});
+
+test('FR-010, FR-005: a subject page whose link names no class is for the class the student chose', async () => {
+  const { catalogue } = catalogueWith();
+
+  assert.equal((await catalogue.place({ subjectId: 's-2' })).level, levels[1]);
+});
+
+test('FR-010: a student who has chosen no class sees the subject for every class', async () => {
+  const { catalogue } = catalogueWith({ profile: { educationLevelId: null } });
+
+  assert.equal((await catalogue.place({ subjectId: 's-2' })).level, null);
+});
+
+test('FR-011: a topic page names its topic', async () => {
+  const { catalogue } = catalogueWith();
+
+  assert.deepEqual((await catalogue.place({ subjectId: 's-2', topicId: 't-2' })).topic, topics['s-2'][0]);
+});
+
+test('a subject or topic that is not in the curriculum is named as missing', async () => {
+  const { catalogue } = catalogueWith({ topicsOf: () => [] });
+
+  const place = await catalogue.place({ subjectId: 'gone', topicId: 'gone' });
+
+  assert.equal(place.subject, null);
+  assert.equal(place.topic, null);
 });
