@@ -211,7 +211,8 @@ function detailsScreen(bind, catalogue, id = 'x') {
   const view = el('div', {}, el('a', { 'data-resource': 'meta' }), slot('access'), el('h1', { 'data-resource': 'title' }),
     slot('facts'), slot('topic'), el('p', { 'data-resource': 'description' }), el('p', { 'data-resource': 'price', hidden: '' }),
     el('div', { 'data-part': 'guides', hidden: '' }, el('div', { 'data-list': 'guides' })),
-    el('div', { 'data-part': 'paper', hidden: '' }, el('strong', { 'data-resource': 'paper' }), el('a', { 'data-resource': 'paper-link' })));
+    el('div', { 'data-part': 'paper', hidden: '' }, el('strong', { 'data-resource': 'paper' }), el('a', { 'data-resource': 'paper-link' })),
+    el('span', { 'data-part': 'download', hidden: '' }), el('span', { 'data-part': 'preview', hidden: '' }));
   const document = fakeDocument(el('nav', {}, slot('crumb')), view);
   const ready = bind(view, { catalogue, id, document });
   const shown = name => document.querySelector(`[data-resource=${name}]`);
@@ -305,5 +306,25 @@ test('a material, paper or guide that cannot be found, or a link without an id, 
 
       assert.equal(view.text, `This ${what} is not available. It may have been removed, or the link is incomplete.`);
     }
+  }
+});
+
+test('FR-025, FR-035: the download button shows only for a material or paper that may be downloaded', async () => {
+  for (const [bind, name, item] of [[bindMaterialDetails, 'material', material], [bindPaperDetails, 'paper', paper]]) {
+    for (const downloadable of [true, false]) {
+      const { ready, part } = detailsScreen(bind, fakeCatalogue({ [name]: item('x', { downloadable }) }).catalogue);
+      await ready;
+
+      assert.equal(part('download').hidden, !downloadable, `${name}, downloadable: ${downloadable}`);
+    }
+  }
+});
+
+test('FR-043: the preview button shows only for a guide that has a free sample', async () => {
+  for (const previewAvailable of [true, false]) {
+    const { ready, part } = detailsScreen(bindGuideDetails, fakeCatalogue({ guide: guide('g', { previewAvailable, questionPaperId: null }) }).catalogue);
+    await ready;
+
+    assert.equal(part('preview').hidden, !previewAvailable);
   }
 });
