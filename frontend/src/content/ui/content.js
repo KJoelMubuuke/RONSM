@@ -1,19 +1,24 @@
 // Composition root of the content screens: it builds the use cases on the browser's HTTP client and binds whichever
 // content views the screen has. accounts/ui/accounts.js, loaded by the same screens, keeps visitors out and fills
-// the top bar. The binders are tested in test/content/lesson-screens.test.js and document-screens.test.js; this
+// the top bar. The binders are tested in test/content/lesson-screens.test.js, document-screens.test.js and
+// file-actions.test.js; this
 // file only joins them to the browser.
-import { http } from '../../shared/ui/browser.js';
+import { http, navigate } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createContentApi } from '../infrastructure/content-api.js';
 import { createCatalogue } from '../application/catalogue.js';
+import { createReading } from '../application/reading.js';
 import { bindLessonsCatalogue, bindLessonDetails, bindSubjectLessons, bindTopicLessons } from './lesson-screens.js';
 import {
   bindMaterialsCatalogue, bindPapersLibrary, bindGuidesCatalogue,
   bindMaterialsBySubject, bindPapersBySubject, bindGuidesBySubject,
   bindMaterialDetails, bindPaperDetails, bindGuideDetails,
 } from './document-screens.js';
+import { bindFileActions } from './file-actions.js';
 
-const catalogue = createCatalogue({ api: createContentApi(http) });
+const api = createContentApi(http);
+const catalogue = createCatalogue({ api });
+const reading = createReading({ api });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -29,8 +34,11 @@ const places = [
   ['subject', bindSubjectLessons], ['topic', bindTopicLessons],
   ['materials-subject', bindMaterialsBySubject], ['papers-subject', bindPapersBySubject], ['guides-subject', bindGuidesBySubject],
 ];
-/** Details pages: the link gives the id. */
-const details = [['lesson', bindLessonDetails], ['material', bindMaterialDetails], ['paper', bindPaperDetails], ['guide', bindGuideDetails]];
+/** Details pages: the link gives the id; their buttons open, download or preview the file of this kind. */
+const details = [
+  ['lesson', bindLessonDetails, 'lessons'], ['material', bindMaterialDetails, 'materials'],
+  ['paper', bindPaperDetails, 'question-papers'], ['guide', bindGuideDetails, 'premium-guides'],
+];
 
 async function start() {
   for (const [form, list, bind] of catalogues) {
@@ -41,9 +49,11 @@ async function start() {
     const view = find(`[data-view=${name}]`);
     if (view) await bind(view, { catalogue, query, document });
   }
-  for (const [name, bind] of details) {
+  for (const [name, bind, kind] of details) {
     const view = find(`[data-view=${name}]`);
-    if (view) await bind(view, { catalogue, id: query.id, document });
+    if (!view) continue;
+    await bind(view, { catalogue, id: query.id, document });
+    bindFileActions(view, { reading, kind, id: query.id, document, navigate });
   }
 }
 

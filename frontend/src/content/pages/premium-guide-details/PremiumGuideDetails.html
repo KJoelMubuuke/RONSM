@@ -213,6 +213,11 @@
       <h1 class="font-headline text-headline-lg text-primary" data-resource="title"></h1>
       <p class="font-label text-label-md text-secondary-blue" data-resource="topic"></p>
       <p class="font-body text-body-md text-on-surface" data-resource="description"></p>
+      <div class="flex flex-wrap gap-gutter-sm">
+        <button type="button" data-action="open" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change bg-primary text-on-primary hover:bg-secondary-blue"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>Open Guide</button>
+        <span data-part="preview" hidden><button type="button" data-action="preview" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>Preview sample</button></span>
+      </div>
+      <div data-part="viewer" aria-live="polite" hidden></div>
       <div data-part="paper" hidden>
         <div class="p-gutter-md rounded bg-surface border border-outline-subtle flex items-center justify-between gap-2">
           <span class="font-body text-body-sm text-text-muted">Corresponding Free Paper: <strong data-resource="paper"></strong></span>
