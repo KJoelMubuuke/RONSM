@@ -232,6 +232,7 @@ test('FR-022, FR-028, FR-029: the material page shows its title, subject, class,
   assert.equal(shown('access').text, 'FREE');
   assert.equal(shown('facts').text, 'Updated 12 Nov 2026');
   assert.equal(shown('topic').text, 'Topic: Light');
+  assert.equal(shown('topic').hidden, false);
   assert.equal(shown('description').text, 'About it');
   assert.ok(shown('price').hidden);
 });
@@ -279,6 +280,7 @@ test('FR-042, SRS 8.4: the guide page shows its title, subject, class, price and
   assert.equal(shown('meta').getAttribute('href'), '/content/pages/premium-guides-subject/PremiumGuidesBySubject.html?subjectId=s-2&educationLevelId=l-4');
   assert.equal(shown('access').text, 'PREMIUM');
   assert.equal(shown('price').text, 'Price: UGX 15,000');
+  assert.ok(shown('topic').hidden, 'filed under no topic: no empty line');
   assert.equal(part('paper').hidden, false);
   assert.equal(shown('paper').text, 'Physics Paper 1 (2024)');
   assert.equal(shown('paper-link').getAttribute('href'), '/content/pages/question-paper-details/QuestionPaperDetails.html?id=p-1');
