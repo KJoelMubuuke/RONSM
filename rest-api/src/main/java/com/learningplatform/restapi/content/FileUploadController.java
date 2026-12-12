@@ -4,6 +4,7 @@ import com.learningplatform.content.api.PreparedUpload;
 import com.learningplatform.content.api.UploadKind;
 import com.learningplatform.content.application.FileStorageService;
 import com.learningplatform.sharedkernel.Actor;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -17,6 +18,7 @@ import static com.learningplatform.restapi.http.Fields.required;
  * to file storage, not through this server), then creates the resource with the storage key (SRS 9.3, A-37).
  */
 @RestController
+@Transactional // one request, one transaction, as every controller (ArchitectureTest)
 @RequestMapping("/api/content")
 class FileUploadController {
 
