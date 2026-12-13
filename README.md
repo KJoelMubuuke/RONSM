@@ -32,6 +32,8 @@ mvn -pl commerce -am test    # one module (plus what it depends on)
 
 GitHub Actions runs every backend and frontend test on each push and pull request
 ([.github/workflows/tests.yml](.github/workflows/tests.yml)), so a full run does not need your computer.
+When the backend tests pass, the run also keeps the runnable API jar for 7 days, so you can run the API
+without building it yourself: `gh run download <run id> --name api-jar`.
 
 ## Run the API
 
