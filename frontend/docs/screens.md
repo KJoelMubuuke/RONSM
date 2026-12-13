@@ -62,8 +62,8 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10, 14.1 | Live: what waits for review, and what is approved but not yet published, each leading to its review |
 | [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, FR-038, FR-049, 6.10, 16.1, 16.2 | Live: the item, its origin, attribution and rights, its file, and the checklist (for guides the SRS 16.2 checks). A submission is approved and published, or sent back; an approved item is published. The checklist itself is not stored; the rights confirmation is |
 | [ContentRejection](../src/content/pages/admin-request-changes/ContentRejection.html) | FR-019, 16.2 | Live: sends a submission back to its creator as a draft. The API keeps no written note, so the page asks for none; there is no separate rejection |
-| [PublishedContent](../src/content/pages/admin-published/PublishedContent.html) | 6.10 | Design |
-| [ArchivedContent](../src/content/pages/admin-archived/ArchivedContent.html) | 6.10 | Design |
+| [PublishedContent](../src/content/pages/admin-published/PublishedContent.html) | 4.3, 6.10, FR-047, FR-057 | Live: what students can find now. Each item is featured on the home screen or no longer, or archived after the administrator confirms; archiving cannot be undone, and buyers keep the item (A-18) |
+| [ArchivedContent](../src/content/pages/admin-archived/ArchivedContent.html) | 4.3, 6.10, FR-047 | Live: what was archived, with the day it was archived, each leading to its page |
 
 ## Learning (SRS 6.7, 13)
 
