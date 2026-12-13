@@ -21,7 +21,9 @@ import {
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
 import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper } from './authoring-screens.js';
-import { bindApprovalDetails, bindRequestChanges, bindReviewQueue } from './review-screens.js';
+import {
+  bindApprovalDetails, bindArchivedContent, bindPublishedContent, bindRequestChanges, bindReviewQueue,
+} from './review-screens.js';
 
 const api = createContentApi(http);
 const catalogue = createCatalogue({ api });
@@ -54,7 +56,10 @@ const details = [
   ['paper', bindPaperDetails, 'question-papers'], ['guide', bindGuideDetails, 'premium-guides'],
 ];
 
-/** The review screens (administrators): the queue, one item's review, and sending a submission back. */
+/**
+ * The review screens (administrators): the queue, one item's review, sending a submission back, and the published
+ * and archived lists.
+ */
 async function startReview() {
   const waiting = find('[data-list=review]');
   if (waiting) await bindReviewQueue({ waiting, approved: find('[data-list=approved]') }, { review, document });
@@ -65,6 +70,10 @@ async function startReview() {
   }
   const changes = find('[data-view=changes]');
   if (changes) await bindRequestChanges(changes, { review, kind: query.kind, id: query.id, document });
+  const published = find('[data-view=published]');
+  if (published) await bindPublishedContent(published, { review, document, confirm: text => window.confirm(text) });
+  const archived = find('[data-view=archived]');
+  if (archived) await bindArchivedContent(archived, { review, document });
 }
 
 async function start() {
