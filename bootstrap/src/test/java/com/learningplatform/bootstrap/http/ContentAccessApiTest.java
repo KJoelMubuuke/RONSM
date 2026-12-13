@@ -5,6 +5,8 @@ import org.junit.jupiter.api.Test;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** Opening, downloading and previewing through the API: the server-side premium check (FR-013, FR-025, FR-035, FR-043, FR-048). */
 class ContentAccessApiTest extends ContentApiTest {
@@ -49,5 +51,53 @@ class ContentAccessApiTest extends ContentApiTest {
         String guide = publishedGuide(null, null);
 
         assertEquals(404, http.get("/api/content/premium-guides/" + guide + "/preview", studentToken).status());
+    }
+
+    @Test
+    void openingGivesASignedLinkToWatchOrRead() { // FR-013, SRS 9.3, A-37
+        Map<String, Object> body = lesson(unique("Signed lesson"), "FREE");
+        String id = published(body, "lessons");
+
+        String url = http.post("/api/content/lessons/" + id + "/open", null, studentToken).text("url");
+
+        assertTrue(url.startsWith(STORAGE + body.get("videoKey") + "?"), url);
+        assertTrue(url.contains("X-Amz-Expires=10800&") && url.contains("X-Amz-Signature="), url);
+    }
+
+    @Test
+    void aDownloadLinkIsShortLived() { // FR-035, A-37
+        String paper = published(paper(unique("Signed paper")), "question-papers");
+
+        String url = http.post("/api/content/question-papers/" + paper + "/download", null, studentToken).text("url");
+
+        assertTrue(url.startsWith(STORAGE) && url.contains("X-Amz-Expires=900&"), url);
+    }
+
+    @Test
+    void aPreviewHasASignedLinkToo() { // FR-043
+        Map<String, Object> preview = file("PDF");
+        String guide = publishedGuide(null, preview);
+
+        String url = http.get("/api/content/premium-guides/" + guide + "/preview", studentToken).text("url");
+
+        assertTrue(url.startsWith(STORAGE + preview.get("storageKey") + "?"), url);
+    }
+
+    @Test
+    void creatorsGetASignedLinkToUploadAFile() { // SRS 14.2 step 30, FR-022, A-37
+        Http.Reply upload = http.post("/api/content/uploads", Map.of("kind", "DOCUMENT", "contentType", "application/pdf"), creatorToken);
+
+        assertEquals(200, upload.status(), String.valueOf(upload.body()));
+        assertTrue(upload.text("storageKey").matches("documents/[0-9a-f-]{36}\\.pdf"), upload.text("storageKey"));
+        assertTrue(upload.text("uploadUrl").startsWith(STORAGE + upload.text("storageKey") + "?X-Amz-Algorithm="), upload.text("uploadUrl"));
+        assertEquals("PDF", upload.text("format"));
+        assertNotNull(upload.text("expiresAt"));
+    }
+
+    @Test
+    void studentsDoNotUploadAndOtherFormatsAreRefused() { // SRS 4.1, 14.2
+        assertEquals(403, http.post("/api/content/uploads", Map.of("kind", "VIDEO", "contentType", "video/mp4"), studentToken).status());
+        assertEquals(400, http.post("/api/content/uploads", Map.of("kind", "VIDEO", "contentType", "application/zip"), creatorToken).status());
+        assertEquals(400, http.post("/api/content/uploads", Map.of("contentType", "video/mp4"), creatorToken).status());
     }
 }

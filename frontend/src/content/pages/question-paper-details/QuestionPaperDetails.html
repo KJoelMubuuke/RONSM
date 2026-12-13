@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -201,31 +201,30 @@
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
-    <a href="../../../content/pages/question-papers-library/QuestionPapersLibrary.html" class="hover:text-primary">Question Papers</a><span>/</span><span class="text-primary font-label">UCE Mathematics Paper 1 (2024)</span>
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
+    <a href="../../../content/pages/question-papers-library/QuestionPapersLibrary.html" class="hover:text-primary">Question Papers</a><span>/</span><span class="text-primary font-label" data-resource="crumb"></span>
   </nav>
-  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-      <div>
-        <div class="flex items-center gap-2 mb-1"><span class="font-label text-label-md text-secondary-blue">Mathematics • S4 • UNEB Past Paper</span><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span></div>
-        <h1 class="font-headline text-headline-lg text-primary">UCE Mathematics Paper 1 (2024)</h1>
-      </div>
-      <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-gutter-lg rounded bg-primary-green text-on-primary-green hover:bg-primary font-label text-label-lg"><span class="material-symbols-outlined text-[18px]">download</span>Download Free Paper (PDF)</a>
+  <div data-view="paper" aria-live="polite" class="max-w-[840px] bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+    <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1"><a href="../../../content/pages/question-papers-subject/QuestionPapersBySubject.html" class="font-label text-label-md text-secondary-blue hover:underline" data-resource="meta"></a><span data-resource="access"></span></div>
+        <h1 class="font-headline text-headline-lg text-primary" data-resource="title"></h1>
+        <p class="font-body text-body-sm text-text-muted" data-resource="facts"></p>
     </div>
-    <div class="p-gutter-md rounded-lg bg-surface-blue-tint border border-secondary-blue/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
-      <p class="font-body text-body-md text-on-surface-blue-tint">Need help solving these questions? Get the Premium Guide for detailed solutions, explanations and examination tips.</p>
-      <a href="../../../content/pages/premium-guide-details/PremiumGuideDetails.html" class="shrink-0 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg">View Premium Guide</a>
+    <p class="font-label text-label-md text-secondary-blue" data-resource="topic"></p>
+    <p class="font-body text-body-md text-on-surface" data-resource="description"></p>
+    <p class="font-label text-label-lg text-primary" data-resource="price" hidden></p>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <button type="button" data-action="open" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change bg-primary text-on-primary hover:bg-secondary-blue"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>Open Paper</button>
+      <span data-part="download" hidden><button type="button" data-action="download" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>Download Paper</button></span>
     </div>
-    <div class="rounded-lg border border-outline-subtle bg-surface p-gutter-lg">
-      <p class="font-label text-label-md text-primary mb-2">Free PDF Preview — Section A</p>
-      <div class="bg-surface-card border border-outline-subtle rounded p-gutter-lg font-body text-body-md flex flex-col gap-2">
-        <p><strong>1.</strong> Simplify: (3x² − 12) / (x + 2) where x ≠ −2.</p>
-        <p><strong>2.</strong> Given that f(x) = 2x + 5, find f⁻¹(11).</p>
+    <div data-part="viewer" aria-live="polite" hidden></div>
+    <div data-part="guides" hidden>
+      <div class="p-gutter-md rounded-lg bg-surface-blue-tint border border-secondary-blue/40 flex flex-col gap-gutter-md">
+        <p class="font-body text-body-md text-on-surface-blue-tint">Need help solving these questions? Get the Premium Guide for detailed solutions, explanations and examination tips.</p>
+        <div data-list="guides" class="flex flex-col sm:flex-row flex-wrap gap-gutter-sm"></div>
       </div>
     </div>
   </div>
-
         </div>
       </main>
     </div>
@@ -233,4 +232,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

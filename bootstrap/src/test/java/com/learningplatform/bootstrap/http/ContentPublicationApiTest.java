@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -145,5 +146,63 @@ class ContentPublicationApiTest extends ContentApiTest {
                 .toList();
 
         assertEquals(List.of("SUBMIT_FOR_REVIEW", "APPROVE", "CONFIRM_RIGHTS", "PUBLISH"), actions);
+    }
+
+    @Test
+    void administratorsListEveryResourceOfAKindInAnyStatus() { // SRS 6.10, 14.1
+        String draft = upload(lesson(unique("Draft for the dashboard"), "FREE"));
+        String submitted = upload(lesson(unique("Submitted for the dashboard"), "FREE"));
+        step(submitted, "submit", creatorToken);
+
+        Map<String, String> lessons = statuses(http.get("/api/content/manage?type=LESSON", adminToken));
+        Map<String, String> drafts = statuses(http.get("/api/content/manage?type=LESSON&status=DRAFT", adminToken));
+
+        assertEquals("DRAFT", lessons.get(draft));
+        assertEquals("SUBMITTED_FOR_REVIEW", lessons.get(submitted));
+        assertTrue(drafts.containsKey(draft));
+        assertFalse(drafts.containsKey(submitted));
+    }
+
+    @Test
+    void aManagedResourceShowsItsOriginAndWhetherItsRightsAreConfirmed() { // SRS 16.1, FR-038
+        String id = upload(lesson(unique("Rights to check"), "FREE"));
+        step(id, "submit", creatorToken);
+        step(id, "approve", adminToken);
+
+        Http.Reply before = http.get("/api/content/manage/lessons/" + id, adminToken);
+        step(id, "confirm-rights", adminToken);
+        Http.Reply after = http.get("/api/content/manage/lessons/" + id, adminToken);
+
+        assertEquals(200, before.status(), String.valueOf(before.body()));
+        assertEquals(id, resource(before.json()).get("id"));
+        assertEquals("APPROVED", resource(before.json()).get("status"));
+        assertEquals("TEACHER_CREATED", before.text("origin"));
+        assertEquals("false", before.text("rightsConfirmed"));
+        assertEquals("true", after.text("rightsConfirmed"));
+    }
+
+    @Test
+    void onlyAdministratorsManageContent() { // SRS 4.3, 6.10
+        String id = upload(lesson(unique("Not yours to manage"), "FREE"));
+
+        assertEquals(403, http.get("/api/content/manage", creatorToken).status());
+        assertEquals(403, http.get("/api/content/manage/lessons/" + id, creatorToken).status());
+        assertEquals(404, http.get("/api/content/manage/lessons/" + java.util.UUID.randomUUID(), adminToken).status());
+        assertEquals(400, http.get("/api/content/manage?status=LOST", adminToken).status());
+    }
+
+    /** Each managed resource's id and status. */
+    private static Map<String, String> statuses(Http.Reply list) {
+        assertEquals(200, list.status(), String.valueOf(list.body()));
+        Map<String, String> statuses = new java.util.HashMap<>();
+        for (Map<String, Object> managed : list.list()) {
+            statuses.put(resource(managed).get("id").toString(), resource(managed).get("status").toString());
+        }
+        return statuses;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Map<String, Object> resource(Map<String, Object> managed) {
+        return (Map<String, Object>) managed.get("resource");
     }
 }

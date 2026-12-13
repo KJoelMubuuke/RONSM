@@ -1,14 +1,14 @@
 <!DOCTYPE html><html lang="en"><head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Topic Lessons — Quadratic Equations — RONSM Academic Learning Platform</title>
+  <title>Topic Lessons — RONSM Academic Learning Platform</title>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <script src="../../../shared/ui/tailwind-config.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Spline+Sans+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -201,58 +201,19 @@
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
     <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="hover:text-primary">Lessons</a><span>/</span>
-    <a href="../../../content/pages/subject-lessons/SubjectLessons.html" class="hover:text-primary">Mathematics (S4)</a><span>/</span>
-    <span class="text-primary font-label">Quadratic Equations</span>
+    <a href="../../../content/pages/subject-lessons/SubjectLessons.html" class="hover:text-primary" data-place="subject"></a><span>/</span>
+    <span class="text-primary font-label" data-place="crumb"></span>
   </nav>
-  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg">
-    <span class="px-2 py-0.5 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm">Topic Module • S4 Mathematics</span>
-    <h1 class="font-headline text-headline-xl text-primary mt-2">Quadratic Equations &amp; Functions</h1>
-    <p class="font-body text-body-md text-text-muted mt-1">Master factorisation, completing the square, the quadratic formula, and graphical roots for UNEB examinations.</p>
+  <div data-view="topic" aria-live="polite" class="flex flex-col gap-gutter-lg">
+    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg">
+      <span class="px-2 py-0.5 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm" data-place="badge"></span>
+      <h1 class="font-headline text-headline-xl text-primary mt-2" data-place="title"></h1>
+      <p class="font-body text-body-md text-text-muted mt-1" data-place="summary"></p>
+    </div>
+    <div data-list="lessons" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
   </div>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-    
-  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-    <div>
-      <div class="relative aspect-video bg-surface-neutral-tint">
-        <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-        <div class="absolute top-2 right-2"><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span></div>
-      </div>
-      <div class="p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-md text-secondary-blue">Mathematics • S4 • 28 mins</span>
-        <h3 class="font-title text-title-md text-on-surface">Part 1: Factorisation &amp; Completing the Square</h3>
-        <p class="font-body text-body-sm text-text-muted">Topic: Quadratic Equations</p>
-        <div class="mt-2 flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-secondary-green rounded-full" style="width:100%"></div></div><span class="font-label text-label-sm text-primary-green tabular-nums">100%</span></div>
-      </div>
-    </div>
-    <div class="px-gutter-md pb-gutter-md flex items-center gap-gutter-sm">
-      <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">Watch Lesson</a>
-      <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" aria-label="Save to favourites" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]">favorite_border</span></a>
-    </div>
-  </article>
-    
-  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-    <div>
-      <div class="relative aspect-video bg-surface-neutral-tint">
-        <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-        <div class="absolute top-2 right-2"><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span></div>
-      </div>
-      <div class="p-gutter-md flex flex-col gap-gutter-xs">
-        <span class="font-label text-label-md text-secondary-blue">Mathematics • S4 • 42 mins</span>
-        <h3 class="font-title text-title-md text-on-surface">Part 2: Solving Quadratic Equations &amp; Graphs</h3>
-        <p class="font-body text-body-sm text-text-muted">Topic: Quadratic Equations</p>
-        <div class="mt-2 flex items-center gap-2"><div class="flex-1 h-2 rounded-full bg-surface overflow-hidden"><div class="h-full bg-secondary-green rounded-full" style="width:68%"></div></div><span class="font-label text-label-sm text-primary-green tabular-nums">68%</span></div>
-      </div>
-    </div>
-    <div class="px-gutter-md pb-gutter-md flex items-center gap-gutter-sm">
-      <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">Watch Lesson</a>
-      <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" aria-label="Save to favourites" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded border border-outline-subtle text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]">favorite_border</span></a>
-    </div>
-  </article>
-  </div>
-
         </div>
       </main>
     </div>
@@ -260,4 +221,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

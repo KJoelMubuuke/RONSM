@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -201,53 +201,19 @@
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex flex-wrap items-center justify-between gap-gutter-md">
-    <div>
-      <h1 class="font-headline text-headline-xl text-primary">Premium Examination Guides</h1>
-      <p class="font-body text-body-md text-text-muted mt-1">Step-by-step worked solutions, examiner tips, and marking-scheme explanations in UGX.</p>
-    </div>
-    <a href="../../../content/pages/premium-guides-subject/PremiumGuidesBySubject.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">Filter by Subject</a>
+  <div>
+    <h1 class="font-headline text-headline-xl text-primary">Premium Examination Guides</h1>
+    <p class="font-body text-body-md text-text-muted mt-1">Step-by-step worked solutions, examiner tips, and marking-scheme explanations in UGX.</p>
   </div>
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md">
-    
-  <article class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-    <div class="flex flex-col gap-gutter-xs">
-      <div class="flex items-center justify-between gap-2"><span class="font-label text-label-md text-secondary-blue">Mathematics • S4</span><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>PREMIUM</span></div>
-      <h3 class="font-title text-title-md text-on-surface">UCE Mathematics Paper 1 — Worked Guide</h3>
-      <p class="font-body text-body-sm text-text-muted">Linked paper: UCE Mathematics Paper 1 (2024)</p>
+  <form data-form="guide-filters" method="post" role="search" aria-label="Filter premium guides" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md grid grid-cols-1 sm:grid-cols-2 gap-gutter-sm lg:grid-cols-3">
+    <select name="educationLevelId" aria-label="Filter by class" class="min-h-[44px] rounded border border-outline-subtle text-body-md"></select>
+    <select name="subjectId" aria-label="Filter by subject" class="min-h-[44px] rounded border border-outline-subtle text-body-md"></select>
+    <div class="relative flex items-center">
+      <input type="search" name="keyword" aria-label="Search guides by keyword" placeholder="Search guides..." class="w-full min-h-[44px] rounded border border-outline-subtle text-body-md pl-3 pr-12">
+      <button type="submit" aria-label="Search" class="absolute right-1.5 inline-flex items-center justify-center w-9 h-9 rounded text-primary hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[18px]" aria-hidden="true">search</span></button>
     </div>
-    <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-      <span class="font-title text-title-md text-primary tabular-nums">UGX 15,000</span>
-      <a href="../../../content/pages/premium-guide-details/PremiumGuideDetails.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg">View Guide</a>
-    </div>
-  </article>
-    
-  <article class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-    <div class="flex flex-col gap-gutter-xs">
-      <div class="flex items-center justify-between gap-2"><span class="font-label text-label-md text-secondary-blue">Chemistry • S4</span><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>PREMIUM</span></div>
-      <h3 class="font-title text-title-md text-on-surface">UCE Chemistry Paper 1 — Worked Guide</h3>
-      <p class="font-body text-body-sm text-text-muted">Linked paper: UCE Chemistry Paper 1 (2024)</p>
-    </div>
-    <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-      <span class="font-title text-title-md text-primary tabular-nums">UGX 12,000</span>
-      <a href="../../../content/pages/premium-guide-details/PremiumGuideDetails.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg">View Guide</a>
-    </div>
-  </article>
-    
-  <article class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-    <div class="flex flex-col gap-gutter-xs">
-      <div class="flex items-center justify-between gap-2"><span class="font-label text-label-md text-secondary-blue">Physics • S4</span><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm"><span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>PREMIUM</span></div>
-      <h3 class="font-title text-title-md text-on-surface">UCE Physics Paper 2 — Worked Guide</h3>
-      <p class="font-body text-body-sm text-text-muted">Linked paper: UCE Physics Paper 2 (2024)</p>
-    </div>
-    <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-      <span class="font-title text-title-md text-primary tabular-nums">UGX 15,000</span>
-      <a href="../../../content/pages/premium-guide-details/PremiumGuideDetails.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg">View Guide</a>
-    </div>
-  </article>
-  </div>
-
+  </form>
+  <div data-list="guides" aria-live="polite" class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md"></div>
         </div>
       </main>
     </div>
@@ -255,4 +221,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

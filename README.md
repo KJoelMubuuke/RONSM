@@ -10,7 +10,7 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
 
 - **Plain Java 21 + Maven**, organised as a **modular monolith** following **DDD**, **Clean Architecture**,
   **SOLID** and the **component principles**.
-- **Built test-first (TDD).** 511 tests: the business rules run in seconds, 82 HTTP tests start the real
+- **Built test-first (TDD).** 533 tests: the business rules run in seconds, 90 HTTP tests start the real
   server, and the storage tests run against a real PostgreSQL. See [docs/TDD.md](docs/TDD.md).
 - **REST API on Spring Boot 4.1**, in two outer modules only (`rest-api`, `bootstrap`). The business modules
   stay plain Java.
@@ -18,8 +18,8 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
   (SRS 7.3). The business rules only see interfaces (ports), so they run in memory in their own tests.
 - **One transaction per HTTP request**: a request that fails part-way keeps none of its changes.
 - **Web screens** in [frontend/](frontend/README.md): the 70 screens of the approved Stitch design, one folder per
-  module, built test-first with the same layers (122 tests, `node --test`). The account and curriculum screens call the API; the
-  others show the design until their modules get endpoints.
+  module, built test-first with the same layers (292 tests, `node --test`). The account and curriculum screens, the student
+  content screens, the four Add content screens, the review screens and the published and archived lists call the API; the others show the design until their modules get endpoints.
 
 ## Quick start
 
@@ -29,6 +29,11 @@ Requirements: JDK 21, Maven 3.8 or later, and Docker (the storage and HTTP tests
 mvn test                     # build every module and run all tests
 mvn -pl commerce -am test    # one module (plus what it depends on)
 ```
+
+GitHub Actions runs every backend and frontend test on each push and pull request
+([.github/workflows/tests.yml](.github/workflows/tests.yml)), so a full run does not need your computer.
+When the backend tests pass, the run also keeps the runnable API jar for 7 days, so you can run the API
+without building it yourself: `gh run download <run id> --name api-jar`.
 
 ## Run the API
 

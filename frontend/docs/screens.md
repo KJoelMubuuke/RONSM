@@ -34,36 +34,36 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [LessonsCatalogue](../src/content/pages/lessons-catalogue/LessonsCatalogue.html) | FR-010, FR-012, 8.2 | Design |
-| [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010 | Design |
-| [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Design |
-| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-012, FR-020 | Design |
+| [LessonsCatalogue](../src/content/pages/lessons-catalogue/LessonsCatalogue.html) | FR-010, FR-011, FR-012, FR-020, 8.2 | Live |
+| [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010, FR-011 | Live |
+| [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Live |
+| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-010, FR-011, FR-012, FR-013, FR-020 | Live: details and the video player (FR-013) |
 | [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017 | Design |
-| [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028 | Design |
-| [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Design |
-| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-029 | Design |
+| [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028, FR-029 | Live |
+| [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Live |
+| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-025, FR-029 | Live: details, opening in the page (FR-024) and download where allowed (FR-025). Save to library (FR-026) waits for the learning endpoints |
 | [DownloadableMaterials](../src/content/pages/downloadable-materials/DownloadableMaterials.html) | FR-025, 13.1 | Design |
-| [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030, FR-040, 8.3 | Design |
-| [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Design |
-| [QuestionPaperDetails](../src/content/pages/question-paper-details/QuestionPaperDetails.html) | FR-034, FR-035, FR-036, FR-039 | Design |
-| [PremiumGuidesCatalogue](../src/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html) | FR-041, FR-042, 8.4 | Design |
-| [PremiumGuidesBySubject](../src/content/pages/premium-guides-subject/PremiumGuidesBySubject.html) | FR-041 | Design |
-| [PremiumGuideDetails](../src/content/pages/premium-guide-details/PremiumGuideDetails.html) | FR-042, FR-043, FR-052 | Design |
+| [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030 to FR-033, FR-039, FR-040, 8.3 | Live |
+| [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Live |
+| [QuestionPaperDetails](../src/content/pages/question-paper-details/QuestionPaperDetails.html) | FR-034, FR-035, FR-036, FR-039 | Live: details, guides, opening in the page (FR-034) and download where allowed (FR-035) |
+| [PremiumGuidesCatalogue](../src/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html) | FR-041, FR-042, 8.4 | Live |
+| [PremiumGuidesBySubject](../src/content/pages/premium-guides-subject/PremiumGuidesBySubject.html) | FR-041 | Live |
+| [PremiumGuideDetails](../src/content/pages/premium-guide-details/PremiumGuideDetails.html) | FR-039, FR-042, FR-043, FR-052 | Live: details, the paper it solves, opening once bought and the free sample (FR-043). Purchase (FR-044) waits for the payments phase |
 | [LessonsManagement](../src/content/pages/admin-lessons/LessonsManagement.html) | FR-018, 14.1 | Design |
-| [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-018, 14.2 | Design |
+| [AddNewLesson](../src/content/pages/admin-add-lesson/AddNewLesson.html) | FR-012, FR-017, FR-018, FR-049, 9.3, 14.2, 16.1 | Live: uploads the video (its length read from the file) and an optional transcript, records the lesson, prices it if premium (administrators only) and submits it for review |
 | [EditLesson](../src/content/pages/admin-edit-lesson/EditLesson.html) | FR-018, 6.10 | Design |
 | [MaterialsManagement](../src/content/pages/admin-materials/MaterialsManagement.html) | FR-027, 14.1 | Design |
-| [AddAcademicMaterial](../src/content/pages/admin-add-material/AddAcademicMaterial.html) | FR-027, 14.2 | Design |
+| [AddAcademicMaterial](../src/content/pages/admin-add-material/AddAcademicMaterial.html) | FR-027, FR-049, 9.3, 14.2, 16.1 | Live: uploads the file to storage, records the material, prices it if premium (administrators only) and submits it for review |
 | [QuestionPapersManagement](../src/content/pages/admin-papers/QuestionPapersManagement.html) | FR-037, 14.1 | Design |
-| [AddQuestionPaper](../src/content/pages/admin-add-paper/AddQuestionPaper.html) | FR-037, FR-038, 14.2 | Design |
+| [AddQuestionPaper](../src/content/pages/admin-add-paper/AddQuestionPaper.html) | FR-030, FR-033, FR-037, FR-038, 9.3, 14.2, 16.1 | Live: uploads the paper, records its type, year, origin and attribution (always free) and submits it for review. Rights are confirmed at approval (FR-038) |
 | [PremiumGuidesManagement](../src/content/pages/admin-guides/PremiumGuidesManagement.html) | FR-051, 14.1 | Design |
-| [AddPremiumGuide](../src/content/pages/admin-add-guide/AddPremiumGuide.html) | FR-051, 14.2, 16.1 | Design |
+| [AddPremiumGuide](../src/content/pages/admin-add-guide/AddPremiumGuide.html) | FR-039, FR-043, FR-049, FR-051, 9.3, 14.2, 16.1 | Live: uploads the guide and an optional free sample, links a published paper, sets the price (administrators only) and submits it for review |
 | [EditPremiumGuide](../src/content/pages/admin-edit-guide/EditPremiumGuide.html) | FR-051 | Design |
-| [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10 | Design |
-| [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, 16.1 | Design |
-| [ContentRejection](../src/content/pages/admin-request-changes/ContentRejection.html) | FR-019, 16.2 | Design |
-| [PublishedContent](../src/content/pages/admin-published/PublishedContent.html) | 6.10 | Design |
-| [ArchivedContent](../src/content/pages/admin-archived/ArchivedContent.html) | 6.10 | Design |
+| [ContentSubmissionReview](../src/content/pages/admin-review-queue/ContentSubmissionReview.html) | FR-019, 6.10, 14.1 | Live: what waits for review, and what is approved but not yet published, each leading to its review |
+| [ContentApprovalDetails](../src/content/pages/admin-approval-details/ContentApprovalDetails.html) | FR-019, FR-038, FR-049, 6.10, 16.1, 16.2 | Live: the item, its origin, attribution and rights, its file, and the checklist (for guides the SRS 16.2 checks). A submission is approved and published, or sent back; an approved item is published. The checklist itself is not stored; the rights confirmation is |
+| [ContentRejection](../src/content/pages/admin-request-changes/ContentRejection.html) | FR-019, 16.2 | Live: sends a submission back to its creator as a draft. The API keeps no written note, so the page asks for none; there is no separate rejection |
+| [PublishedContent](../src/content/pages/admin-published/PublishedContent.html) | 4.3, 6.10, FR-047, FR-057 | Live: what students can find now. Each item is featured on the home screen or no longer, or archived after the administrator confirms; archiving cannot be undone, and buyers keep the item (A-18) |
+| [ArchivedContent](../src/content/pages/admin-archived/ArchivedContent.html) | 4.3, 6.10, FR-047 | Live: what was archived, with the day it was archived, each leading to its page |
 
 ## Learning (SRS 6.7, 13)
 

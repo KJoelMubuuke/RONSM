@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -201,32 +201,24 @@
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
-    <a href="../../../content/pages/materials-catalogue/MaterialsCatalogue.html" class="hover:text-primary">Academic Materials</a><span>/</span><span class="text-primary font-label">UCE Physics Formula Sheet</span>
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
+    <a href="../../../content/pages/materials-catalogue/MaterialsCatalogue.html" class="hover:text-primary">Academic Materials</a><span>/</span><span class="text-primary font-label" data-resource="crumb"></span>
   </nav>
-  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-    <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-      <div>
-        <div class="flex items-center gap-2 mb-1"><span class="font-label text-label-md text-secondary-blue">Physics • S4 • Formula Sheet</span><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span></div>
-        <h1 class="font-headline text-headline-lg text-primary">UCE Physics Formula Sheet</h1>
-        <p class="font-body text-body-sm text-text-muted">Updated 12 Nov 2026 • PDF Document (1.4 MB)</p>
-      </div>
-      <div class="flex gap-gutter-sm">
-        <a href="../../../learning/pages/my-library/MyLibrary.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">Save to Library</a>
-        <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-gutter-md rounded bg-primary-green text-on-primary-green font-label text-label-lg"><span class="material-symbols-outlined text-[18px]">download</span>Download PDF</a>
-      </div>
+  <div data-view="material" aria-live="polite" class="max-w-[840px] bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+    <div>
+        <div class="flex flex-wrap items-center gap-2 mb-1"><a href="../../../content/pages/materials-subject/MaterialsBySubject.html" class="font-label text-label-md text-secondary-blue hover:underline" data-resource="meta"></a><span data-resource="access"></span></div>
+        <h1 class="font-headline text-headline-lg text-primary" data-resource="title"></h1>
+        <p class="font-body text-body-sm text-text-muted" data-resource="facts"></p>
     </div>
-    <div class="rounded-lg border border-outline-subtle bg-surface p-gutter-lg flex flex-col gap-gutter-sm">
-      <p class="font-label text-label-md text-primary">PDF Preview — Page 1 of 4</p>
-      <div class="bg-surface-card border border-outline-subtle rounded p-gutter-lg font-mono text-mono-sm text-on-surface flex flex-col gap-2">
-        <p>1. Equations of Linear Motion: v = u + at | s = ut + ½at² | v² = u² + 2as</p>
-        <p>2. Force &amp; Momentum: F = ma | p = mv | Impulse = Ft = mv − mu</p>
-        <p>3. Optics &amp; Refraction: n = sin(i) / sin(r) | 1/f = 1/u + 1/v</p>
-      </div>
+    <p class="font-label text-label-md text-secondary-blue" data-resource="topic"></p>
+    <p class="font-body text-body-md text-on-surface" data-resource="description"></p>
+    <p class="font-label text-label-lg text-primary" data-resource="price" hidden></p>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <button type="button" data-action="open" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change bg-primary text-on-primary hover:bg-secondary-blue"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span>Open</button>
+      <span data-part="download" hidden><button type="button" data-action="download" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">download</span>Download</button></span>
     </div>
+    <div data-part="viewer" aria-live="polite" hidden></div>
   </div>
-
         </div>
       </main>
     </div>
@@ -234,4 +226,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

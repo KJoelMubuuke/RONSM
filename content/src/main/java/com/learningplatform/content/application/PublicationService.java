@@ -1,5 +1,6 @@
 package com.learningplatform.content.application;
 
+import com.learningplatform.content.api.ManagedResource;
 import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.content.api.ResourceArchived;
 import com.learningplatform.content.api.ResourcePublished;
@@ -12,6 +13,7 @@ import com.learningplatform.sharedkernel.AuditTrail;
 import com.learningplatform.sharedkernel.EventPublisher;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.Role;
 
 import java.time.Clock;
@@ -19,6 +21,7 @@ import java.time.Instant;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 /**
@@ -99,6 +102,31 @@ public final class PublicationService {
                 .sorted(Comparator.comparing(Resource::updatedAt))
                 .map(Summaries::of)
                 .toList();
+    }
+
+    /**
+     * SRS 6.10, 14.1: every resource, of one type or all, in one status or all, most recently changed first: each
+     * section of the dashboard lists its own.
+     */
+    public List<ManagedResource> managed(Actor actor, Optional<ResourceType> type, Optional<PublicationStatus> status) {
+        actor.requireAnyOf(Role.ADMINISTRATOR);
+        return resources.findAll().stream()
+                .filter(resource -> type.map(wanted -> resource.ref().type() == wanted).orElse(true))
+                .filter(resource -> status.map(wanted -> resource.status() == wanted).orElse(true))
+                .sorted(Comparator.comparing(Resource::updatedAt).reversed())
+                .map(PublicationService::managed)
+                .toList();
+    }
+
+    /** SRS 6.10, 16.1: one resource, whatever its status, for its review and management. */
+    public ManagedResource managed(Actor actor, ResourceRef ref) {
+        actor.requireAnyOf(Role.ADMINISTRATOR);
+        return managed(ContentPermissions.require(resources, ref));
+    }
+
+    private static ManagedResource managed(Resource resource) {
+        return new ManagedResource(Summaries.of(resource), resource.details().source().origin(),
+                resource.distributionRightsConfirmed());
     }
 
     private Resource asAdministrator(Actor actor, ResourceRef ref, String action, Consumer<Resource> change) {

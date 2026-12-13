@@ -5,6 +5,7 @@ import com.learningplatform.content.api.ContentOrigin;
 import com.learningplatform.content.api.ContentSource;
 import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.DocumentFormat;
+import com.learningplatform.content.api.ManagedResource;
 import com.learningplatform.content.api.ResourceDetails;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.content.api.StorageReference;
@@ -66,6 +67,17 @@ final class ContentJson {
         }
     }
 
+    /**
+     * A resource as an administrator manages it (SRS 6.10, 16.1): the resource in any status, its origin (ORIGINAL,
+     * TEACHER_CREATED, OFFICIAL_EXAMINATION, THIRD_PARTY or LICENSED) and whether its distribution rights are confirmed.
+     */
+    public record Managed(Resource resource, String origin, boolean rightsConfirmed) {
+
+        static Managed from(ManagedResource managed) {
+            return new Managed(Resource.from(managed.summary()), managed.origin().name(), managed.distributionRightsConfirmed());
+        }
+    }
+
     /** FR-042, FR-049: for example {@code {"amount": 5000, "currency": "UGX"}}. */
     public record Price(BigDecimal amount, String currency) {
 
@@ -117,13 +129,13 @@ final class ContentJson {
     }
 
     /**
-     * Permission to open a resource: where its video or file is. A storage adapter will turn the key into a
-     * short-lived signed URL once file storage is built (SRS 9.3; docs/assumptions.md, "Storage and streaming").
+     * Permission to open a resource: where its video or file is, and {@code url}, a short-lived signed link to it
+     * in file storage (SRS 9.3, A-37).
      */
-    public record Delivery(String type, String id, String storageKey, boolean downloadAllowed) {
+    public record Delivery(String type, String id, String storageKey, boolean downloadAllowed, String url) {
     }
 
-    /** FR-043: where a premium guide's free sample is. */
-    public record Preview(String storageKey) {
+    /** FR-043: where a premium guide's free sample is, with a short-lived signed link to it (A-37). */
+    public record Preview(String storageKey, String url) {
     }
 }

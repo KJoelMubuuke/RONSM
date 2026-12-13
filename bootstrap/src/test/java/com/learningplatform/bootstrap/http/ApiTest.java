@@ -45,6 +45,17 @@ abstract class ApiTest {
         properties.add("spring.datasource.password", DATABASE::getPassword);
     }
 
+    /** A made-up store: the tests check the signed links the API gives, and never send a file. */
+    static final String STORAGE = "https://storage.test/ronsm-test/";
+
+    @DynamicPropertySource
+    static void fileStorage(DynamicPropertyRegistry properties) {
+        properties.add("platform.storage.endpoint", () -> "https://storage.test");
+        properties.add("platform.storage.bucket", () -> "ronsm-test");
+        properties.add("platform.storage.access.key", () -> "TESTACCESSKEY");
+        properties.add("platform.storage.secret.key", () -> "test-secret-key");
+    }
+
     @Value("${local.server.port}")
     int port;
 

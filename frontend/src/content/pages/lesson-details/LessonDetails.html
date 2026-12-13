@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -201,39 +201,24 @@
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
-    <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="hover:text-primary">Lessons</a><span>/</span><span class="text-primary font-label">Refraction of Light Through Prisms</span>
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
+    <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="hover:text-primary">Lessons</a><span>/</span><span class="text-primary font-label" data-lesson="crumb"></span>
   </nav>
-  <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
-    <div class="lg:col-span-2 bg-surface-card border border-outline-subtle rounded-lg overflow-hidden">
-      <div class="relative aspect-video bg-primary/10">
-        <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-        <div class="absolute inset-0 bg-on-surface/60 flex flex-col items-center justify-center p-gutter-lg text-center text-on-primary gap-gutter-sm">
-          <span class="material-symbols-outlined text-[40px]" aria-hidden="true">lock</span>
-          <h2 class="font-headline text-headline-md">Premium Lesson Preview</h2>
-          <p class="font-body text-body-md max-w-md">Unlock full HD playback, worked examples, and downloadable prism ray diagrams.</p>
-          <a href="../../../content/pages/premium-guide-details/PremiumGuideDetails.html" class="mt-2 inline-flex items-center justify-center min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg">Unlock Access • UGX 10,000</a>
-        </div>
-      </div>
-      <div class="p-gutter-lg flex flex-col gap-gutter-md">
-        <div class="flex flex-wrap items-center gap-gutter-sm">
-          <span class="px-2 py-0.5 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm">Physics • S4</span>
-          <span class="px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm">PREMIUM</span>
-          <span class="font-label text-label-md text-text-muted">38 mins • Instructor: —</span>
-        </div>
-        <h1 class="font-headline text-headline-lg text-primary">Refraction of Light Through Prisms</h1>
-        <p class="font-body text-body-md text-on-surface">Covers Snell&#39;s Law, angle of minimum deviation, total internal reflection in 45°–90°–45° prisms, and UCE Physics Paper 1 &amp; 2 past questions.</p>
-      </div>
+  <div data-view="lesson" aria-live="polite" class="max-w-[840px] bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex flex-wrap items-center gap-gutter-sm">
+      <a href="../../../content/pages/subject-lessons/SubjectLessons.html" class="px-2 py-0.5 rounded-full bg-surface-blue-tint text-on-surface-blue-tint hover:underline font-label text-label-sm" data-lesson="meta"></a>
+      <span data-lesson="access"></span>
+      <span class="font-label text-label-md text-text-muted" data-lesson="duration"></span>
     </div>
-    <aside class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-fit">
-      <h2 class="font-headline text-headline-md text-primary">Related Resources</h2>
-      <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint font-label text-label-lg">Open Free Sample Lesson</a>
-      <a href="../../../content/pages/lesson-transcript/LessonTranscript.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-outline-subtle text-on-surface hover:bg-surface-blue-tint font-label text-label-lg">View Lesson Transcript</a>
-      <a href="../../../content/pages/material-details/MaterialDetails.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-outline-subtle text-on-surface hover:bg-surface-blue-tint font-label text-label-lg">UCE Physics Formula Sheet (FREE)</a>
-    </aside>
+    <h1 class="font-headline text-headline-lg text-primary" data-lesson="title"></h1>
+    <a href="../../../content/pages/topic-lessons/TopicLessons.html" class="font-label text-label-md text-secondary-blue hover:underline" data-lesson="topic" hidden></a>
+    <p class="font-body text-body-md text-on-surface" data-lesson="description"></p>
+    <p class="font-label text-label-lg text-primary" data-lesson="price" hidden></p>
+    <div class="flex flex-wrap gap-gutter-sm">
+      <button type="button" data-action="open" class="inline-flex items-center justify-center gap-2 whitespace-nowrap min-h-[44px] px-gutter-md rounded font-label text-label-lg transition-colors duration-state-change bg-primary text-on-primary hover:bg-secondary-blue"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_circle</span>Watch lesson</button>
+    </div>
+    <div data-part="viewer" aria-live="polite" hidden></div>
   </div>
-
         </div>
       </main>
     </div>
@@ -241,4 +226,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

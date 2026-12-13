@@ -131,6 +131,8 @@ Notes, so the record is complete:
 - **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test: 511, the 496 of the last full
   run and the 15 curriculum HTTP tests, which have no parameterized rows. The catalogue below counts test
   methods (481).
+- **The count today.** After the content management view and the file storage slices (12 December 2026), the
+  full run in GitHub Actions counts 533 tests, 0 failures.
 
 ## The web screens (frontend)
 
@@ -149,6 +151,24 @@ code existed; green is the run after.
 | Profile choices: the adapter and use cases (FR-005, FR-006) | 8 of 99 fail: the four adapter methods, the exact-methods rule, the three use cases | 99 tests, 0 failures |
 | Profile setup and Edit Profile list the curriculum's classes | the screen test file fails to load: no export `bindProfileSetup` | 103 tests, 0 failures, once the setup form also posts (the architecture rule caught it) |
 | Curriculum module: Subject and Topic Management | the three new test files fail: `ERR_MODULE_NOT_FOUND` for `src/curriculum/…` | 122 tests, 0 failures |
+| Content adapter: lessons and the curriculum's names | the new test file fails: `ERR_MODULE_NOT_FOUND` for `src/content/infrastructure/content-api.js` | 130 tests, 0 failures |
+| Lesson catalogue use case (FR-010 to FR-012, FR-020) | the new test file fails: `ERR_MODULE_NOT_FOUND` for `src/content/application/catalogue.js` | 140 tests, 0 failures |
+| Lessons Catalogue and Lesson Details screens | the new test file fails: `ERR_MODULE_NOT_FOUND` for `src/content/ui/content-screens.js` | 152 tests, 0 failures |
+| The lesson's breadcrumb sits above its panel | written after the live check found it empty: 1 of 12 fails, expected `Refraction`, got `''` | 152 tests, 0 failures |
+| Student content screens: materials, papers, guides, the by-subject pages and the details pages | each slice's tests were committed failing before its code (the `test(content)` commits of 12 December 2026) | 194 tests, 0 failures |
+| Open, Watch, Download and Preview buttons (FR-013, FR-024, FR-025, FR-034, FR-035, FR-043) | 8 fail: three adapter requests, the exact-methods rule, two details-page rules, and two new test files fail to load | 209 tests, 0 failures |
+| Download saves the file under the resource's title | 5 fail: two button tests, two file-name tests, and the saver's test file fails to load | 213 tests, 0 failures |
+| Add Academic Material: adapter, upload to storage, use case and form (FR-027, FR-049, SRS 9.3) | 8 fail: four adapter requests, the exact-methods rule, and three new test files fail to load | 230 tests, 0 failures |
+| Add Lesson, Add Question Paper and Add Premium Guide: use cases, the video's length, one binder for every Add form | 12 fail: the new and changed use-case tests, and two new test files fail to load | 243 tests, 0 failures |
+| The Add Lesson form asks for a topic | 1 fails: expected `Choose a topic`, got `No topic` | 244 tests, 0 failures |
+| A late answer to an earlier choice is ignored; a chosen paper that is still offered stays chosen | written after the live check linked no paper: 2 fail, a stale choice kept and a late list shown | 246 tests, 0 failures |
+| Review screens: the queue, reviewing and publishing one item, requesting changes (SRS 14.1, 16.1, 16.2, FR-019, FR-038, FR-049) | 11 fail: seven adapter requests, the exact-methods rule, the catalogue's describe, and two new test files fail to load | 274 tests, 0 failures |
+| The hidden attribute hides on every screen | written after the live check found the Request Changes form still showing: the new test fails, no style added | 276 tests, 0 failures |
+| Published Content and Archived Content: feature, stop featuring and archive (SRS 4.3, 6.10, FR-047, FR-057) | 3 adapter tests fail (two requests and the exact-methods rule), 4 use-case tests fail, and the screens' test file fails to load | 292 tests, 0 failures |
+
+Until 12 December 2026 the test command also counted the two helper files, `test/dom.js` and `test/fakes.js`,
+as passing tests once each existed, so each green figure up to 152 is at most two too high. From the
+student content screens row on, only real tests are counted.
 
 A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
 Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,
@@ -163,6 +183,20 @@ It passed 22 of 22 checks:
   choices come back ticked; Edit Profile shows and changes the class; Subject Management sends a student away.
 
 The only browser errors were the missing favicon and the intended 409 for the duplicate subject.
+
+A third live check covered the lesson screens, with lessons published through the API on a fresh PostgreSQL:
+three published (two in S4 Physics, one free and one premium, and one in S3 Biology) and one draft. It passed
+18 of 18 checks:
+- **Lessons Catalogue**: it starts at the student's class (S4) and lists only that class's published lessons, never
+  the draft; the cards show subject, class, duration, topic, FREE or PREMIUM, and the price; All classes, Biology
+  (with its topics), Premium only, a keyword and a keyword with no match each list the right lessons, without
+  reloading the page.
+- **Lesson Details**: View Lesson opens the lesson's page with its details and price; an unknown lesson says it is
+  not available; a visitor who is not signed in is sent to sign in.
+
+The first run failed one check, an empty breadcrumb: the unit test had put the breadcrumb inside the lesson's panel,
+unlike the page. The test was corrected first (red), then the screen. The only browser error left was the intended
+404 for the unknown lesson.
 
 ## Test catalogue
 

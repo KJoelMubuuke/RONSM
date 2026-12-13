@@ -10,13 +10,18 @@
 #   PLATFORM_SETUP_ADMINISTRATOR_CONTACT   the first administrator, created once (A-12)
 #   PLATFORM_SETUP_ADMINISTRATOR_PASSWORD
 #   PORT                                   set by the host; 8080 when absent
+#   PLATFORM_STORAGE_ENDPOINT              file storage (A-37): https://<account>.r2.cloudflarestorage.com
+#   PLATFORM_STORAGE_BUCKET                the R2 bucket, such as ronsm-content
+#   PLATFORM_STORAGE_ACCESS_KEY            an R2 API token's access key id
+#   PLATFORM_STORAGE_SECRET_KEY            and its secret; without these four, files answer 503
 
 # 1. Build: Maven and the full JDK, used only to produce the jar.
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /build
 COPY . .
 # The tests need Docker to start their own PostgreSQL, which a build container does not have, so
-# they run on the developer's machine before a push. maven.test.skip also skips compiling them.
+# they run in GitHub Actions on every push (.github/workflows/tests.yml). maven.test.skip also skips
+# compiling them.
 RUN mvn --batch-mode --no-transfer-progress -Dmaven.test.skip=true --projects bootstrap --also-make package \
  && cp bootstrap/target/bootstrap-*.jar app.jar
 
