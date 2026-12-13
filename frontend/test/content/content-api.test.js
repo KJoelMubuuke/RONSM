@@ -24,6 +24,8 @@ const requests = [
   ['confirmRights', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/confirm-rights']],
   ['publish', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/publish']],
   ['requestChanges', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/request-changes']],
+  ['archive', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/archive']],
+  ['setFeatured', ['lessons', 'l/1', true], ['put', '/api/content/lessons/l%2F1/featured', { featured: true }]],
   ['levels', [], ['get', '/api/curriculum/levels']],
   ['subjects', [], ['get', '/api/curriculum/subjects']],
   ['topicsOf', ['s/1'], ['get', '/api/curriculum/subjects/s%2F1/topics']],
