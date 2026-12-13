@@ -48,6 +48,10 @@ export function createContentApi(http) {
     publish: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/publish`),
     /** FR-019: back to its creator as a draft */
     requestChanges: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/request-changes`),
+    /** SRS 4.3, FR-047: out of the catalogue for good; those who bought it keep it (A-18) */
+    archive: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/archive`),
+    /** FR-057: highlighted on the home screen, or no longer */
+    setFeatured: (kind, id, featured) => http.put(`/api/content/${kind}/${encode(id)}/featured`, { featured }),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),
