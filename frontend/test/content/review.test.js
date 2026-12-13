@@ -109,3 +109,54 @@ test('FR-019: changes are requested by sending the submission back to its creato
 
   assert.deepEqual(asked(), [['requestChanges', 'lessons', 'l']]);
 });
+
+// ---- Published and archived content (SRS 4.3, 6.10, FR-047, FR-057) ----
+
+const managed = (type, id, changes) => ({ resource: resource(type, id, changes), origin: 'ORIGINAL', rightsConfirmed: true });
+
+test('SRS 6.10: the published list holds every published item, with the day it was published and whether it is featured', async () => {
+  const { review: use, asked } = review({
+    managed: [
+      managed('LESSON', 'l', { status: 'PUBLISHED', publishedAt: '2026-12-10T08:00:00Z', featured: true, durationSeconds: 600 }),
+      managed('QUESTION_PAPER', 'p', { status: 'PUBLISHED', publishedAt: '2026-12-09T08:00:00Z', featured: false }),
+    ],
+  });
+
+  const items = await use.published();
+
+  assert.deepEqual(asked(), [['managed', { status: 'PUBLISHED' }]]);
+  assert.deepEqual(items.map(({ id, kind, typeLabel, statusLabel, published, featured }) => ({ id, kind, typeLabel, statusLabel, published, featured })), [
+    { id: 'l', kind: 'lessons', typeLabel: 'Recorded lesson', statusLabel: 'Published', published: '10 Dec 2026', featured: true },
+    { id: 'p', kind: 'question-papers', typeLabel: 'Question paper', statusLabel: 'Published', published: '09 Dec 2026', featured: false },
+  ]);
+});
+
+test('SRS 4.3: the archived list holds every archived item, with the day it was archived', async () => {
+  // an archived item is read-only, so it last changed when it was archived
+  const { review: use, asked } = review({
+    managed: [managed('ACADEMIC_MATERIAL', 'm', { status: 'ARCHIVED', publishedAt: '2026-11-02T08:00:00Z', updatedAt: '2026-12-11T15:00:00Z' })],
+  });
+
+  const [item] = await use.archived();
+
+  assert.deepEqual(asked(), [['managed', { status: 'ARCHIVED' }]]);
+  assert.deepEqual({ kind: item.kind, statusLabel: item.statusLabel, archived: item.archived, level: item.level, subject: item.subject },
+    { kind: 'materials', statusLabel: 'Archived', archived: '11 Dec 2026', level: 'S4', subject: 'Physics' });
+});
+
+test('FR-057: an item is featured on the home screen, or no longer', async () => {
+  const { review: use, asked } = review();
+
+  await use.setFeatured({ kind: 'lessons', id: 'l' }, true);
+  await use.setFeatured({ kind: 'premium-guides', id: 'g' }, false);
+
+  assert.deepEqual(asked(), [['setFeatured', 'lessons', 'l', true], ['setFeatured', 'premium-guides', 'g', false]]);
+});
+
+test('SRS 4.3, FR-047: an item is archived', async () => {
+  const { review: use, asked } = review();
+
+  await use.archive({ kind: 'question-papers', id: 'p' });
+
+  assert.deepEqual(asked(), [['archive', 'question-papers', 'p']]);
+});
