@@ -10,7 +10,7 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
 
 - **Plain Java 21 + Maven**, organised as a **modular monolith** following **DDD**, **Clean Architecture**,
   **SOLID** and the **component principles**.
-- **Built test-first (TDD).** 459 tests: the business rules run in seconds, 35 HTTP tests start the real
+- **Built test-first (TDD).** 496 tests: the business rules run in seconds, 67 HTTP tests start the real
   server, and the storage tests run against a real PostgreSQL. See [docs/TDD.md](docs/TDD.md).
 - **REST API on Spring Boot 4.1**, in two outer modules only (`rest-api`, `bootstrap`). The business modules
   stay plain Java.
@@ -18,7 +18,7 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
   (SRS 7.3). The business rules only see interfaces (ports), so they run in memory in their own tests.
 - **One transaction per HTTP request**: a request that fails part-way keeps none of its changes.
 - **Web screens** in [frontend/](frontend/README.md): the 70 screens of the approved Stitch design, one folder per
-  module, built test-first with the same layers (89 tests, `node --test`). The account screens call the API; the
+  module, built test-first with the same layers (92 tests, `node --test`). The account screens call the API; the
   others show the design until their modules get endpoints.
 
 ## Quick start
@@ -98,7 +98,7 @@ commerce        purchases, payment verification, transaction history, refunds, s
 learning        viewing history, resume position, completion, saved items, dashboard
 support         guide-error reports, payment problems, feedback
 notifications   inbox, push, promotional opt-in, announcements
-rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts so far)
+rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts and content so far)
 bootstrap       wires everything together (Platform) and starts the server; end-to-end, HTTP and architecture tests
 frontend        the web screens (not a Maven module): see frontend/README.md
 ```
@@ -160,7 +160,7 @@ SeededCurriculum curriculum = CurriculumSeed.ugandaSecondary(platform.curriculum
 
 These are outside this stage by design. Each has an interface ready:
 
-- REST endpoints for the modules after accounts, and the screens that use them (they show the design until then)
+- REST endpoints for the modules after accounts and content, and the screens that use them (they show the design until then)
 - real payment providers (`PaymentGateway`)
 - file and video storage (`StorageReference`)
 - Firebase push (`PushSender`)
