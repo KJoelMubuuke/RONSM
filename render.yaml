@@ -1,0 +1,40 @@
+# Render Blueprint for the REST API (the Dockerfile at the repository root). In Render: New > Blueprint > this
+# repository. Render then asks only for the values marked "sync: false"; they are kept by Render, never in this file.
+services:
+  - type: web
+    name: ronsm-api # frontend/vercel.json sends /api to https://ronsm-api.onrender.com
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: main
+    region: frankfurt
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # PostgreSQL (Neon, direct connection): jdbc:postgresql://<host>/<database>?sslmode=require
+      - key: SPRING_DATASOURCE_URL
+        sync: false
+      - key: SPRING_DATASOURCE_USERNAME
+        sync: false
+      - key: SPRING_DATASOURCE_PASSWORD
+        sync: false
+      # few connections, closed when idle, so the free database can sleep
+      - key: SPRING_DATASOURCE_HIKARI_MINIMUMIDLE
+        value: "0"
+      - key: SPRING_DATASOURCE_HIKARI_IDLETIMEOUT
+        value: "60000"
+      - key: SPRING_DATASOURCE_HIKARI_MAXIMUMPOOLSIZE
+        value: "3"
+      # the first administrator, created once (A-12)
+      - key: PLATFORM_SETUP_ADMINISTRATOR_CONTACT
+        sync: false
+      - key: PLATFORM_SETUP_ADMINISTRATOR_PASSWORD
+        sync: false
+      # file storage, Cloudflare R2 (A-37): https://<account id>.r2.cloudflarestorage.com
+      - key: PLATFORM_STORAGE_ENDPOINT
+        sync: false
+      - key: PLATFORM_STORAGE_BUCKET
+        value: ronsm-content
+      - key: PLATFORM_STORAGE_ACCESS_KEY
+        sync: false
+      - key: PLATFORM_STORAGE_SECRET_KEY
+        sync: false
