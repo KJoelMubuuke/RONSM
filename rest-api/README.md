@@ -4,7 +4,7 @@ The HTTP adapter for the Flutter app and the admin dashboard (SRS 9, 15). Each c
 JSON, checks that the required fields are there, calls one use-case service and returns JSON. The business
 rules stay in the modules; this module only translates between HTTP and the use cases.
 
-Accounts and content are done. The other modules' endpoints come next.
+Accounts, curriculum and content are done. The other modules' endpoints come next.
 
 ## Endpoints
 
@@ -26,6 +26,25 @@ Bodies are JSON. After signing in, send the token on every request as `Authoriza
 | `DELETE /api/me` | signed in | | 202; the account closes at once | FR-008, A-11 |
 | `GET /api/admin/deletion-requests` | administrator | | 200, a list of profiles | FR-008 |
 | `PUT /api/admin/users/{userId}/role` | administrator | `{role}` | 204 | FR-009 |
+
+### Curriculum
+
+Anyone may read the curriculum (assumption A-36). Only administrators change it, and every change is audited.
+Creating something answers 201 `{id}`.
+
+| Method and path | Who | Body | Success | SRS |
+|---|---|---|---|---|
+| `GET /api/curriculum/levels` | anyone | | 200 `[{id, code, name, stage}]`, by code | SRS 5.1, FR-005 |
+| `POST /api/curriculum/levels` | administrator | `{code, name, stage}` | 201; 409 for a code already in use | FR-027, SRS 6.10 |
+| `PUT /api/curriculum/levels/{levelId}` | administrator | `{code, name, stage}` | 204 | FR-027 |
+| `GET /api/curriculum/subjects` | anyone | | 200 `[{id, name}]`, by name | SRS 5.2, FR-006 |
+| `POST /api/curriculum/subjects` | administrator | `{name}` | 201; 409 for a name already in use, ignoring case | FR-027 |
+| `PUT /api/curriculum/subjects/{subjectId}` | administrator | `{name}` | 204 | FR-027 |
+| `GET /api/curriculum/subjects/{subjectId}/topics` | anyone | | 200 `[{id, subjectId, name}]`, by name; 404 for an unknown subject | SRS 5.3 |
+| `POST /api/curriculum/subjects/{subjectId}/topics` | administrator | `{name}` | 201; 404 for an unknown subject; 409 for a name the subject already has | FR-027 |
+| `PUT /api/curriculum/topics/{topicId}` | administrator | `{name}` | 204 | FR-027 |
+
+`stage` is `LOWER_SECONDARY` or `UPPER_SECONDARY` (SRS 1.4).
 
 ### Content
 

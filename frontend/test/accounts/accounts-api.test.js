@@ -1,15 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createAccountsApi } from '../../src/accounts/infrastructure/accounts-api.js';
-
-function recordingHttp() {
-  const calls = [];
-  const http = {};
-  for (const method of ['get', 'post', 'put', 'delete']) {
-    http[method] = async (path, body) => { calls.push(body === undefined ? [method, path] : [method, path, body]); return 'answer'; };
-  }
-  return { http, calls };
-}
+import { recordingHttp } from '../fakes.js';
 
 // Each port method and the request it makes: the endpoints in rest-api/README.md.
 const requests = [
@@ -24,6 +16,10 @@ const requests = [
   ['requestAccountDeletion', [], ['delete', '/api/me']],
   ['deletionRequests', [], ['get', '/api/admin/deletion-requests']],
   ['assignRole', ['u/1', 'ADMINISTRATOR'], ['put', '/api/admin/users/u%2F1/role', { role: 'ADMINISTRATOR' }]],
+  ['levels', [], ['get', '/api/curriculum/levels']],
+  ['subjects', [], ['get', '/api/curriculum/subjects']],
+  ['selectEducationLevel', ['l-4'], ['put', '/api/me/education-level', { educationLevelId: 'l-4' }]],
+  ['selectPreferredSubjects', [['s-1', 's-2']], ['put', '/api/me/preferred-subjects', { subjectIds: ['s-1', 's-2'] }]],
 ];
 
 for (const [method, args, request] of requests) {

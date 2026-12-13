@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -127,13 +127,12 @@
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
           
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex items-center justify-between"><h1 class="font-headline text-headline-xl text-primary">Subject Management (S1–S6)</h1><a href="../../../curriculum/pages/admin-topics/TopicManagement.html" class="min-h-[44px] px-gutter-md inline-flex items-center rounded bg-primary text-on-primary font-label text-label-lg">Manage Topics</a></div>
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex justify-between items-center"><div><h2 class="font-title text-title-md text-primary">Mathematics</h2><p class="text-body-sm text-text-muted">Levels S1–S6 • 24 Topics</p></div><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Active</span></div>
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex justify-between items-center"><div><h2 class="font-title text-title-md text-primary">Physics</h2><p class="text-body-sm text-text-muted">Levels S1–S6 • 19 Topics</p></div><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Active</span></div>
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex justify-between items-center"><div><h2 class="font-title text-title-md text-primary">Chemistry</h2><p class="text-body-sm text-text-muted">Levels S1–S6 • 21 Topics</p></div><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Active</span></div>
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex justify-between items-center"><div><h2 class="font-title text-title-md text-primary">Biology</h2><p class="text-body-sm text-text-muted">Levels S1–S6 • 22 Topics</p></div><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Active</span></div>
-  </div>
+  <div class="flex items-center justify-between"><h1 class="font-headline text-headline-xl text-primary">Subject Management (S1–S6)</h1><a href="../../../curriculum/pages/admin-topics/TopicManagement.html" class="min-h-[44px] px-gutter-md inline-flex items-center rounded bg-primary text-on-primary font-label text-label-lg">Manage Topics</a></div>
+  <form data-form="add-subject" method="post" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col sm:flex-row sm:items-end gap-gutter-sm">
+    <div class="flex-1"><label for="subject-name" class="font-label text-label-lg block mb-1">New subject</label><input id="subject-name" name="name" type="text" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3"></div>
+    <button type="submit" class="min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg">Add Subject</button>
+  </form>
+  <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md" data-list="subjects"></div>
 
         </div>
       </main>
@@ -142,4 +141,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../curriculum/ui/curriculum.js"></script>
 </body></html>

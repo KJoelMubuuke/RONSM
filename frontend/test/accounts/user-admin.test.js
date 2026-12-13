@@ -1,17 +1,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createUserAdmin } from '../../src/accounts/application/user-admin.js';
-import { fakeAccountsApi } from '../fakes.js';
+import { fakeApi } from '../fakes.js';
 
 test('FR-008: lists the accounts waiting to be deleted', async () => {
   const waiting = [{ userId: 'u-9', contact: 'old@student.ug', status: 'DELETION_REQUESTED' }];
-  const { api } = fakeAccountsApi({ deletionRequests: waiting });
+  const { api } = fakeApi({ deletionRequests: waiting });
 
   assert.deepEqual(await createUserAdmin({ api }).deletionRequests(), waiting);
 });
 
 test('FR-009: gives a user a role', async () => {
-  const { api, calls } = fakeAccountsApi();
+  const { api, calls } = fakeApi();
 
   await createUserAdmin({ api }).assignRole(' 6f1c2a10-0000-4000-8000-000000000001 ', 'CONTENT_CREATOR');
 

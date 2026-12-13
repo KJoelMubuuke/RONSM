@@ -95,6 +95,7 @@ result once it did. The last row is the final run of every module together from 
 | content | `describe`: what one user may see of one resource (drafts stay invisible; archived work only for buyers) | compile error: cannot find symbol `describe(Actor, ResourceRef)` | green with the module (103 content tests in the final run) |
 | rest-api | Content over HTTP: authoring, publication, access, catalogue | 30 of 31 failed: 404 (see note) | 31 HTTP tests and 9 architecture rules, 0 failures |
 | rest-api | Health check for the host and an uptime monitor | 1 of 1 failed: `expected: <200> but was: <404>` | 1 HTTP test, 9 architecture rules and 16 sign-in tests, 0 failures |
+| rest-api | The curriculum over HTTP: anyone reads levels, subjects and topics; administrators change them | 15 of 15 failed: 12 on a 404 status, 2 on a 404 whose message ("No static resource") showed the route was missing, 1 on `expected: <true>` | 15 HTTP tests, 9 architecture and 5 dependency rules, 9 profile tests, 0 failures |
 | **all** | `mvn test` from a clean copy of the project | | **496 tests, 0 failures, 0 errors** |
 
 Notes, so the record is complete:
@@ -127,8 +128,9 @@ Notes, so the record is complete:
 - **A live check.** After the last slice, the jar was started twice on a fresh PostgreSQL. The first start
   created the administrator and seeded the curriculum, the second found them and changed nothing, and a session
   token from before the restart was still valid.
-- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test (496). The catalogue
-  below counts test methods (466).
+- **Two counts.** Maven counts every row of a `@ParameterizedTest` as its own test: 511, the 496 of the last full
+  run and the 15 curriculum HTTP tests, which have no parameterized rows. The catalogue below counts test
+  methods (481).
 
 ## The web screens (frontend)
 
@@ -144,17 +146,29 @@ code existed; green is the run after.
 | Roles shown in words | 1 fails: expected `Content creator`, got `CONTENT_CREATOR` | 88 tests, 0 failures |
 | Account forms use POST | written after a live check showed the risk; failed on the forms without `method` until they got it | 89 tests, 0 failures |
 | Vercel serves the screens as `server.js` does | the new test file fails: `ENOENT` for `vercel.json` | 92 tests, 0 failures |
+| Profile choices: the adapter and use cases (FR-005, FR-006) | 8 of 99 fail: the four adapter methods, the exact-methods rule, the three use cases | 99 tests, 0 failures |
+| Profile setup and Edit Profile list the curriculum's classes | the screen test file fails to load: no export `bindProfileSetup` | 103 tests, 0 failures, once the setup form also posts (the architecture rule caught it) |
+| Curriculum module: Subject and Topic Management | the three new test files fail: `ERR_MODULE_NOT_FOUND` for `src/curriculum/…` | 122 tests, 0 failures |
 
 A live check followed, in headless Chrome against the REST API on PostgreSQL. It covered register, My
 Account, editing the name, sign out, a refused and an accepted sign-in, keeping a student off staff screens,
 staff sign-in, a role change taking effect, account deletion with its confirmation, and the administrators'
 deletion list. The only browser error was a missing favicon.
 
+A second live check covered the curriculum slice, in headless Chrome against the REST API on a fresh PostgreSQL.
+It passed 22 of 22 checks:
+- **Administrator**: the seeded subjects are listed; adding, renaming and cancelling a rename work; a duplicate
+  name is refused with its reason; topics are added to Physics and renamed.
+- **Student**: profile setup lists the six classes and every subject; it asks for a class first; the saved
+  choices come back ticked; Edit Profile shows and changes the class; Subject Management sends a student away.
+
+The only browser errors were the missing favicon and the intended 409 for the duplicate subject.
+
 ## Test catalogue
 
 Generated from the test sources. Each line is one test method; brackets hold the SRS section,
 requirement (FR-…) or assumption (A-…) it checks, where one is noted.
-<!-- generated from the test sources: 466 test methods -->
+<!-- generated from the test sources: 481 test methods -->
 
 ### shared-kernel (8 tests)
 
@@ -627,7 +641,7 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Only new content alerts are promotional (SRS 6.9, A-33)
 - A stored notification is restored with its read time
 
-### bootstrap (161 tests)
+### bootstrap (176 tests)
 
 
 **[AccountJourneyTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/AccountJourneyTest.java)** (3)
@@ -712,6 +726,26 @@ requirement (FR-…) or assumption (A-…) it checks, where one is noted.
 - Making a resource premium needs a price
 - An unknown currency is a bad request
 - Every publication step is audited (SRS 7.3, 17.2)
+
+**[CurriculumApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/CurriculumApiTest.java)** (15)
+
+- *Reading* (A-36)
+  - Anyone sees the six secondary levels in order (SRS 5.1, A-01, A-05)
+  - Anyone sees the four science subjects (SRS 5.2, A-01)
+  - The topics of a subject are listed by name (SRS 5.3)
+  - The topics of an unknown subject are not found
+- *Changing* (FR-027, SRS 6.10)
+  - An administrator adds an education level (SRS 5.1 "configurable")
+  - An administrator edits an education level
+  - A level code can be used only once (A-02)
+  - An unknown stage is rejected by name
+  - An administrator adds and renames a subject (SRS 21.6)
+  - Subject names are unique ignoring case (A-03)
+  - An administrator adds and renames a topic (SRS 5.3)
+  - A topic needs an existing subject
+  - A missing name is rejected by name
+  - Only administrators change the curriculum (FR-009)
+  - Curriculum changes are audited (SRS 7.3, 17.2)
 
 **[DatabaseApiTest](../bootstrap/src/test/java/com/learningplatform/bootstrap/http/DatabaseApiTest.java)** (3)
 

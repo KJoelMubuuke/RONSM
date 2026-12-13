@@ -14,5 +14,9 @@ export function createAccountsApi(http) {
     requestAccountDeletion: () => http.delete('/api/me'),
     deletionRequests: () => http.get('/api/admin/deletion-requests'),
     assignRole: (userId, role) => http.put(`/api/admin/users/${encodeURIComponent(userId)}/role`, { role }),
+    levels: () => http.get('/api/curriculum/levels'),
+    subjects: () => http.get('/api/curriculum/subjects'),
+    selectEducationLevel: educationLevelId => http.put('/api/me/education-level', { educationLevelId }),
+    selectPreferredSubjects: subjectIds => http.put('/api/me/preferred-subjects', { subjectIds }),
   };
 }

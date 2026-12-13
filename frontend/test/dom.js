@@ -10,6 +10,7 @@ class FakeElement {
     this.textContent = '';
     this.value = attributes.value ?? '';
     this.disabled = false;
+    this.checked = 'checked' in attributes;
     this.hidden = 'hidden' in attributes;
     this.className = attributes.class ?? '';
     this.append(...children);
