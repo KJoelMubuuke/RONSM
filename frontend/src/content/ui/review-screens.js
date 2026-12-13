@@ -1,6 +1,7 @@
-// Screen binders: reviewing content (SRS 6.10, 14.1, 16.1, 16.2, FR-019, FR-038, FR-049). The queue lists what waits
-// for review and what waits to be published; the review page shows one item with its checklist and the steps its
-// status allows; the request-changes page sends a submission back to its creator as a draft.
+// Screen binders: reviewing and publishing content (SRS 4.3, 6.10, 14.1, 16.1, 16.2, FR-019, FR-038, FR-047, FR-049,
+// FR-057). The queue lists what waits for review and what waits to be published; the review page shows one item with
+// its checklist and the steps its status allows; the request-changes page sends a submission back to its creator as a
+// draft. The published list features items or archives them; the archived list shows what was withdrawn.
 import { onSubmit, showMessage } from '../../shared/ui/forms.js';
 import { address, element, found, accessBadge, link, notAvailable, say, slots, write, writeAccess } from './content-elements.js';
 
@@ -146,4 +147,110 @@ export async function bindRequestChanges(view, { review, kind, id, document }) {
     form.querySelector('[type=submit]').hidden = true;
     showMessage(form, `“${item.title}” went back to its creator as a draft.`, document, 'success');
   }, document);
+}
+
+/** A small rounded label. */
+const pill = (document, text, colours) => element(document, 'span', `inline-flex px-2 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ${colours}`, text);
+
+function rowButton(document, text, colours) {
+  const button = element(document, 'button', `inline-flex items-center justify-center min-h-[40px] px-gutter-md rounded border font-label text-label-md whitespace-nowrap disabled:opacity-50 ${colours}`, text);
+  button.setAttribute('type', 'button');
+  return button;
+}
+
+/** One row: the item and its kind, class and subject, the day it was published, whether it is featured, and its steps. */
+function publishedRow(document, item, { feature, archive }) {
+  const title = element(document, 'a', 'font-label text-label-lg text-primary hover:underline', item.title);
+  link(title, reviewAddress(item));
+  const status = element(document, 'div', 'flex flex-wrap gap-1');
+  status.append(pill(document, item.statusLabel, 'bg-surface-green text-primary-green'));
+  if (item.featured) status.append(pill(document, 'Featured', 'bg-surface-blue-tint text-secondary-blue'));
+  const featuring = rowButton(document, item.featured ? 'Stop featuring' : 'Feature', 'border-outline-subtle text-primary hover:bg-surface');
+  const archiving = rowButton(document, 'Archive', 'border-outline-subtle text-error hover:bg-surface-exit');
+  const buttons = [featuring, archiving];
+  featuring.addEventListener('click', () => feature(item, buttons));
+  archiving.addEventListener('click', () => archive(item, buttons));
+  const actions = element(document, 'div', 'flex flex-wrap gap-gutter-sm');
+  actions.append(...buttons);
+  const row = element(document, 'tr', 'border-t border-outline-subtle');
+  row.append(
+    cell(document, title, element(document, 'span', 'block font-body text-body-sm text-text-muted', item.typeLabel)),
+    cell(document, element(document, 'span', 'font-body text-body-md', placeOf(item))),
+    cell(document, element(document, 'span', 'font-body text-body-sm text-text-muted whitespace-nowrap', item.published)),
+    cell(document, status),
+    cell(document, actions));
+  return row;
+}
+
+/**
+ * SRS 6.10, FR-057: what students can find now; each item can be featured on the home screen, or no longer.
+ * SRS 4.3, FR-047: or archived, after the administrator confirms, because it cannot be undone. Gives a promise for the
+ * filled list.
+ */
+export async function bindPublishedContent(view, { review, document, confirm }) {
+  const list = view.querySelector('[data-list=published]');
+
+  async function show() {
+    let items;
+    try {
+      items = await review.published();
+    } catch (error) {
+      list.replaceChildren(lineRow(document, error.message, 'text-error'));
+      return;
+    }
+    list.replaceChildren(...(items.length ? items.map(item => publishedRow(document, item, steps)) : [lineRow(document, 'Nothing is published yet.')]));
+  }
+
+  /** Runs one step with the row's buttons disabled, then shows the list again with what changed. */
+  async function run(buttons, step, done) {
+    for (const button of buttons) button.disabled = true;
+    try {
+      await step();
+    } catch (error) {
+      for (const button of buttons) button.disabled = false;
+      showMessage(view, error.message, document);
+      return;
+    }
+    await show();
+    showMessage(view, done, document, 'success');
+  }
+
+  const steps = {
+    feature: (item, buttons) => run(buttons, () => review.setFeatured(item, !item.featured),
+      item.featured ? `“${item.title}” is no longer featured.` : `“${item.title}” is featured on the home screen.`),
+    archive: (item, buttons) => {
+      if (!confirm(`Archive “${item.title}”? Students can no longer find or open it, except those who bought it. It cannot be published again.`)) return undefined;
+      return run(buttons, () => review.archive(item), `“${item.title}” is archived. It is listed under Archived Content.`);
+    },
+  };
+
+  await show();
+}
+
+/** One archived item: its title, kind, class and subject, and the day it was archived. */
+function archivedCard(document, item) {
+  const title = element(document, 'a', 'font-title text-title-md text-primary hover:underline', item.title);
+  link(title, reviewAddress(item));
+  const text = element(document, 'div', 'flex flex-col gap-1 min-w-0');
+  text.append(title,
+    element(document, 'p', 'font-body text-body-sm text-text-muted', [item.typeLabel, placeOf(item)].filter(Boolean).join(' • ')),
+    element(document, 'p', 'font-body text-body-sm text-text-muted', `Archived on ${item.archived}`));
+  const card = element(document, 'div', 'bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex items-center justify-between gap-gutter-md');
+  card.append(text, pill(document, item.statusLabel, 'bg-surface-neutral-tint text-on-surface-neutral-tint'));
+  return card;
+}
+
+/** SRS 4.3, FR-047: what was withdrawn; those who bought it keep it (A-18). Gives a promise for the filled list. */
+export async function bindArchivedContent(view, { review, document }) {
+  const list = view.querySelector('[data-list=archived]');
+  let items;
+  try {
+    items = await review.archived();
+  } catch (error) {
+    list.replaceChildren(element(document, 'p', 'font-body text-body-md text-error', error.message));
+    return;
+  }
+  list.replaceChildren(...(items.length
+    ? items.map(item => archivedCard(document, item))
+    : [element(document, 'p', 'font-body text-body-md text-text-muted', 'Nothing is archived.')]));
 }
