@@ -1,6 +1,7 @@
-// Use cases: reviewing and publishing content (SRS 6.10, 14.1, 16.1, 16.2, FR-019, FR-038, FR-049). Administrators
-// see what waits for review and what is approved but not yet published. They approve, confirm the distribution
-// rights and publish, or send a submission back to its creator as a draft. The API checks every step and its order.
+// Use cases: reviewing and publishing content (SRS 4.3, 6.10, 14.1, 16.1, 16.2, FR-019, FR-038, FR-047, FR-049,
+// FR-057). Administrators see what waits for review and what is approved but not yet published. They approve, confirm
+// the distribution rights and publish, or send a submission back to its creator as a draft. Published content can be
+// featured on the home screen, or archived. The API checks every step and its order.
 import { day } from './catalogue.js';
 
 const KINDS = { LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides' };
@@ -26,6 +27,8 @@ export function createReview({ api, catalogue }) {
       status: resource.status,
       statusLabel: STATUSES[resource.status] ?? resource.status,
       updated: day(resource.updatedAt),
+      published: day(resource.publishedAt),
+      featured: Boolean(resource.featured),
       source: resource.source ?? '',
       // FR-049: a premium resource is published only with a price
       needsPrice: resource.accessLevel === 'PREMIUM' && !resource.price,
@@ -42,14 +45,13 @@ export function createReview({ api, catalogue }) {
     }
   }
 
+  const listed = async status => Promise.all((await api.managed({ status })).map(managed => describe(managed.resource)));
+
   return {
     /** SRS 14.1: what waits for review, and what is approved but not yet published. */
     async queue() {
-      const [waiting, approved] = await Promise.all([api.reviewQueue(), api.managed({ status: 'APPROVED' })]);
-      return {
-        waiting: await Promise.all(waiting.map(describe)),
-        approved: await Promise.all(approved.map(managed => describe(managed.resource))),
-      };
+      const [waiting, approved] = await Promise.all([api.reviewQueue(), listed('APPROVED')]);
+      return { waiting: await Promise.all(waiting.map(describe)), approved };
     },
 
     /** SRS 6.10, 16.1: one item in any status, with its origin and whether its distribution rights are confirmed. */
@@ -83,5 +85,19 @@ export function createReview({ api, catalogue }) {
 
     /** FR-019: back to its creator as a draft. */
     requestChanges: (kind, id) => api.requestChanges(kind, id),
+
+    /** SRS 6.10: what students can find now, most recently changed first. */
+    published: () => listed('PUBLISHED'),
+
+    /** SRS 4.3: what was withdrawn. An archived item is read-only, so it last changed when it was archived. */
+    async archived() {
+      return (await listed('ARCHIVED')).map(item => ({ ...item, archived: item.updated }));
+    },
+
+    /** FR-057: highlighted on the home screen, or no longer. */
+    setFeatured: ({ kind, id }, featured) => api.setFeatured(kind, id, featured),
+
+    /** SRS 4.3, FR-047: out of the catalogue for good; those who bought it keep it (A-18). */
+    archive: ({ kind, id }) => api.archive(kind, id),
   };
 }
