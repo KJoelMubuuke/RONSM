@@ -13,6 +13,10 @@ const DETAILS = {
 
 export const detailsOf = ({ kind, id }) => (DETAILS[kind] ? address(DETAILS[kind], { id }) : null);
 
+/** SRS 7.6, 13: a copy kept on this device, or the offer to keep one. */
+export const DOWNLOAD_DETAILS = '/learning/pages/download-details/DownloadDetails.html';
+export const offlineOf = ({ kind, id }) => address(DOWNLOAD_DETAILS, { kind, id });
+
 /** A lesson is watched in the player, at the position the player finds (FR-014). */
 export const playerOf = ({ id }) => address(PLAYER, { id });
 
