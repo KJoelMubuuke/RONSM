@@ -9,9 +9,9 @@ import { createAccountsApi } from '../infrastructure/accounts-api.js';
 import { createAuthentication } from '../application/authentication.js';
 import { createProfile } from '../application/profile.js';
 import { createUserAdmin } from '../application/user-admin.js';
-import { bindSignIn, bindRegistration, bindResetRequest, bindPasswordReset } from './authentication-screens.js';
+import { bindSignIn, bindRegistration, bindResetRequest, bindPasswordReset, bindChangePassword } from './authentication-screens.js';
 import { showAccount, bindSignOut, bindDeletionRequest, bindEditProfile, bindProfileSetup } from './profile-screens.js';
-import { showDeletionRequests, bindRoleChange } from './user-admin-screens.js';
+import { showDeletionRequests, bindRoleChange, showUsers, bindUserDetails } from './user-admin-screens.js';
 import { guard } from './guard.js';
 
 const api = createAccountsApi(http);
@@ -25,6 +25,7 @@ const FORMS = {
   register: bindRegistration,
   'reset-request': bindResetRequest,
   'password-reset': bindPasswordReset,
+  'change-password': bindChangePassword,
 };
 
 async function start() {
@@ -53,6 +54,10 @@ async function start() {
     if (setup) bindProfileSetup(setup, { profile, choices, current, navigate, document });
   }
 
+  const everyone = find('[data-list=users]');
+  if (everyone) showUsers(everyone, await userAdmin.users(), document);
+  const one = find('[data-view=user]');
+  if (one) await bindUserDetails(one, { userAdmin, id: new URLSearchParams(window.location.search).get('id'), document });
   const waiting = find('[data-list=deletion-requests]');
   if (waiting) showDeletionRequests(waiting, await userAdmin.deletionRequests(), document);
   const roles = find('form[data-form=role-change]');
