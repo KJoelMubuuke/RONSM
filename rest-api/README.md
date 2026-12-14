@@ -127,6 +127,20 @@ completedAt, buyer}`. `status` is one of SRS 12.3's: `INITIATED`, `PENDING`, `CO
 `REFUNDED`. `buyer` is `{id, contact, displayName}` for administrators and `null` otherwise. Outside test mode the
 test provider answers 404.
 
+### Support
+
+Help, support requests and feedback (FR-052, FR-071, FR-072, SRS 14.1). Categories: `GUIDE_ERROR`, `PAYMENT_PROBLEM`,
+`FEEDBACK`, `GENERAL`. A request is `{id, requesterId, category, message, resource, status, submittedAt, resolution,
+resolvedAt}`; `resource` is the content path it is about, or `null`; `status` is `OPEN` or `RESOLVED`.
+
+| Endpoint | Who | Body | Answer | SRS |
+|---|---|---|---|---|
+| `POST /api/support/requests` | signed in | `{category, message, resourceKind?, resourceId?}` | 201 `{id}` | FR-052, FR-071 |
+| `GET /api/support/requests/mine` | signed in | | 200, own requests, newest first | FR-071 |
+| `GET /api/support/requests/{id}` | its author, administrator | | 200 request; 403 anyone else | FR-071 |
+| `GET /api/support/requests` | administrator | | 200, open requests, oldest first | FR-072, 14.1 |
+| `POST /api/support/requests/{id}/resolve` | administrator | `{note}` | 204; audited | FR-072, 14.1 |
+
 ### Learning
 
 What a student saved, bought, opened and completed (SRS 6.7), and what the home screen recommends (SRS 8.1).
