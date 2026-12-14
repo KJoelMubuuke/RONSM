@@ -1,6 +1,6 @@
 // Screens: sign in (student and staff), registration, forgotten password.
 import { onSubmit } from '../../shared/ui/forms.js';
-import { SCREENS, homeFor } from '../../shared/ui/screens.js';
+import { SCREENS, homeFor, signInFor } from '../../shared/ui/screens.js';
 
 /** FR-002 */
 export function bindSignIn(form, { authentication, navigate, document }) {
@@ -31,5 +31,13 @@ export function bindPasswordReset(form, { authentication, navigate, document }) 
   onSubmit(form, async ({ code, newPassword, confirmation }) => {
     await authentication.resetPassword({ code, newPassword, confirmation });
     navigate(SCREENS.studentLogin);
+  }, document);
+}
+
+/** SRS 7.3, A-40: every session ends with the change, so the user signs in again on their own sign-in page. */
+export function bindChangePassword(form, { authentication, navigate, document }) {
+  onSubmit(form, async ({ currentPassword, newPassword, confirmation }) => {
+    const role = await authentication.changePassword({ currentPassword, newPassword, confirmation });
+    navigate(signInFor(role === 'STUDENT' ? 'signed-in' : 'staff'));
   }, document);
 }
