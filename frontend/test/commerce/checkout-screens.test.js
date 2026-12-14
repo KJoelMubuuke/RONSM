@@ -1,7 +1,9 @@
 // The student's payment screens (SRS 12): confirming a purchase, following the payment, its outcome, and the history.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindPaymentProcessing, bindPurchaseConfirmation } from '../../src/commerce/ui/checkout-screens.js';
+import {
+  bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
+} from '../../src/commerce/ui/checkout-screens.js';
 import { el, fakeDocument, recordingNavigate } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
 import { receipt } from './fixtures.js';
@@ -218,4 +220,41 @@ test('a refunded payment says so; a payment that cannot be found, or a link with
   assert.equal(missing.view.text, 'This payment is not available. It may have been removed, or the link is incomplete.');
   assert.equal(incomplete.view.text, 'This payment is not available. It may have been removed, or the link is incomplete.');
   assert.deepEqual(calls, []);
+});
+
+/** As on the page: what was bought, the amount, the reference, and the ways to it and to the library. */
+function successfulScreen(checkout, purchase = 'p-1') {
+  const slot = (tag, name) => el(tag, { 'data-receipt': name });
+  const view = el('section', { 'data-view': 'successful' }, slot('span', 'noun'), slot('span', 'title'), slot('span', 'amount'),
+    slot('span', 'reference'), slot('a', 'open'), el('a', { href: '/learning/pages/my-library/MyLibrary.html' }, 'Go to My Library'));
+  const document = fakeDocument(view);
+  const { navigate, visited } = recordingNavigate();
+  const ready = bindPaymentSuccessful(view, { checkout, purchase, document, navigate });
+  return { view, ready, visited, shown: name => view.querySelector(`[data-receipt=${name}]`) };
+}
+
+test('FR-046, FR-067, SRS 12.1: a completed payment shows what was bought, the amount and the reference, and leads to it', async () => {
+  const { api: checkout, calls } = fakeCheckout({ receipt: receipt({ status: 'COMPLETED', completed: '14 Dec 2026' }) });
+  const { ready, shown } = successfulScreen(checkout);
+  await ready;
+
+  assert.deepEqual(calls, [['receipt', 'p-1']]);
+  assert.equal(shown('noun').text, 'Guide:');
+  assert.equal(shown('title').text, 'Worked answers');
+  assert.equal(shown('amount').text, 'UGX 15,000');
+  assert.equal(shown('reference').text, 'TEST-1');
+  assert.equal(shown('open').text, 'Open Guide');
+  assert.equal(shown('open').getAttribute('href'), '/content/pages/premium-guide-details/PremiumGuideDetails.html?id=g-1');
+});
+
+test('a payment that is not completed is shown on its own page, not as a success', async () => {
+  for (const [status, page] of [['PENDING', `${PROCESSING}?purchase=p-1`], ['FAILED', `${FAILED}?purchase=p-1`]]) {
+    const { ready, visited } = successfulScreen(fakeCheckout({ receipt: receipt({ status }) }).api);
+    await ready;
+
+    assert.deepEqual(visited, [page], status);
+  }
+  const missing = successfulScreen(fakeCheckout({ receipt: apiError(404) }).api);
+  await missing.ready;
+  assert.equal(missing.view.text, 'This payment is not available. It may have been removed, or the link is incomplete.');
 });
