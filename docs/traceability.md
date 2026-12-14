@@ -49,6 +49,12 @@ These tests start the real server:
 | FR-043 | `GET /api/content/premium-guides/{id}/preview` | `aGuidesFreePreviewNeedsNoPurchase`, `aGuideWithoutAPreviewHasNone` |
 | FR-048 | the premium check behind `…/open` and `…/download` (403 without a purchase) | `aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase` |
 | FR-057 | `GET /api/content/featured`, `GET /api/content/recent`, `PUT …/featured` | `featuredAndRecentlyAddedWorkIsListed` |
+| FR-044, FR-064 | `POST /api/purchases` | `PaymentApiTest.aPurchaseStartsAtThePriceShown`, `onlyStudentsBuyAndFreeResourcesAreNotSold` |
+| FR-045, FR-066, FR-067, SRS 12.1 | `POST /api/purchases/{id}/payment`, `…/check` | `aVerifiedPaymentGivesTheGuide` |
+| FR-050, FR-068 | `GET /api/purchases`, `GET /api/purchases/{id}`, `GET /api/admin/transactions`, `…/{id}` | `theHistoryHoldsTheStudentsOwnPurchasesNewestFirst`, `onlyTheBuyerOrAnAdministratorSeesAPurchase`, `administratorsSeeEveryTransactionWithItsStudent` |
+| FR-065, A-38 | `GET /api/payments/options`; the test provider at `/api/test-payments` | `mobileMoneyIsOfferedThroughTheTestProvider`, `aWayToPayThatIsNotOfferedIsRefused`, `theTestProviderSettlesOnlyItsOwnPaymentsAndOnlyOnce`, `PaymentModeTest` |
+| FR-069, A-22 | `POST /api/purchases/{id}/cancel`; declined or wrong-amount payments | `aDeclinedPaymentGivesNothing`, `aPaymentOfAnotherAmountFails`, `aStudentCancelsBeforePaying` |
+| FR-072, A-20, A-26 | `POST /api/admin/transactions/{id}/refund`; an administrator's `…/check` | `anAdministratorRecordsARefundAndTheAccessEnds`, `anAdministratorChecksAPendingPaymentAgain` |
 | SRS 7.3 | every publication step is audited | `ContentPublicationApiTest.everyPublicationStepIsAudited` |
 
 ## 6.2 Recorded lessons
