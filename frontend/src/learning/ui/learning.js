@@ -6,13 +6,17 @@ import { showMessage } from '../../shared/ui/forms.js';
 import { createLearningApi } from '../infrastructure/learning-api.js';
 import { createLibrary } from '../application/library.js';
 import { createProgress } from '../application/progress.js';
+import { createPlayer } from '../application/player.js';
 import { bindFavouriteLessons, bindMyLibrary } from './library-screens.js';
 import { bindLearningProgress } from './progress-screens.js';
+import { bindVideoLessonPlayer } from './player-screens.js';
 
 const api = createLearningApi(http);
 const library = createLibrary({ api });
 const progress = createProgress({ api });
+const player = createPlayer({ api });
 const find = selector => document.querySelector(selector);
+const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
 async function start() {
   const favourites = find('[data-view=favourites]');
@@ -21,6 +25,12 @@ async function start() {
   if (shelves) await bindMyLibrary(shelves, { library, document });
   const history = find('[data-view=progress]');
   if (history) await bindLearningProgress(history, { progress, document });
+  const watching = find('[data-view=player]');
+  if (watching) {
+    // FR-014: the place is kept when the student leaves the page, too.
+    const leaving = keep => window.addEventListener('pagehide', keep);
+    await bindVideoLessonPlayer(watching, { player, id: query.id, document, leaving });
+  }
 }
 
 start().catch(error => {

@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -200,50 +200,43 @@
       </div>
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
-        <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
+        <div data-view="player" class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
           
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
-    <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="hover:text-primary">Lessons</a><span>/</span><span class="text-primary font-label">Solving Quadratic Equations &amp; Graphs</span>
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted">
+    <a href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" class="hover:text-primary">Lessons</a><span>/</span><span data-player="crumb" class="text-primary font-label">Lesson</span>
   </nav>
   <div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter-lg">
     <div class="lg:col-span-2 flex flex-col gap-gutter-md">
-      <div class="bg-on-surface rounded-lg overflow-hidden border border-outline-subtle">
+      <div data-part="video" class="bg-on-surface rounded-lg overflow-hidden border border-outline-subtle">
         <div class="relative aspect-video">
-          <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover opacity-85"></span>
-          <div class="absolute bottom-3 left-3 px-3 py-1 rounded bg-on-surface/80 text-on-primary font-label text-label-sm">Resumed from 14:20</div>
+          <video data-player="video" controls playsinline preload="metadata" class="block w-full h-full bg-on-surface"></video>
+          <div data-player="resumed" hidden class="absolute top-3 left-3 px-3 py-1 rounded bg-on-surface/80 text-on-primary font-label text-label-sm"></div>
         </div>
-        <div class="bg-primary text-on-primary p-gutter-md flex flex-col gap-gutter-sm">
-          <div class="w-full h-2 rounded-full bg-secondary-blue/50 overflow-hidden"><div class="h-full bg-secondary-green w-[68%]"></div></div>
-          <div class="flex flex-wrap items-center justify-between gap-gutter-sm">
-            <div class="flex items-center gap-gutter-sm">
-              <button type="button" aria-label="Pause lesson" class="inline-flex items-center justify-center w-[44px] h-[44px] rounded bg-secondary-blue text-on-primary"><span class="material-symbols-outlined">pause</span></button>
-              <span class="font-mono text-mono-sm tabular-nums">14:20 / 42:00</span>
-            </div>
-            <div class="flex items-center gap-gutter-sm">
-              <select aria-label="Playback speed" class="min-h-[44px] rounded bg-secondary-blue text-on-primary border-0 font-label text-label-md"><option>1.0x</option><option>1.25x</option><option>1.5x</option></select>
-              <a href="../../../content/pages/lesson-transcript/LessonTranscript.html" class="inline-flex items-center gap-1 min-h-[44px] px-3 rounded bg-secondary-blue text-on-primary font-label text-label-md"><span class="material-symbols-outlined text-[18px]">subtitles</span>Subtitles</a>
-            </div>
-          </div>
+        <div class="bg-primary text-on-primary p-gutter-md flex flex-wrap items-center justify-between gap-gutter-sm">
+          <p data-player="status" hidden role="status" class="font-label text-label-md"></p>
+          <label class="ml-auto flex items-center gap-gutter-sm font-label text-label-md">Speed
+            <select data-player="speed" class="min-h-[44px] rounded bg-secondary-blue text-on-primary border-0 font-label text-label-md"><option value="1" selected>1.0x</option><option value="1.25">1.25x</option><option value="1.5">1.5x</option></select>
+          </label>
         </div>
+      </div>
+      <div data-part="locked" hidden class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col items-start gap-gutter-md">
+        <p data-player="locked" class="font-body text-body-lg text-on-surface"></p>
+        <a data-player="buy" href="../../../commerce/pages/purchase-confirmation/PurchaseConfirmation.html" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-gutter-md rounded font-label text-label-lg bg-primary text-on-primary hover:bg-secondary-blue"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_cart</span>Buy this lesson</a>
       </div>
       <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-sm">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <h1 class="font-headline text-headline-lg text-primary">Solving Quadratic Equations &amp; Graphs</h1>
-          <span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
+          <h1 data-player="title" class="font-headline text-headline-lg text-primary">Lesson</h1>
+          <span data-player="access"></span>
         </div>
-        <p class="font-body text-body-md text-text-muted">Mathematics • Senior Four (S4) • Covers plotting parabolas, finding lines of symmetry, and reading roots from UCE exam graphs.</p>
+        <p data-player="about" class="font-body text-body-md text-text-muted"></p>
+        <div><button type="button" data-action="favourite" aria-pressed="false" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-gutter-md rounded font-label text-label-lg border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint disabled:opacity-60">Save to favourites</button></div>
       </div>
     </div>
     <aside class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md h-fit">
       <h2 class="font-headline text-headline-md text-primary">Related Materials</h2>
-      <a href="../../../content/pages/material-details/MaterialDetails.html" class="p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue flex items-center justify-between">
-        <div><p class="font-title text-title-sm">Quadratic Formula Sheet</p><p class="font-body text-body-sm text-text-muted">PDF • 1.2 MB</p></div>
-        <span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-      </a>
-      <a href="../../../content/pages/question-paper-details/QuestionPaperDetails.html" class="p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue flex items-center justify-between">
-        <div><p class="font-title text-title-sm">UCE Math Paper 1 (2024)</p><p class="font-body text-body-sm text-text-muted">UNEB Past Paper</p></div>
-        <span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-      </a>
+      <div data-list="related" class="flex flex-col gap-gutter-md">
+        <p class="font-body text-body-md text-text-muted">Loading…</p>
+      </div>
     </aside>
   </div>
 
@@ -254,4 +247,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../learning/ui/learning.js"></script>
 </body></html>
