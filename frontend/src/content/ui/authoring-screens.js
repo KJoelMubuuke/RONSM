@@ -1,8 +1,9 @@
-// Screen binders: adding content (FR-018, FR-027, FR-037, FR-039, FR-049, SRS 9.3, 14.2, 16.1). Each form classifies
-// the resource in the curriculum and takes its files, its origin and attribution, and where it applies its access
-// and price; sending it uploads the files and submits the resource for review.
+// Screen binders: adding and editing content (FR-018, FR-027, FR-037, FR-039, FR-049, FR-051, SRS 9.3, 14.2, 16.1,
+// 16.2). Each Add form classifies the resource in the curriculum and takes its files, its origin and attribution, and
+// where it applies its access and price; sending it uploads the files and submits the resource for review. An Edit
+// form starts from the item as stored and saves the corrected details.
 import { onSubmit, showMessage } from '../../shared/ui/forms.js';
-import { fill } from './content-elements.js';
+import { fill, found, notAvailable, say, slots, write } from './content-elements.js';
 
 /**
  * What every Add form does. Gives a promise for the filled form.
@@ -79,4 +80,64 @@ export function bindAddGuide(form, { authoring, catalogue, document }) {
   const fillPapers = () => refill(field('questionPaperId'), 'No linked paper',
     () => catalogue.papers({ educationLevelId: field('educationLevelId').value, subjectId: field('subjectId').value }), paper => paper.title);
   return bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addGuide(fields, files), { after: fillPapers });
+}
+
+/**
+ * FR-051, SRS 16.2: the edit form of one lesson or guide, starting from the item as stored. FR-039: a guide shows the
+ * paper it solves; FR-049: its price can change. SRS 14.2: a draft can be submitted for review once saved. Archived
+ * content is read-only. Gives a promise for the filled form.
+ */
+export async function bindEditForm(view, { review, authoring, catalogue, kind, id, document }) {
+  let item;
+  try {
+    item = await found(() => review.item(kind, id));
+  } catch (error) {
+    say(view, document, error.message);
+    return;
+  }
+  if (!item) {
+    say(view, document, notAvailable('item'));
+    return;
+  }
+  const form = view.querySelector('form[data-form=edit]');
+  const field = name => form.querySelector(`[name=${name}]`);
+  const part = name => view.querySelector(`[data-part=${name}]`);
+  const slot = slots(view, document, 'edit');
+  const refill = refiller(document);
+  const fillTopics = () => refill(field('topicId'), item.type === 'LESSON' ? 'Choose a topic' : 'No topic', () => catalogue.topicsOf(field('subjectId').value));
+
+  function show(current) {
+    item = current;
+    write(slot('title'), current.title);
+    write(slot('status'), current.statusLabel);
+    write(slot('paper'), current.paper ?? 'None linked');
+    const archived = current.status === 'ARCHIVED';
+    form.hidden = archived;
+    write(slot('note'), archived ? 'Archived content is read-only.' : '');
+    if (slot('note')) slot('note').hidden = !archived;
+    const draft = current.status === 'DRAFT';
+    if (part('then')) part('then').hidden = !draft;
+    if (field('then')) {
+      field('then').value = '';
+      field('then').disabled = !draft;
+    }
+  }
+
+  const { levels, subjects } = await catalogue.choices();
+  fill(field('educationLevelId'), document, 'Choose a class', levels, level => `${level.name} (${level.code})`);
+  fill(field('subjectId'), document, 'Choose a subject', subjects);
+  field('educationLevelId').value = item.fields.educationLevelId;
+  field('subjectId').value = item.fields.subjectId;
+  await fillTopics();
+  for (const [name, value] of Object.entries(item.fields)) {
+    if (field(name)) field(name).value = value;
+  }
+  show(item);
+
+  field('subjectId').addEventListener('change', () => fillTopics());
+  onSubmit(form, async fields => {
+    const saved = await authoring.saveEdits(item, fields);
+    show(await review.item(kind, id));
+    showMessage(form, saved.submitted ? `“${saved.title}” was saved and submitted for review.` : `“${saved.title}” was saved.`, document, 'success');
+  }, document);
 }

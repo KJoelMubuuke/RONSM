@@ -7,6 +7,8 @@ import { address, element, found, accessBadge, link, notAvailable, say, slots, w
 
 export const APPROVAL = '/content/pages/admin-approval-details/ContentApprovalDetails.html';
 export const CHANGES = '/content/pages/admin-request-changes/ContentRejection.html';
+/** FR-051: the kinds with an edit screen. */
+export const EDITS = { LESSON: '/content/pages/admin-edit-lesson/EditLesson.html', PREMIUM_GUIDE: '/content/pages/admin-edit-guide/EditPremiumGuide.html' };
 
 const reviewAddress = item => address(APPROVAL, { kind: item.kind, id: item.id });
 const placeOf = item => [item.level, item.subject].filter(Boolean).join(' ');
@@ -291,8 +293,8 @@ function middleCell(document, item, column) {
 
 /**
  * One row: the title with a lesson's length or a paper's examination and year, the kind's own columns, the status
- * and whether it is featured, and View or Review. A content creator's rows lead nowhere: the item page is for
- * administrators.
+ * and whether it is featured, View or Review, and Edit for the kinds with an edit screen while not archived. A
+ * content creator's rows lead nowhere: those pages are for administrators.
  */
 function managedRow(document, item, type, own) {
   const title = own
@@ -310,13 +312,20 @@ function managedRow(document, item, type, own) {
     const action = element(document, 'a', 'inline-flex items-center justify-center min-h-[40px] px-gutter-md rounded border border-outline-subtle text-primary hover:bg-surface font-label text-label-md whitespace-nowrap', waitsForReview(item) ? 'Review' : 'View');
     link(action, reviewAddress(item));
     actions.push(action);
+    if (EDITS[type] && item.status !== 'ARCHIVED') {
+      const edit = element(document, 'a', 'inline-flex items-center justify-center min-h-[40px] px-gutter-md rounded border border-outline-subtle text-primary hover:bg-surface font-label text-label-md whitespace-nowrap', 'Edit');
+      link(edit, address(EDITS[type], { kind: item.kind, id: item.id }));
+      actions.push(edit);
+    }
   }
+  const actionBox = element(document, 'div', 'flex flex-wrap gap-gutter-sm');
+  actionBox.append(...actions);
   const row = element(document, 'tr', 'border-t border-outline-subtle');
   row.append(
     cell(document, ...titleCell),
     ...MIDDLE[type].map(column => cell(document, middleCell(document, item, column))),
     cell(document, status),
-    cell(document, ...actions));
+    cell(document, actionBox));
   return row;
 }
 
