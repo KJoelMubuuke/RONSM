@@ -84,5 +84,21 @@ export function createCheckout({ api }) {
       const { reference } = await api.startTestPayment(started.price);
       return receiptOf(await api.pay(started.id, reference));
     },
+
+    /** FR-050, FR-067: one of the student's purchases. */
+    async receipt(id) {
+      return receiptOf(await api.purchase(id));
+    },
+
+    /** SRS 12.2 step 14: the server asks the provider again about a pending payment. */
+    async check(id) {
+      return receiptOf(await api.check(id));
+    },
+
+    /** A-38: the test provider is told how the payment ended, then the server asks it, as it would ask a real one. */
+    async simulate({ id, reference }, outcome) {
+      await api.settleTestPayment(reference, outcome);
+      return receiptOf(await api.check(id));
+    },
   };
 }

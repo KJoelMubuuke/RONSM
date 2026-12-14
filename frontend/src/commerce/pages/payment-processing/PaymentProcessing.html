@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -202,17 +202,24 @@
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
           
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="max-w-xl mx-auto bg-surface-card border border-outline-subtle rounded-lg p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
-    <div class="w-14 h-14 rounded-full bg-surface-blue-tint text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[30px]">hourglass_top</span></div>
-    <span class="px-3 py-1 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm">Status: Pending Verification</span>
+<section data-view="processing" class="max-w-xl w-full mx-auto bg-surface-card border border-outline-subtle rounded-lg p-gutter-md sm:p-gutter-xl text-center flex flex-col items-center gap-gutter-md">
+    <div class="w-14 h-14 rounded-full bg-surface-blue-tint text-primary flex items-center justify-center"><span class="material-symbols-outlined text-[30px]" aria-hidden="true">hourglass_top</span></div>
+    <span class="px-3 py-1 rounded-full bg-surface-blue-tint text-on-surface-blue-tint font-label text-label-sm" data-payment="status"></span>
     <h1 class="font-headline text-headline-lg text-primary">Confirming Your Payment</h1>
+    <p class="font-title text-title-md text-on-surface" data-payment="item"></p>
     <p class="font-body text-body-md text-on-surface">Your payment is still being confirmed. Please do not make another payment while this transaction is pending.</p>
-    <p class="font-mono text-mono-sm text-text-muted">Transaction Reference: RONSM-TXN-20261209-8841</p>
-    <div class="flex flex-wrap justify-center gap-gutter-sm mt-2">
-      <a href="../../../commerce/pages/payment-successful/PaymentSuccessful.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary-green text-on-primary-green font-label text-label-lg">Simulate Verified Success</a>
-      <a href="../../../commerce/pages/payment-failed/PaymentFailed.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-error text-error font-label text-label-lg">Simulate Failed</a>
+    <p class="font-mono text-mono-sm text-text-muted break-all" data-payment="reference"></p>
+    <div data-part="simulate" hidden class="flex flex-col items-center gap-gutter-sm mt-2">
+      <p class="font-body text-body-sm text-text-muted">Test payment: no money moves. Choose how the test provider answers.</p>
+      <div class="flex flex-wrap justify-center gap-gutter-sm">
+        <button type="button" data-outcome="SUCCEEDED" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary-green text-on-primary-green disabled:opacity-60 font-label text-label-lg">Simulate Verified Success</button>
+        <button type="button" data-outcome="FAILED" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-error text-error disabled:opacity-60 font-label text-label-lg">Simulate Failed</button>
+      </div>
     </div>
-  </div>
+    <div data-part="check" hidden class="mt-2">
+      <button type="button" data-action="check" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary disabled:opacity-60 font-label text-label-lg">Check again</button>
+    </div>
+  </section>
 
         </div>
       </main>
@@ -221,4 +228,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../commerce/ui/commerce.js"></script>
 </body></html>

@@ -1,6 +1,6 @@
 // Binds the student's payment screens (SRS 12) to the checkout use cases: confirming a purchase, following the
 // payment, its outcome, and the purchase history. Everything from the API is written as text.
-import { onSubmit } from '../../shared/ui/forms.js';
+import { onSubmit, showMessage } from '../../shared/ui/forms.js';
 import { address, element, found, link, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
 
 export const PAGES = Object.freeze({
@@ -75,4 +75,55 @@ export async function bindPurchaseConfirmation(view, { checkout, kind, id, docum
     const purchase = await checkout.buy(item, method, { testMode: options.testMode });
     navigate(address(PAGES.processing, { purchase: purchase.id }));
   }, document);
+}
+
+/** Where a payment that has ended, or never started, is shown; null while it is pending or once it is refunded. */
+function outcomePage(receipt) {
+  switch (receipt.status) {
+    case 'COMPLETED': return address(PAGES.successful, { purchase: receipt.id });
+    case 'FAILED': return address(PAGES.failed, { purchase: receipt.id });
+    case 'CANCELLED': return address(PAGES.cancelled, { kind: receipt.kind, id: receipt.resourceId });
+    case 'INITIATED': return address(PAGES.confirmation, { kind: receipt.kind, id: receipt.resourceId });
+    default: return null;
+  }
+}
+
+/**
+ * Payment Processing (SRS 12.2, 12.3): a pending payment, with its reference. In test mode the student says here how
+ * the test provider answers (A-38); with a real provider they ask again (SRS 12.2 step 14). A payment that has ended
+ * goes to its outcome's page.
+ */
+export async function bindPaymentProcessing(view, { checkout, purchase, document, navigate }) {
+  const receipt = purchase ? await found(() => checkout.receipt(purchase)) : null;
+  if (!receipt) return say(view, document, notAvailable('payment'));
+  const ended = outcomePage(receipt);
+  if (ended) return navigate(ended);
+  if (receipt.status === 'REFUNDED') return say(view, document, `This payment for “${receipt.title}” was refunded.`);
+
+  const { testMode } = await checkout.options();
+  const slot = slots(view, document, 'payment');
+  write(slot('status'), 'Status: Pending Verification');
+  write(slot('item'), `${receipt.title} • ${receipt.amount}`);
+  write(slot('reference'), `Transaction Reference: ${receipt.reference}`);
+  view.querySelector('[data-part=simulate]').hidden = !testMode;
+  view.querySelector('[data-part=check]').hidden = testMode;
+
+  const buttons = [...view.querySelectorAll('[data-outcome]'), ...view.querySelectorAll('[data-action=check]')];
+  const answer = ask => async () => {
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const now = await ask();
+      const next = outcomePage(now);
+      if (next) return navigate(next);
+      showMessage(view, 'The provider has not confirmed this payment yet. Please check again in a minute.', document, 'success');
+    } catch (error) {
+      showMessage(view, error.message, document);
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  };
+  for (const button of view.querySelectorAll('[data-outcome]')) {
+    button.addEventListener('click', answer(() => checkout.simulate(receipt, button.dataset.outcome)));
+  }
+  view.querySelector('[data-action=check]')?.addEventListener('click', answer(() => checkout.check(receipt.id)));
 }
