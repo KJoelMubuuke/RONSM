@@ -141,6 +141,20 @@ resolvedAt}`; `resource` is the content path it is about, or `null`; `status` is
 | `GET /api/support/requests` | administrator | | 200, open requests, oldest first | FR-072, 14.1 |
 | `POST /api/support/requests/{id}/resolve` | administrator | `{note}` | 204; audited | FR-072, 14.1 |
 
+### Notifications
+
+The signed-in user's inbox and preferences (SRS 6.9). A notification is `{id, category, title, body, about,
+createdAt, read}`; `category` is `NEW_CONTENT`, `ANNOUNCEMENT`, `PURCHASE_CONFIRMATION` or `ACCOUNT_SECURITY`.
+
+| Endpoint | Who | Body | Answer | SRS |
+|---|---|---|---|---|
+| `GET /api/notifications` | signed in | | 200, own notifications, newest first | 6.9 |
+| `GET /api/notifications/unread-count` | signed in | | 200 `{count}` | 6.9 |
+| `POST /api/notifications/{id}/read` | its recipient | | 204; 404 for anyone else | 6.9 |
+| `GET /api/notifications/preferences` | signed in | | 200 `{newContentAlerts}` (off by default) | 6.9 |
+| `PUT /api/notifications/preferences` | signed in | `{newContentAlerts}` | 204 | 6.9 |
+| `POST /api/admin/announcements` | administrator | `{title, body}` | 204; every user gets it | 6.9 |
+
 ### Learning
 
 What a student saved, bought, opened and completed (SRS 6.7), and what the home screen recommends (SRS 8.1).
