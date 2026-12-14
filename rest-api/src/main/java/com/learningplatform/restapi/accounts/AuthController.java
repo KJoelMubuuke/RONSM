@@ -12,6 +12,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
@@ -37,6 +38,9 @@ class AuthController {
     }
 
     public record ResetRequest(String contact) {
+    }
+
+    public record PasswordChange(String currentPassword, String newPassword) {
     }
 
     public record NewPassword(String code, String newPassword) {
@@ -89,5 +93,12 @@ class AuthController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void resetPassword(@RequestBody NewPassword body) {
         authentication.resetPassword(required(body.code(), "code"), required(body.newPassword(), "newPassword"));
+    }
+
+    /** SRS 7.3, 16.3, A-40: 204, and every session of the account ends; a wrong current password is 400. */
+    @PutMapping("/password")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void changePassword(Actor actor, @RequestBody PasswordChange body) {
+        authentication.changePassword(actor, body.currentPassword(), required(body.newPassword(), "newPassword"));
     }
 }
