@@ -1,7 +1,9 @@
 // The administrator's payment screens (SRS 14.1): transactions, one transaction, purchases and prices.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindTransactionDetails, bindTransactionManagement } from '../../src/commerce/ui/transaction-screens.js';
+import {
+  bindPurchasesManagement, bindTransactionDetails, bindTransactionManagement,
+} from '../../src/commerce/ui/transaction-screens.js';
 import { el, fakeDocument } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
 import { receipt } from './fixtures.js';
@@ -145,4 +147,26 @@ test('a refusal is shown on the page; a transaction without a reference says so;
   assert.equal(unpaid.shown('heading').text, 'Transaction without a reference');
   assert.equal(unpaid.shown('crumb').text, 'No reference yet');
   assert.equal(missing.view.text, 'This transaction is not available. It may have been removed, or the link is incomplete.');
+});
+
+test('FR-046, FR-070, SRS 14.1: each purchase shows its student, item, amount and whether its access is active', async () => {
+  const bought = [
+    transaction({ status: 'COMPLETED', access: 'Active', active: true }),
+    transaction({ id: 'p-4', status: 'REFUNDED', access: 'Removed (refunded)', active: false }),
+  ];
+  const list = el('tbody', { 'data-list': 'bought' });
+  await bindPurchasesManagement(list, { transactions: fakeApi({ purchases: bought }).api, document: fakeDocument(list) });
+
+  assert.deepEqual(list.querySelectorAll('tr').map(row => row.querySelectorAll('td').map(cell => cell.text)), [
+    ['Amina (amina@school.ug)', 'Worked answers', 'UGX 15,000', 'Active'],
+    ['Amina (amina@school.ug)', 'Worked answers', 'UGX 15,000', 'Removed (refunded)'],
+  ]);
+  assert.equal(list.querySelectorAll('a')[1].getAttribute('href'), `${DETAILS}?id=p-4`);
+});
+
+test('before anything is bought, the purchases list says so', async () => {
+  const list = el('tbody', { 'data-list': 'bought' });
+  await bindPurchasesManagement(list, { transactions: fakeApi({ purchases: [] }).api, document: fakeDocument(list) });
+
+  assert.equal(list.text, 'Nothing has been bought yet.');
 });

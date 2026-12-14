@@ -60,3 +60,16 @@ test('FR-072, SRS 12.2 step 14: an administrator asks the provider again about a
   assert.deepEqual(calls, [['check', 'p-1'], ['transaction', 'p-1']]);
   assert.equal(checked.status, 'COMPLETED');
 });
+
+test('FR-046, FR-070, FR-072: the purchases are the completed payments, with whether their access is still active', async () => {
+  const { api } = fakeApi({ transactions: [
+    purchase({ id: 'p-4', status: 'REFUNDED', transactionReference: 'TEST-4', completedAt: '2026-12-01T10:00:00Z', buyer: amina }),
+    purchase({ id: 'p-3', status: 'PENDING', transactionReference: 'TEST-3', buyer: amina }),
+    purchase({ id: 'p-2', status: 'COMPLETED', transactionReference: 'TEST-2', completedAt: '2026-12-02T10:00:00Z', buyer: amina }),
+    purchase({ status: 'FAILED', transactionReference: 'TEST-1', buyer: amina }),
+  ] });
+
+  const purchases = await createTransactions({ api }).purchases();
+
+  assert.deepEqual(purchases.map(item => [item.id, item.access, item.active]), [['p-4', 'Removed (refunded)', false], ['p-2', 'Active', true]]);
+});
