@@ -16,6 +16,7 @@ import com.learningplatform.sharedkernel.NotFoundException;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
 import org.junit.jupiter.api.Test;
+import java.time.Year;
 
 import java.time.Duration;
 import java.util.List;
@@ -190,5 +191,26 @@ class PublicationServiceTest {
 
     private static List<ResourceRef> refs(List<ManagedResource> managed) {
         return managed.stream().map(resource -> resource.summary().ref()).toList();
+    }
+
+    /** A-42: the owner's setting; premium guides go to review unless an administrator turns that off. */
+    @Test
+    void administratorsMayLetPremiumGuidesSkipReview() {
+        assertTrue(publication.premiumGuideReviewRequired(fx.admin));
+        assertThrows(AccessDeniedException.class, () -> publication.requirePremiumGuideReview(fx.creator, false));
+
+        publication.requirePremiumGuideReview(fx.admin, false);
+        assertFalse(publication.premiumGuideReviewRequired(fx.admin));
+        assertTrue(fx.audit.stream().anyMatch(entry -> entry.action().equals("SET_PREMIUM_GUIDE_REVIEW") && entry.target().equals("off")));
+
+        var paper = fx.publishedPaper("Maths P1", fx.s6, fx.mathematics, Year.of(2024));
+        ResourceRef guide = fx.authoring.createPremiumGuide(fx.creator,
+                new NewPremiumGuide(fx.details("Maths P1 guide", fx.s6, fx.mathematics, null), paper, fx.pdf(), fx.pdf())).toRef();
+        ResourceRef lesson = fx.draftLesson("Ohm's law", AccessLevel.FREE);
+        publication.submitForReview(fx.creator, guide);
+        publication.submitForReview(fx.creator, lesson);
+
+        assertEquals(PublicationStatus.APPROVED, fx.queries.find(guide).orElseThrow().status());
+        assertEquals(PublicationStatus.SUBMITTED_FOR_REVIEW, fx.queries.find(lesson).orElseThrow().status());
     }
 }

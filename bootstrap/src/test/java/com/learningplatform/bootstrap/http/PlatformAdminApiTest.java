@@ -57,4 +57,19 @@ class PlatformAdminApiTest extends ApiTest {
         assertEquals(403, http.get("/api/admin/audit-log", studentToken).status());
         assertEquals(403, http.get("/api/admin/sales-report?from=2025-01-01&to=2025-01-31", studentToken).status());
     }
+
+    @Test
+    void administratorsEditThePlatformSettings() { // A-42
+        Reply settings = http.get("/api/admin/settings", adminToken);
+        assertEquals(200, settings.status());
+        assertEquals(true, settings.json().get("premiumGuideReviewRequired"));
+        assertEquals(true, settings.json().get("questionPapersFree"));
+
+        assertEquals(204, http.put("/api/admin/settings", Map.of("premiumGuideReviewRequired", false), adminToken).status());
+        assertEquals(false, http.get("/api/admin/settings", adminToken).json().get("premiumGuideReviewRequired"));
+        assertEquals(204, http.put("/api/admin/settings", Map.of("premiumGuideReviewRequired", true), adminToken).status());
+
+        assertEquals(403, http.get("/api/admin/settings", studentToken).status());
+        assertEquals(403, http.put("/api/admin/settings", Map.of("premiumGuideReviewRequired", false), studentToken).status());
+    }
 }
