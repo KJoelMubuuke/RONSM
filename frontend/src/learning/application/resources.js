@@ -55,6 +55,7 @@ export function createDescriber({ api }) {
       examination: EXAMINATION_TYPES[resource.examinationType] ?? '',
       year: resource.year ?? null,
       materialType: MATERIAL_TYPES[resource.materialType] ?? '',
+      transcript: Boolean(resource.transcriptAvailable),
     };
     return { ...described, detail: detailOf(described) };
   };
