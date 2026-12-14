@@ -133,3 +133,26 @@ test('other failures while finding the current user are reported, not hidden', a
   await assert.rejects(createAuthentication({ api, session }).currentUser(), { status: 0 });
   assert.deepEqual(session.current(), student);
 });
+
+test('SRS 7.3, A-40: a password is changed with the current one, and the session is then forgotten here', async () => {
+  const { api, calls } = fakeApi();
+  const session = fakeSession(student);
+
+  const role = await createAuthentication({ api, session })
+    .changePassword({ currentPassword: 'old-secret', newPassword: 'a-new-secret', confirmation: 'a-new-secret' });
+
+  assert.deepEqual([calls, role, session.current()], [[['changePassword', 'old-secret', 'a-new-secret']], 'STUDENT', null]);
+});
+
+test('A-40: a new password typed differently twice is not sent, and a wrong current one keeps the session', async () => {
+  const session = fakeSession(student);
+  const typo = fakeApi();
+  await assert.rejects(createAuthentication({ api: typo.api, session })
+    .changePassword({ currentPassword: 'old-secret', newPassword: 'a-new-secret', confirmation: 'a-new-secreT' }), InputError);
+  assert.deepEqual(typo.calls, []);
+
+  const wrong = fakeApi({ changePassword: apiError(400, 'The current password is not correct') });
+  await assert.rejects(createAuthentication({ api: wrong.api, session })
+    .changePassword({ currentPassword: 'oops', newPassword: 'a-new-secret', confirmation: 'a-new-secret' }), { status: 400 });
+  assert.equal(session.current(), student);
+});
