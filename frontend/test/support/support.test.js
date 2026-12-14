@@ -53,3 +53,14 @@ test('FR-072: resolving needs a note, which is sent trimmed', async () => {
 
   assert.deepEqual(calls, [['resolve', 'r-1', 'Refunded.']]);
 });
+
+test('FR-052: a guide error is offered only from a guide, and the report names that guide', async () => {
+  const { api, calls } = fakeApi();
+  const support = createSupport({ api });
+
+  assert.deepEqual(support.categoriesFor(null).map(category => category.value), ['PAYMENT_PROBLEM', 'GENERAL', 'FEEDBACK']);
+  assert.deepEqual(support.categoriesFor('gui-1').map(category => category.value), ['GUIDE_ERROR', 'PAYMENT_PROBLEM', 'GENERAL', 'FEEDBACK']);
+  await support.submit({ category: 'GUIDE_ERROR', message: 'Question 4b is wrong', guideId: 'gui-1' });
+
+  assert.deepEqual(calls, [['submit', { category: 'GUIDE_ERROR', message: 'Question 4b is wrong', resourceKind: 'premium-guides', resourceId: 'gui-1' }]]);
+});
