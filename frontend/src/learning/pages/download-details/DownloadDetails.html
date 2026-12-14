@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -199,16 +199,18 @@
         </aside>
       </div>
 
-      <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+      <main data-view="download" class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted"><a href="../../../learning/pages/my-downloads/MyDownloads.html" class="hover:text-primary">Downloads</a><span>/</span><span class="text-primary font-label">UCE Mathematics Paper 1 (2024)</span></nav>
+  <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-body-sm text-text-muted"><a href="../../../learning/pages/my-downloads/MyDownloads.html" class="hover:text-primary">Downloads</a><span>/</span><span class="text-primary font-label" data-download="crumb"></span></nav>
   <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-    <div class="flex items-center justify-between"><h1 class="font-headline text-headline-lg text-primary">UCE Mathematics Paper 1 (2024)</h1><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Offline Ready</span></div>
-    <p class="font-body text-body-md text-text-muted">File Type: PDF • Size: 2.4 MB • Downloaded on 08 Dec 2026. Available when offline in your browser&#39;s PWA storage.</p>
+    <div class="flex items-center justify-between"><h1 class="font-headline text-headline-lg text-primary" data-download="title"></h1><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm" data-download="state"></span></div>
+    <p class="font-body text-body-md text-text-muted" data-download="about"></p>
+    <p class="font-body text-body-sm text-error" role="alert" data-download="problem"></p>
     <div class="flex gap-gutter-sm">
-      <a href="../../../content/pages/question-paper-details/QuestionPaperDetails.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg">Open Offline File</a>
-      <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-error text-error font-label text-label-lg">Delete Download</a>
+      <a data-action="open" hidden target="_blank" rel="noopener" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg">Open Offline File</a>
+      <button type="button" data-action="keep" hidden class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg">Keep Offline Copy</button>
+      <button type="button" data-action="delete" hidden class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-error text-error font-label text-label-lg">Delete Download</button>
+      <a data-download="online" href="../../../learning/pages/my-downloads/MyDownloads.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">View Online Page</a>
     </div>
   </div>
 
@@ -219,4 +221,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../learning/ui/learning.js"></script>
 </body></html>

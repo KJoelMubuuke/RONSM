@@ -37,11 +37,11 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [LessonsCatalogue](../src/content/pages/lessons-catalogue/LessonsCatalogue.html) | FR-010, FR-011, FR-012, FR-020, 8.2 | Live |
 | [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010, FR-011 | Live |
 | [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Live |
-| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-010, FR-011, FR-012, FR-013, FR-020 | Live: details and the video player (FR-013) |
+| [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-010, FR-011, FR-012, FR-013, FR-016, FR-020 | Live: details, the video player (FR-013) and Save for Later (FR-016) |
 | [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017 | Design |
 | [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028, FR-029 | Live |
 | [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Live |
-| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-025, FR-029 | Live: details, opening in the page (FR-024) and download where allowed (FR-025). Save to library (FR-026) waits for the learning endpoints |
+| [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-025, FR-029 | Live: details, opening in the page (FR-024) and download where allowed (FR-025). Save for Later (FR-026) |
 | [DownloadableMaterials](../src/content/pages/downloadable-materials/DownloadableMaterials.html) | FR-025, 13.1 | Design |
 | [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030 to FR-033, FR-039, FR-040, 8.3 | Live |
 | [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Live |
@@ -69,13 +69,13 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [StudentDashboard](../src/learning/pages/student-dashboard/StudentDashboard.html) | FR-057, FR-058, FR-060, FR-062, 8.1 | Design |
-| [VideoLessonPlayer](../src/learning/pages/video-lesson-player/VideoLessonPlayer.html) | FR-013, FR-014, FR-015 | Design |
-| [FavouriteLessons](../src/learning/pages/favourite-lessons/FavouriteLessons.html) | FR-016 | Design |
-| [LearningProgress](../src/learning/pages/learning-progress/LearningProgress.html) | FR-059, FR-061 | Design |
-| [MyLibrary](../src/learning/pages/my-library/MyLibrary.html) | FR-046, FR-047, FR-063 | Design |
-| [MyDownloads](../src/learning/pages/my-downloads/MyDownloads.html) | 7.6, 13.3 | Design |
-| [DownloadDetails](../src/learning/pages/download-details/DownloadDetails.html) | 7.6, 13.1, 13.2 | Design |
+| [StudentDashboard](../src/learning/pages/student-dashboard/StudentDashboard.html) | FR-005, FR-057 to FR-062, 8.1 | Live |
+| [VideoLessonPlayer](../src/learning/pages/video-lesson-player/VideoLessonPlayer.html) | FR-013, FR-014, FR-015, FR-016, FR-061, FR-048, 8.2 | Live: plays from the saved place, keeps it (pause, every 30 s, leaving), speed, completes at the end, favourite button, related materials on the topic; a premium lesson not bought offers Buy |
+| [FavouriteLessons](../src/learning/pages/favourite-lessons/FavouriteLessons.html) | FR-016, FR-014, FR-061, FR-063 | Live: the saved lessons with how far each got, leading to the player; the heart removes one |
+| [LearningProgress](../src/learning/pages/learning-progress/LearningProgress.html) | FR-059, FR-060, FR-061, FR-014, FR-063 | Live: lessons opened and completed, saved count, each lesson with how far it got (Resume, Watch, Watch Again) and the other resources opened |
+| [MyLibrary](../src/learning/pages/my-library/MyLibrary.html) | FR-046, FR-047, FR-063, FR-026, 13.2 | Live: purchases (each guide with its paper, Open and Offline Copy) and saved materials (Open, Remove), counted in the tabs |
+| [MyDownloads](../src/learning/pages/my-downloads/MyDownloads.html) | 7.6, 13.3, A-39 | Live: copies kept in this browser, sizes, retry, delete; premium copies checked against purchases |
+| [DownloadDetails](../src/learning/pages/download-details/DownloadDetails.html) | 7.6, 13.1, 13.2, 13.3, A-39 | Live: open offline, keep, retry, delete; online-only resources say so |
 
 ## Commerce (SRS 6.8, 12)
 

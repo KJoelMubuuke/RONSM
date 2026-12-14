@@ -1,5 +1,5 @@
 // The parts every screen is built from: elements made as text (nothing from the API is read as HTML), addresses,
-// a page's slots, and the "not available" case.
+// a page's slots, the "not available" case, the free or premium badge and a list of cards.
 
 export const notAvailable = what => `This ${what} is not available. It may have been removed, or the link is incomplete.`;
 
@@ -32,4 +32,23 @@ export async function found(load) {
     if (error.status === 404 || error.status === 400) return null;
     throw error;
   }
+}
+
+/** FR-020, FR-028: FREE in green, PREMIUM in blue with a lock, as in the design. */
+export function accessBadge(document, access) {
+  if (access !== 'PREMIUM') return element(document, 'span', 'px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm', 'FREE');
+  const badge = element(document, 'span', 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm');
+  const lock = element(document, 'span', 'material-symbols-outlined text-[13px]', 'lock');
+  lock.setAttribute('aria-hidden', 'true');
+  badge.append(lock, 'PREMIUM');
+  return badge;
+}
+
+/** One card per item, or a line saying there is none. */
+export function showCards(list, document, items, card, none) {
+  if (items.length === 0) {
+    list.replaceChildren(element(document, 'p', 'col-span-full font-body text-body-md text-text-muted', none));
+    return;
+  }
+  list.replaceChildren(...items.map(item => card(document, item)));
 }

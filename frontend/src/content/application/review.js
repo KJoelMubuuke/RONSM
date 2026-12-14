@@ -2,9 +2,9 @@
 // FR-057). Administrators see what waits for review and what is approved but not yet published. They approve, confirm
 // the distribution rights and publish, or send a submission back to its creator as a draft. Published content can be
 // featured on the home screen, or archived. The API checks every step and its order.
+import { KINDS } from './kinds.js';
 import { day } from '../../shared/format.js';
 
-const KINDS = { LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides' };
 const TYPES = { LESSON: 'Recorded lesson', ACADEMIC_MATERIAL: 'Academic material', QUESTION_PAPER: 'Question paper', PREMIUM_GUIDE: 'Premium guide' };
 const STATUSES = { DRAFT: 'Draft', SUBMITTED_FOR_REVIEW: 'Submitted for review', APPROVED: 'Approved', PUBLISHED: 'Published', ARCHIVED: 'Archived' };
 /** SRS 16.1 */

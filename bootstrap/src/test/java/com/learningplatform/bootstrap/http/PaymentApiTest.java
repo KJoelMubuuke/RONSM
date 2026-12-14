@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class PaymentApiTest extends ContentApiTest {
 
     private static final String MOBILE_MONEY = "MOBILE_MONEY";
+    private static final String PURCHASED = "/api/learning/purchased";
 
     String guide;
 
@@ -237,6 +238,34 @@ class PaymentApiTest extends ContentApiTest {
 
         assertEquals("COMPLETED", checked.text("status"));
         assertEquals(200, open(studentToken));
+    }
+
+    @Test
+    void aBoughtGuideIsInTheStudentsLibraryUntilItIsRefunded() { // FR-046, FR-072, A-20
+        assertEquals(List.of(), ids(http.get(PURCHASED, studentToken)));
+
+        String purchase = completed(studentToken);
+        Http.Reply library = http.get(PURCHASED, studentToken);
+        assertEquals(List.of(guide), ids(library));
+        assertEquals("PREMIUM_GUIDE", library.list().getFirst().get("type"));
+
+        assertEquals(204, http.post("/api/admin/transactions/" + purchase + "/refund", null, adminToken).status());
+        assertEquals(List.of(), ids(http.get(PURCHASED, studentToken)));
+    }
+
+    @Test
+    void aBoughtGuideStaysInTheLibraryAfterItIsArchived() { // FR-047, A-18
+        completed(studentToken);
+
+        assertEquals(204, http.post("/api/content/premium-guides/" + guide + "/archive", null, adminToken).status());
+
+        assertEquals(List.of(guide), ids(http.get(PURCHASED, studentToken)));
+    }
+
+    @Test
+    void theLibraryOfPurchasesIsAStudentsOwn() { // FR-046
+        assertEquals(401, http.get(PURCHASED, null).status());
+        assertEquals(403, http.get(PURCHASED, adminToken).status());
     }
 
     @SuppressWarnings("unchecked")

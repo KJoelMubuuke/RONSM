@@ -42,7 +42,7 @@
         <!-- Selected Education Level -->
         <div data-component-id="badge-level" data-component-type="badge" data-component-variant="status" role="status" class="hidden sm:inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-surface-blue-tint text-on-surface-blue-tint border border-outline-subtle">
           <span class="material-symbols-outlined text-[16px]" aria-hidden="true">school</span>
-          <span data-design-text-token="label-md" class="font-label text-label-md">Education Level</span>
+          <span data-design-text-token="label-md" class="font-label text-label-md" data-home="level">Education Level</span>
         </div>
 
         <!-- Notification Icon -->
@@ -188,10 +188,10 @@
       </div>
 
       <!-- Main Content Area -->
-      <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+      <main data-view="home" class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-section">
 
-          <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><!-- Mobile Search Bar (shown below md) -->
+          <!-- Mobile Search Bar (shown below md) -->
           <div class="md:hidden">
             <form role="search" class="relative flex items-center w-full">
               <span class="material-symbols-outlined text-text-muted text-[20px] absolute left-3 pointer-events-none" aria-hidden="true">search</span>
@@ -203,19 +203,20 @@
           <section aria-labelledby="welcome-heading" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-gutter-md">
             <div class="flex flex-col gap-gutter-sm max-w-prose">
               <div class="flex flex-wrap items-center gap-gutter-sm">
-                <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-green text-on-surface-green font-label text-label-sm">UCE Preparation</span>
+                <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-surface-green text-on-surface-green font-label text-label-sm" data-home="level"></span>
               </div>
               <h1 id="welcome-heading" data-design-text-token="headline-xl" class="font-headline text-headline-xl text-primary text-balance">Welcome back, <span data-field="displayName"></span></h1>
               <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted text-pretty">
                 Continue your revision with recorded lessons, free UNEB examination question papers, and worked premium guides.
               </p>
+              <p data-part="choose" hidden class="font-body text-body-md text-on-surface">You have not chosen your class yet. <a data-home="choose" href="../../../accounts/pages/student-profile-setup/StudentProfileSetup.html" class="text-secondary-blue underline">Choose your class and subjects</a> to see lessons and papers for it.</p>
             </div>
             <div class="flex items-center gap-gutter-sm shrink-0">
               <!-- COMPONENT: button-primary -->
-              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-blue focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change cursor-pointer">
+              <a data-home="continue" href="../../../content/pages/lessons-catalogue/LessonsCatalogue.html" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm min-h-[44px] px-gutter-lg py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-secondary-blue focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
                 <span class="material-symbols-outlined text-[20px]" aria-hidden="true">play_arrow</span>
-                <span data-design-text-token="label-lg" class="font-label text-label-lg">Continue Learning</span>
-              </button>
+                <span data-part="label" data-design-text-token="label-lg" class="font-label text-label-lg">Continue Learning</span>
+              </a>
             </div>
           </section>
 
@@ -225,66 +226,7 @@
               <h2 id="subjects-heading" data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Core Subjects</h2>
               <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">S1 – S6 Ugandan Curriculum</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch">
-              <!-- Mathematics -->
-              <a href="../../../content/pages/subject-lessons/SubjectLessons.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-card text-on-surface-card border border-outline-subtle hover:border-secondary-blue rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
-                <div class="flex flex-col gap-gutter-sm">
-                  <div class="w-11 h-11 rounded bg-surface-blue-tint text-on-surface-blue-tint flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">calculate</span>
-                  </div>
-                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Mathematics</h3>
-                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Algebra, trigonometry, vectors, and UCE past-paper practice.</p>
-                </div>
-                <div class="flex items-center justify-between text-secondary-blue pt-gutter-sm border-t border-outline-subtle">
-                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Subject</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                </div>
-              </a>
-
-              <!-- Physics -->
-              <a href="../../../content/pages/subject-lessons/SubjectLessons.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-card text-on-surface-card border border-outline-subtle hover:border-secondary-blue rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
-                <div class="flex flex-col gap-gutter-sm">
-                  <div class="w-11 h-11 rounded bg-surface-neutral-tint text-on-surface-neutral-tint flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">bolt</span>
-                  </div>
-                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Physics</h3>
-                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Mechanics, optics, waves, electricity, and practical guides.</p>
-                </div>
-                <div class="flex items-center justify-between text-secondary-blue pt-gutter-sm border-t border-outline-subtle">
-                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Subject</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                </div>
-              </a>
-
-              <!-- Chemistry -->
-              <a href="../../../content/pages/subject-lessons/SubjectLessons.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-card text-on-surface-card border border-outline-subtle hover:border-secondary-blue rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
-                <div class="flex flex-col gap-gutter-sm">
-                  <div class="w-11 h-11 rounded bg-surface-green text-on-surface-green flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">science</span>
-                  </div>
-                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Chemistry</h3>
-                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Mole concept, volumetric titration, and organic reactions.</p>
-                </div>
-                <div class="flex items-center justify-between text-secondary-blue pt-gutter-sm border-t border-outline-subtle">
-                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Subject</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                </div>
-              </a>
-
-              <!-- Biology -->
-              <a href="../../../content/pages/subject-lessons/SubjectLessons.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="h-full bg-surface-card text-on-surface-card border border-outline-subtle hover:border-secondary-blue rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md transition-colors duration-state-change">
-                <div class="flex flex-col gap-gutter-sm">
-                  <div class="w-11 h-11 rounded bg-surface-green text-on-surface-green flex items-center justify-center shrink-0">
-                    <span class="material-symbols-outlined text-[24px]">biotech</span>
-                  </div>
-                  <h3 data-design-text-token="title-md" class="font-title text-title-md text-primary">Biology</h3>
-                  <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Cell biology, genetics, ecology, and human physiology.</p>
-                </div>
-                <div class="flex items-center justify-between text-secondary-blue pt-gutter-sm border-t border-outline-subtle">
-                  <span data-design-text-token="label-lg" class="font-label text-label-lg">Explore Subject</span>
-                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
-                </div>
-              </a>
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md items-stretch" data-list="subjects">
             </div>
           </section>
 
@@ -297,93 +239,7 @@
                 <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
               </a>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch">
-              <!-- Lesson 1 -->
-              <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="relative aspect-video bg-surface-neutral-tint">
-                    <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-                    <span data-design-text-token="label-sm" class="absolute top-2 right-2 px-gutter-sm py-gutter-xs rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                  </div>
-                  <div class="p-gutter-md flex flex-col gap-gutter-xs">
-                    <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Mathematics • S4</span>
-                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Solving Quadratic Equations &amp; Graphs</h3>
-                    <div class="mt-gutter-sm flex flex-col gap-1">
-                      <div class="flex items-center justify-between">
-                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Progress</span>
-                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-green tabular-nums">68%</span>
-                      </div>
-                      <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
-                        <div class="h-full bg-secondary-green rounded-full w-[68%]"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-gutter-md pb-gutter-md">
-                  <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
-                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Resume Lesson</span>
-                  </button>
-                </div>
-              </article>
-
-              <!-- Lesson 2 -->
-              <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="relative aspect-video bg-surface-neutral-tint">
-                    <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-                    <span data-design-text-token="label-sm" class="absolute top-2 right-2 px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">PREMIUM</span>
-                  </div>
-                  <div class="p-gutter-md flex flex-col gap-gutter-xs">
-                    <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Physics • S4</span>
-                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Refraction of Light Through Prisms</h3>
-                    <div class="mt-gutter-sm flex flex-col gap-1">
-                      <div class="flex items-center justify-between">
-                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Progress</span>
-                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-green tabular-nums">40%</span>
-                      </div>
-                      <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
-                        <div class="h-full bg-secondary-green rounded-full w-[40%]"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-gutter-md pb-gutter-md">
-                  <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
-                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Resume Lesson</span>
-                  </button>
-                </div>
-              </article>
-
-              <!-- Lesson 3 -->
-              <article class="h-full bg-surface-card border border-outline-subtle rounded-lg overflow-hidden shadow-sm flex flex-col justify-between">
-                <div>
-                  <div class="relative aspect-video bg-surface-neutral-tint">
-                    <span aria-hidden="true" class="block bg-surface-blue-tint w-full h-full object-cover"></span>
-                    <span data-design-text-token="label-sm" class="absolute top-2 right-2 px-gutter-sm py-gutter-xs rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                  </div>
-                  <div class="p-gutter-md flex flex-col gap-gutter-xs">
-                    <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Chemistry • S4</span>
-                    <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Volumetric Analysis &amp; Titration Calculations</h3>
-                    <div class="mt-gutter-sm flex flex-col gap-1">
-                      <div class="flex items-center justify-between">
-                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-text-muted">Progress</span>
-                        <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary-green tabular-nums">85%</span>
-                      </div>
-                      <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
-                        <div class="h-full bg-secondary-green rounded-full w-[85%]"></div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <div class="px-gutter-md pb-gutter-md">
-                  <button type="button" class="w-full inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue transition-colors duration-state-change">
-                    <span class="material-symbols-outlined text-[18px]" aria-hidden="true">play_arrow</span>
-                    <span data-design-text-token="label-lg" class="font-label text-label-lg">Resume Lesson</span>
-                  </button>
-                </div>
-              </article>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-md items-stretch" data-list="watching">
             </div>
           </section>
 
@@ -406,53 +262,8 @@
                   </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
-                  <!-- Paper Card 1 -->
-                  <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card text-on-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-                    <div class="flex flex-col gap-gutter-sm">
-                      <header class="flex items-center justify-between gap-gutter-sm">
-                        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Mathematics • S4</span>
-                        <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                      </header>
-                      <div>
-                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">UCE Mathematics Paper 1 (2024)</h3>
-                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted mt-1">UNEB Past Paper • Year 2024</p>
-                      </div>
-                    </div>
-                    <footer class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-                      <button type="button" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-gutter-sm rounded border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint transition-colors duration-state-change">
-                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Preview</span>
-                      </button>
-                      <button type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary-green text-on-primary-green hover:bg-primary transition-colors duration-state-change">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
-                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Download</span>
-                      </button>
-                    </footer>
-                  </article>
-
-                  <!-- Paper Card 2 -->
-                  <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="h-full bg-surface-card text-on-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-                    <div class="flex flex-col gap-gutter-sm">
-                      <header class="flex items-center justify-between gap-gutter-sm">
-                        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Physics • S4</span>
-                        <span data-design-text-token="label-sm" class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                      </header>
-                      <div>
-                        <h3 data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">UCE Physics Paper 2 (2024)</h3>
-                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted mt-1">UNEB Past Paper • Year 2024</p>
-                      </div>
-                    </div>
-                    <footer class="flex items-center gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-                      <button type="button" class="flex-1 inline-flex items-center justify-center min-h-[44px] px-gutter-md py-gutter-sm rounded border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint transition-colors duration-state-change">
-                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Preview</span>
-                      </button>
-                      <button type="button" class="flex-1 inline-flex items-center justify-center gap-gutter-xs min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary-green text-on-primary-green hover:bg-primary transition-colors duration-state-change">
-                        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
-                        <span data-design-text-token="label-lg" class="font-label text-label-lg">Download</span>
-                      </button>
-                    </footer>
-                  </article>
-                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch" data-list="papers">
+            </div>
               </section>
 
               <!-- Premium Guides -->
@@ -465,49 +276,8 @@
                   </a>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch">
-                  <!-- Guide 1 -->
-                  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-                    <div class="flex flex-col gap-gutter-sm">
-                      <header class="flex items-center justify-between gap-gutter-sm">
-                        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Mathematics • S4</span>
-                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
-                          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
-                          <span>PREMIUM</span>
-                        </span>
-                      </header>
-                      <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">UCE Mathematics Paper 1 — Worked Guide</h3>
-                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Linked paper: UCE Mathematics Paper 1 (2024)</p>
-                    </div>
-                    <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-                      <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">UGX 15,000</span>
-                      <button type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue transition-colors duration-state-change">
-                        <span data-design-text-token="label-lg" class="font-label text-label-lg">View Guide</span>
-                      </button>
-                    </footer>
-                  </article>
-
-                  <!-- Guide 2 -->
-                  <article class="h-full bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
-                    <div class="flex flex-col gap-gutter-sm">
-                      <header class="flex items-center justify-between gap-gutter-sm">
-                        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue">Chemistry • S4</span>
-                        <span data-design-text-token="label-sm" class="inline-flex items-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-full bg-primary text-on-primary font-label text-label-sm">
-                          <span class="material-symbols-outlined text-[13px]" aria-hidden="true">lock</span>
-                          <span>PREMIUM</span>
-                        </span>
-                      </header>
-                      <h3 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">UCE Chemistry Paper 1 — Worked Guide</h3>
-                      <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Linked paper: UCE Chemistry Paper 1 (2024)</p>
-                    </div>
-                    <footer class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-outline-subtle">
-                      <span data-design-text-token="title-md" class="font-title text-title-md text-primary tabular-nums">UGX 12,000</span>
-                      <button type="button" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md py-gutter-sm rounded bg-primary text-on-primary hover:bg-secondary-blue transition-colors duration-state-change">
-                        <span data-design-text-token="label-lg" class="font-label text-label-lg">View Guide</span>
-                      </button>
-                    </footer>
-                  </article>
-                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md items-stretch" data-list="guides">
+            </div>
               </section>
 
             </div>
@@ -525,21 +295,11 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-1 gap-gutter-sm">
                   <div class="p-gutter-sm rounded bg-surface border border-outline-subtle flex items-center justify-between gap-gutter-sm">
                     <span data-design-text-token="label-md" class="font-label text-label-md text-text-muted">Lessons Accessed</span>
-                    <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums">18</span>
+                    <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary tabular-nums" data-home="opened">0</span>
                   </div>
                   <div class="p-gutter-sm rounded bg-surface-green border border-outline-subtle flex items-center justify-between gap-gutter-sm">
                     <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface-green">Lessons Completed</span>
-                    <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary-green tabular-nums">14 / 24</span>
-                  </div>
-                </div>
-
-                <div class="flex flex-col gap-1">
-                  <div class="flex items-center justify-between">
-                    <span data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Weekly revision activity</span>
-                    <span data-design-text-token="label-md" class="font-label text-label-md text-primary tabular-nums">4h 20m</span>
-                  </div>
-                  <div class="w-full h-2 rounded-full bg-surface overflow-hidden">
-                    <div class="h-full bg-primary-green rounded-full w-[58%]"></div>
+                    <span data-design-text-token="headline-md" class="font-headline text-headline-md text-primary-green tabular-nums" data-home="completed">0 / 0</span>
                   </div>
                 </div>
 
@@ -551,50 +311,14 @@
               <!-- Recently Added Lessons -->
               <section aria-labelledby="recent-lessons-heading" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
                 <h2 id="recent-lessons-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Recently Added Lessons</h2>
-                <ul class="flex flex-col gap-gutter-sm">
-                  <li class="p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue transition-colors duration-state-change">
-                    <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="flex items-start justify-between gap-gutter-sm">
-                      <div class="min-w-0">
-                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Vectors &amp; Matrices</p>
-                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Mathematics • S4 • 38 mins</p>
-                      </div>
-                      <span data-design-text-token="label-sm" class="shrink-0 px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                    </a>
-                  </li>
-                  <li class="p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue transition-colors duration-state-change">
-                    <a href="../../../content/pages/lesson-details/LessonDetails.html" class="flex items-start justify-between gap-gutter-sm">
-                      <div class="min-w-0">
-                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Cell Division</p>
-                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Biology • S4 • 45 mins</p>
-                      </div>
-                      <span data-design-text-token="label-sm" class="shrink-0 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm">PREMIUM</span>
-                    </a>
-                  </li>
+                <ul class="flex flex-col gap-gutter-sm" data-list="lessons">
                 </ul>
               </section>
 
               <!-- Recommended Academic Materials -->
               <section aria-labelledby="materials-heading" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg shadow-sm flex flex-col gap-gutter-md">
                 <h2 id="materials-heading" data-design-text-token="headline-md" class="font-headline text-headline-md text-primary">Recommended Materials</h2>
-                <ul class="flex flex-col gap-gutter-sm">
-                  <li class="p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue transition-colors duration-state-change">
-                    <a href="../../../content/pages/material-details/MaterialDetails.html" class="flex items-start justify-between gap-gutter-sm">
-                      <div class="min-w-0">
-                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Physics Formula Sheet</p>
-                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Physics • S4 • PDF</p>
-                      </div>
-                      <span data-design-text-token="label-sm" class="shrink-0 px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                    </a>
-                  </li>
-                  <li class="p-gutter-sm rounded border border-outline-subtle hover:border-secondary-blue transition-colors duration-state-change">
-                    <a href="../../../content/pages/material-details/MaterialDetails.html" class="flex items-start justify-between gap-gutter-sm">
-                      <div class="min-w-0">
-                        <p data-design-text-token="title-sm" class="font-title text-title-sm text-on-surface">Organic Chemistry Notes</p>
-                        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">Chemistry • S4 • Summary</p>
-                      </div>
-                      <span data-design-text-token="label-sm" class="shrink-0 px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">FREE</span>
-                    </a>
-                  </li>
+                <ul class="flex flex-col gap-gutter-sm" data-list="materials">
                 </ul>
               </section>
 
@@ -614,4 +338,5 @@
 
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../learning/ui/learning.js"></script>
 </body></html>

@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -200,28 +200,22 @@
       </div>
 
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
-        <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
+        <div data-view="library" class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
           
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><h1 class="font-headline text-headline-xl text-primary">My Learning Library</h1>
+  <h1 class="font-headline text-headline-xl text-primary">My Learning Library</h1>
   <div class="flex flex-wrap gap-gutter-xs border-b border-outline-subtle pb-gutter-sm">
-    <span class="px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg">Purchased Guides (1)</span>
-    <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" class="px-gutter-md py-2 rounded text-text-muted hover:bg-surface-blue-tint font-label text-label-lg">Saved Lessons (2)</a>
-    <a href="../../../content/pages/materials-catalogue/MaterialsCatalogue.html" class="px-gutter-md py-2 rounded text-text-muted hover:bg-surface-blue-tint font-label text-label-lg">Saved Materials (3)</a>
+    <span data-library="purchased-tab" aria-current="page" class="px-gutter-md py-2 rounded bg-primary text-on-primary font-label text-label-lg">Purchased</span>
+    <a href="../../../learning/pages/favourite-lessons/FavouriteLessons.html" data-library="lessons-tab" class="px-gutter-md py-2 rounded text-text-muted hover:bg-surface-blue-tint font-label text-label-lg">Saved Lessons</a>
+    <a href="#saved" data-library="saved-tab" class="px-gutter-md py-2 rounded text-text-muted hover:bg-surface-blue-tint font-label text-label-lg">Saved Materials</a>
     <a href="../../../learning/pages/learning-progress/LearningProgress.html" class="px-gutter-md py-2 rounded text-text-muted hover:bg-surface-blue-tint font-label text-label-lg">Learning History</a>
   </div>
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
-    <article class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col justify-between gap-gutter-md">
-      <div>
-        <div class="flex items-center justify-between mb-1"><span class="font-label text-label-md text-secondary-blue">Mathematics • S4</span><span class="px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Purchased</span></div>
-        <h2 class="font-title text-title-md text-on-surface">UCE Mathematics Paper 1 — Worked Guide</h2>
-        <p class="font-body text-body-sm text-text-muted mt-1">Linked to UCE Mathematics Paper 1 (2024)</p>
-      </div>
-      <div class="flex gap-gutter-sm">
-        <a href="../../../content/pages/premium-guide-details/PremiumGuideDetails.html" class="flex-1 inline-flex items-center justify-center min-h-[44px] rounded bg-primary text-on-primary font-label text-label-lg">Open Guide</a>
-        <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">Offline Copy</a>
-      </div>
-    </article>
+  <div data-list="purchased" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+    <p class="col-span-full font-body text-body-md text-text-muted">Loading your library…</p>
   </div>
+  <section aria-labelledby="saved" class="flex flex-col gap-gutter-md">
+    <h2 id="saved" class="font-headline text-headline-md text-primary">Saved Materials</h2>
+    <div data-list="saved" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md"></div>
+  </section>
 
         </div>
       </main>
@@ -230,4 +224,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../learning/ui/learning.js"></script>
 </body></html>

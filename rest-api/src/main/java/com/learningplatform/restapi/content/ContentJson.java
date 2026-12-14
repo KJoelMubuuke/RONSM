@@ -29,7 +29,7 @@ import static com.learningplatform.restapi.http.Fields.required;
  * Content as JSON. Ids are UUID text, times are ISO-8601 UTC text, and money is {@code {amount, currency}}.
  * A field that does not apply to a kind of resource, or a choice not made yet, is null.
  */
-final class ContentJson {
+public final class ContentJson {
 
     private ContentJson() {
     }
@@ -41,7 +41,7 @@ final class ContentJson {
                            boolean downloadable, Long durationSeconds, String materialType, String examinationType,
                            Integer year, String questionPaperId, boolean previewAvailable) {
 
-        static Resource from(ResourceSummary summary) {
+        public static Resource from(ResourceSummary summary) {
             return new Resource(
                     summary.ref().type().name(),
                     summary.ref().id().toString(),

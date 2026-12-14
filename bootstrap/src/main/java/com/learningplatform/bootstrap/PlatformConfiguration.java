@@ -16,6 +16,9 @@ import com.learningplatform.content.infrastructure.S3FileStorage;
 import com.learningplatform.content.infrastructure.UnconfiguredFileStorage;
 import com.learningplatform.content.application.PublicationService;
 import com.learningplatform.curriculum.application.CurriculumService;
+import com.learningplatform.learning.application.DashboardService;
+import com.learningplatform.learning.application.LibraryService;
+import com.learningplatform.learning.application.ProgressService;
 import com.learningplatform.restapi.commerce.PaymentOptions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -96,6 +99,24 @@ class PlatformConfiguration {
     @Bean
     TransactionAdminService transactionAdminService(Platform platform) {
         return platform.transactions();
+    }
+
+    /** FR-014, FR-059 to FR-061: what a student opened, where they stopped and what they completed. */
+    @Bean
+    ProgressService progressService(Platform platform) {
+        return platform.progress();
+    }
+
+    /** FR-016, FR-026, FR-046, FR-047, FR-063: what a student saved for later and what they bought. */
+    @Bean
+    LibraryService libraryService(Platform platform) {
+        return platform.library();
+    }
+
+    /** FR-062. */
+    @Bean
+    DashboardService dashboardService(Platform platform) {
+        return platform.dashboard();
     }
 
     /** The test provider's payments (A-38); see {@link TestPaymentProvider}. */

@@ -1,7 +1,7 @@
 // Use cases: browsing the published lessons, academic materials, question papers and premium guides (SRS 6.2 to
 // 6.5, 8). The API gives ids for the class, subject and topic; the catalogue turns them into the names a student
 // reads, fetching the curriculum once.
-import { day, money } from '../../shared/format.js';
+import { day, minutes, money } from '../../shared/format.js';
 
 export { day };
 
@@ -138,9 +138,3 @@ export function createCatalogue({ api }) {
     guide: async id => describe(await api.describe('premium-guides', id)),
   };
 }
-
-/** Whole minutes, at least 1, so a short lesson never shows "0 min". */
-function minutes(seconds) {
-  return seconds ? `${Math.max(1, Math.round(seconds / 60))} min` : '';
-}
-

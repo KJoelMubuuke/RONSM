@@ -188,6 +188,27 @@ class ContentQueryServiceTest {
             assertEquals(List.of("Physics S4"), titles(queries.recommendedFor(fx.s4, Set.of(fx.physics), 10)));
         }
 
+        /** FR-058, SRS 8.1: the home screen recommends academic materials, so one kind can be asked for. */
+        @Test
+        void recommendationsCanBeNarrowedToOneKind() {
+            fx.publishedFreeLesson("Physics lesson");
+            fx.publishedMaterial("Physics summary", MaterialType.SUMMARY, AccessLevel.FREE);
+
+            assertEquals(List.of("Physics summary"),
+                    titles(queries.recommendedFor(fx.s4, Set.of(fx.physics), ResourceType.ACADEMIC_MATERIAL, 10)));
+        }
+
+        /** FR-058: the newest come first, up to the number asked for. */
+        @Test
+        void narrowedRecommendationsAreTheNewestFirst() {
+            fx.publishedMaterial("Older summary", MaterialType.SUMMARY, AccessLevel.FREE);
+            fx.publishedMaterial("Newer diagram", MaterialType.DIAGRAM, AccessLevel.FREE);
+            fx.publishedFreeLesson("Newest lesson");
+
+            assertEquals(List.of("Newer diagram"),
+                    titles(queries.recommendedFor(fx.s4, Set.of(fx.physics), ResourceType.ACADEMIC_MATERIAL, 1)));
+        }
+
         /** FR-028, SRS 7.4: free and premium are easy to tell apart. */
         @Test
         void freeAndPremiumAreDistinguished() {
