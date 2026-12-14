@@ -1,9 +1,9 @@
 // The parts the content screens are built from: the shared ones (shared/ui/elements.js), badges, places and the
 // catalogue filters.
 import { onSubmit, fieldsOf } from '../../shared/ui/forms.js';
-import { address, element, link } from '../../shared/ui/elements.js';
+import { address, element, link, showCards } from '../../shared/ui/elements.js';
 
-export { address, element, found, link, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
+export { accessBadge, address, element, found, link, notAvailable, say, showCards, slots, write } from '../../shared/ui/elements.js';
 
 /** An address of a page about one subject, for one class or every class. */
 export const subjectAddress = (path, { subjectId, educationLevelId }) => address(path, { subjectId, educationLevelId });
@@ -15,16 +15,6 @@ export const counted = (count, noun, none) => (count === 0 ? none : `${count} ${
 export const subjectIn = ({ subject, level }) => (level ? `${subject.name} (${level.code})` : subject.name);
 /** 'S4 Physics', or 'Physics' for every class. */
 export const levelAndSubject = ({ subject, level }) => [level?.code, subject.name].filter(Boolean).join(' ');
-
-/** FR-020, FR-028: FREE in green, PREMIUM in blue with a lock, as in the design. */
-export function accessBadge(document, access) {
-  if (access !== 'PREMIUM') return element(document, 'span', 'px-2 py-0.5 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm', 'FREE');
-  const badge = element(document, 'span', 'inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-on-primary font-label text-label-sm');
-  const lock = element(document, 'span', 'material-symbols-outlined text-[13px]', 'lock');
-  lock.setAttribute('aria-hidden', 'true');
-  badge.append(lock, 'PREMIUM');
-  return badge;
-}
 
 /** The access slot of a details page: the same words and colours as the badge. */
 export function writeAccess(slot, access) {
@@ -46,15 +36,6 @@ export function writePrice(slot, price) {
   if (!slot) return;
   slot.textContent = price ? `Price: ${price}` : '';
   slot.hidden = !price;
-}
-
-/** One card per item, or a line saying there is none. */
-export function showCards(list, document, items, card, none) {
-  if (items.length === 0) {
-    list.replaceChildren(element(document, 'p', 'col-span-full font-body text-body-md text-text-muted', none));
-    return;
-  }
-  list.replaceChildren(...items.map(item => card(document, item)));
 }
 
 function option(document, value, text) {
