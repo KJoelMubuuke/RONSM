@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -23,7 +24,8 @@ import static com.learningplatform.restapi.http.Fields.required;
 
 /**
  * What a student opened and how far they got (SRS 6.7). Opening a resource through Content records it
- * (ResourceAccessed, FR-059); these endpoints read it back and keep where a lesson resumes (FR-014).
+ * (ResourceAccessed, FR-059); these endpoints read it back, keep where a lesson resumes
+ * (FR-014) and mark lessons completed (FR-061).
  */
 @RestController
 @Transactional
@@ -61,6 +63,13 @@ class ProgressController {
     void savePosition(Actor actor, @PathVariable String id, @RequestBody LearningJson.Position body) {
         progress.savePosition(actor, lesson(id),
                 Duration.ofSeconds(required(body.positionSeconds(), "positionSeconds")));
+    }
+
+    /** FR-061: once completed, a lesson stays completed from its first completion (A-31). */
+    @PostMapping("/lessons/{id}/complete")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void complete(Actor actor, @PathVariable String id) {
+        progress.markCompleted(actor, lesson(id));
     }
 
     private static ResourceRef lesson(String id) {
