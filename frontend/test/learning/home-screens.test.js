@@ -78,6 +78,16 @@ test('Continue Learning resumes the latest unfinished lesson, or opens the catal
   assert.deepEqual([starting.slot('continue').text, hrefOf(starting.slot('continue'))], ['Browse Lessons', LESSONS]);
 });
 
+test('Continue Learning\'s words go in its label, so the play icon beside them stays', async () => {
+  const screen = dashboard(overview());
+  const label = el('span', { 'data-part': 'label' });
+  screen.slot('continue').append(el('span', { 'aria-hidden': 'true' }), label);
+
+  await screen.bind();
+
+  assert.deepEqual([label.text, screen.slot('continue').textContent], ['Continue Learning', '']);
+});
+
 test('each subject leads to its lessons at the student\'s class, with no description made up (FR-010, FR-011)', async () => {
   const screen = dashboard(overview());
 
