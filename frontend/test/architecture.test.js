@@ -60,7 +60,7 @@ test('use cases know nothing of the browser, the screens or HTTP', () => {
   assert.ok(application.length > 0, 'found no use cases');
   for (const file of application) {
     for (const target of importsOf(file)) {
-      const allowed = (target[0] === where(file)[0] && target[1] === 'application') || target.join('/') === 'shared/errors.js';
+      const allowed = (target[0] === where(file)[0] && target[1] === 'application') || ['shared/errors.js', 'shared/format.js'].includes(target.join('/'));
       assert.ok(allowed, `${relative(SRC, file)} imports ${target.join('/')}`);
     }
     const code = readFileSync(file, 'utf8').replace(/\/\/.*$/gm, '');

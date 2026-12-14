@@ -1,6 +1,9 @@
 // Use cases: browsing the published lessons, academic materials, question papers and premium guides (SRS 6.2 to
 // 6.5, 8). The API gives ids for the class, subject and topic; the catalogue turns them into the names a student
 // reads, fetching the curriculum once.
+import { day, money } from '../../shared/format.js';
+
+export { day };
 
 const MATERIAL_TYPES = { NOTES: 'Notes', SUMMARY: 'Summary', FORMULA_SHEET: 'Formula sheet', DIAGRAM: 'Diagram', REVISION_AID: 'Revision aid' };
 const EXAMINATION_TYPES = { PAST_PAPER: 'Past paper', PRACTICE_PAPER: 'Practice paper' };
@@ -141,12 +144,3 @@ function minutes(seconds) {
   return seconds ? `${Math.max(1, Math.round(seconds / 60))} min` : '';
 }
 
-function money({ amount, currency }) {
-  return `${currency} ${Number(amount).toLocaleString('en-US', { maximumFractionDigits: 2 })}`;
-}
-
-/** FR-029: '12 Nov 2026', the day in UTC, as the API's times are. */
-/** '12 Dec 2026' */
-export function day(instant) {
-  return instant ? new Date(instant).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' }) : '';
-}
