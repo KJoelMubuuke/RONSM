@@ -39,7 +39,8 @@ public final class ContentJson {
                            String educationLevelId, String subjectId, String topicId, String accessLevel,
                            Price price, String source, String publishedAt, String updatedAt, boolean featured,
                            boolean downloadable, Long durationSeconds, String materialType, String examinationType,
-                           Integer year, String questionPaperId, boolean previewAvailable) {
+                           Integer year, String questionPaperId, boolean previewAvailable,
+                           Long sizeBytes, boolean transcriptAvailable) {
 
         public static Resource from(ResourceSummary summary) {
             return new Resource(
@@ -63,7 +64,9 @@ public final class ContentJson {
                     summary.examinationType().map(Enum::name).orElse(null),
                     summary.year().map(Year::getValue).orElse(null),
                     summary.questionPaper().map(paper -> paper.id().toString()).orElse(null),
-                    summary.previewAvailable());
+                    summary.previewAvailable(),
+                    summary.sizeBytes().orElse(null),
+                    summary.transcriptAvailable());
         }
     }
 

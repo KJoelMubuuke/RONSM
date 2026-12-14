@@ -33,6 +33,18 @@ export function createAuthentication({ api, session }) {
       await api.confirmPasswordReset(code.trim(), newPassword);
     },
 
+    /**
+     * SRS 7.3, A-40: changes the password with the current one. The API ends every session, so the one kept here is
+     * forgotten too. Gives the role, so the screen knows which sign-in page to show.
+     */
+    async changePassword({ currentPassword, newPassword, confirmation }) {
+      if (newPassword !== confirmation) throw new InputError('The two new passwords are not the same.');
+      const role = session.current()?.role ?? null;
+      await api.changePassword(currentPassword, newPassword);
+      session.clear();
+      return role;
+    },
+
     /** FR-007 */
     async signOut() {
       if (!session.current()) return;

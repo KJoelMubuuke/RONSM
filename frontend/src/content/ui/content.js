@@ -22,6 +22,8 @@ import {
 import { bindFileActions } from './file-actions.js';
 import { bindSaveButton } from './save-button.js';
 import { createSaving } from '../application/saving.js';
+import { createTranscripts } from '../application/transcripts.js';
+import { bindDownloadableMaterials, bindLessonTranscript } from './offline-screens.js';
 import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper, bindEditForm } from './authoring-screens.js';
 import {
   bindApprovalDetails, bindArchivedContent, bindManagement, bindPublishedContent, bindRequestChanges, bindReviewQueue,
@@ -36,6 +38,13 @@ const authoring = createAuthoring({
   api, sendFile: createFileSender({ fetch: window.fetch.bind(window) }), videoDuration: createVideoDuration({ document, URL: window.URL }),
 });
 const saving = createSaving({ api });
+// FR-017: the transcript is read straight from storage through its signed link (A-37).
+const fetchText = async url => {
+  const response = await window.fetch(url);
+  if (!response.ok) throw new Error('The transcript could not be read. Try again.');
+  return response.text();
+};
+const transcripts = createTranscripts({ api, catalogue, fetchText });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -104,6 +113,10 @@ async function start() {
     bindFileActions(view, { reading, kind, id: query.id, document, navigate, save });
     await bindSaveButton(view, { saving, kind, id: query.id });
   }
+  const transcript = find('[data-view=transcript]');
+  if (transcript) await bindLessonTranscript(transcript, { transcripts, id: query.id, document });
+  const downloadable = find('[data-view=downloadable]');
+  if (downloadable) await bindDownloadableMaterials(downloadable, { catalogue, document });
 }
 
 start().catch(error => {

@@ -17,6 +17,7 @@ import com.learningplatform.sharedkernel.UserId;
 
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -88,6 +89,12 @@ public final class ProfileService {
             session.revoke(now);
             sessions.save(session);
         }
+    }
+
+    /** FR-009, SRS 14.1: every user, sorted by contact, for the administrators' user management. */
+    public List<ProfileView> users(Actor actor) {
+        actor.requireAnyOf(Role.ADMINISTRATOR);
+        return accounts.findAll().stream().map(ProfileView::of).sorted(Comparator.comparing(ProfileView::contact)).toList();
     }
 
     public List<ProfileView> pendingDeletionRequests(Actor actor) {

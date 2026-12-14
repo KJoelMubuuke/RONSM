@@ -256,3 +256,15 @@ test('SRS 6.10: describe names the class, subject and topic of any resource, wha
   assert.equal(described.topic, 'Light');
   assert.equal(described.duration, '42 min');
 });
+
+test('FR-025, SRS 13.1, 13.3: the downloadable materials are those that may be downloaded, each with its file size', async () => {
+  const material = (id, changes) => ({ ...lesson(id), type: 'ACADEMIC_MATERIAL', materialType: 'NOTES', durationSeconds: null, ...changes });
+  const { catalogue, calls } = catalogueWith({
+    search: [material('m-1', { downloadable: true, sizeBytes: 2516582 }), material('m-2', { downloadable: false })],
+  });
+
+  const found = await catalogue.downloadable();
+
+  assert.deepEqual(found.map(item => [item.id, item.size, item.subject, item.level]), [['m-1', '2.4 MB', 'Physics', 'S4']]);
+  assert.deepEqual(calls.find(([method]) => method === 'search'), ['search', { type: 'ACADEMIC_MATERIAL' }]);
+});

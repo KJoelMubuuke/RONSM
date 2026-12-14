@@ -143,6 +143,17 @@ final class ContentFixture {
         return publish(draftLesson(title, AccessLevel.FREE));
     }
 
+    /** FR-017: a published lesson with a WebVTT transcript (A-37); a premium one is priced first. */
+    ResourceRef publishedLessonWithTranscript(String title, AccessLevel accessLevel) {
+        LessonMedia media = new LessonMedia(new StorageReference("videos/" + UUID.randomUUID()), Duration.ofMinutes(15),
+                Optional.of(new StorageReference("transcripts/" + UUID.randomUUID() + ".vtt")));
+        ResourceRef ref = authoring.createLesson(creator, new NewLesson(physicsLessonDetails(title), accessLevel, media)).toRef();
+        if (accessLevel == AccessLevel.PREMIUM) {
+            publication.setPrice(admin, ref, Money.of(1000, "UGX"));
+        }
+        return publish(ref);
+    }
+
     ResourceRef publishedPremiumLesson(String title, Money price) {
         ResourceRef ref = draftLesson(title, AccessLevel.PREMIUM);
         publication.setPrice(admin, ref, price);

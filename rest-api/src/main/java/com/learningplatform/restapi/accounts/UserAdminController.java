@@ -43,6 +43,18 @@ class UserAdminController {
         return profiles.pendingDeletionRequests(actor).stream().map(ProfileJson::from).toList();
     }
 
+    /** FR-009, SRS 14.1: every user, sorted by contact. */
+    @GetMapping("/users")
+    List<ProfileJson> users(Actor actor) {
+        return profiles.users(actor).stream().map(ProfileJson::from).toList();
+    }
+
+    /** FR-009, SRS 14.1: one user's details; 404 when there is no such user. */
+    @GetMapping("/users/{userId}")
+    ProfileJson user(Actor actor, @PathVariable String userId) {
+        return ProfileJson.from(profiles.profileOf(actor, new UserId(id(userId, "userId"))));
+    }
+
     /** FR-009: takes effect at the user's next request, even with a token they already have. */
     @PutMapping("/users/{userId}/role")
     @ResponseStatus(HttpStatus.NO_CONTENT)

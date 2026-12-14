@@ -6,6 +6,7 @@ import com.learningplatform.content.api.ResourceAccessed;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.application.port.ResourceRepository;
+import com.learningplatform.content.domain.lesson.Lesson;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.content.domain.guide.PremiumGuide;
 import com.learningplatform.entitlements.api.EntitlementQueries;
@@ -69,6 +70,14 @@ public final class ContentAccessService {
                 .filter(PremiumGuide.class::isInstance)
                 .map(PremiumGuide.class::cast)
                 .flatMap(PremiumGuide::previewLocation);
+    }
+
+    /**
+     * FR-017: a lesson's transcript, given wherever the lesson itself may be opened (a premium one after purchase);
+     * empty when the lesson has none or the resource is not a lesson. Not recorded as opening the lesson.
+     */
+    public Optional<StorageReference> transcript(Actor actor, ResourceRef ref) {
+        return accessible(actor, ref) instanceof Lesson lesson ? lesson.media().transcript() : Optional.empty();
     }
 
     /**

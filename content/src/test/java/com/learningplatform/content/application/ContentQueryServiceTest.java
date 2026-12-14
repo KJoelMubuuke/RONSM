@@ -107,6 +107,26 @@ class ContentQueryServiceTest {
             assertEquals(AccessLevel.FREE, summary.accessLevel());
         }
 
+        /** SRS 13.3: a document's summary carries its file size, so it is seen before downloading; a lesson has none. */
+        @Test
+        void aDocumentSummaryCarriesItsFileSize() {
+            QuestionPaperId paper = fx.publishedPaper("Maths 2023", fx.s4, fx.mathematics, Year.of(2023));
+            ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+
+            assertEquals(120_000L, queries.find(paper.toRef()).orElseThrow().sizeBytes().orElseThrow());
+            assertTrue(queries.find(lesson).orElseThrow().sizeBytes().isEmpty());
+        }
+
+        /** FR-017: a lesson's summary says whether it has a transcript, so the player offers it only then. */
+        @Test
+        void aLessonSummarySaysWhetherItHasATranscript() {
+            ResourceRef with = fx.publishedLessonWithTranscript("Ohm's law", AccessLevel.FREE);
+            ResourceRef without = fx.publishedFreeLesson("Circuits");
+
+            assertTrue(queries.find(with).orElseThrow().transcriptAvailable());
+            assertFalse(queries.find(without).orElseThrow().transcriptAvailable());
+        }
+
         /** FR-039: the paper page links to its premium guide(s); SRS 10.2: there may be several. */
         @Test
         void aPaperLinksToItsGuides() {

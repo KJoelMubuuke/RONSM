@@ -81,4 +81,28 @@ class UserAdminApiTest extends ApiTest {
         assertEquals(404, reply.status());
         assertTrue(reply.text("detail").startsWith("No user"), reply.text("detail"));
     }
+
+    /** FR-009, SRS 14.1: administrators list every user, and open one. */
+    @Test
+    void administratorsListEveryUserAndOpenOne() {
+        String contact = registered();
+        String userId = http.get("/api/auth/session", signIn(contact)).text("userId");
+
+        Reply all = http.get("/api/admin/users", adminToken);
+        assertEquals(200, all.status());
+        assertTrue(all.list().stream().anyMatch(user -> contact.equals(user.get("contact"))));
+        Reply one = http.get("/api/admin/users/" + userId, adminToken);
+        assertEquals(contact, one.text("contact"));
+        assertEquals("STUDENT", one.text("role"));
+    }
+
+    @Test
+    void studentsCannotListUsers() {
+        assertEquals(403, http.get("/api/admin/users", signIn(registered())).status());
+    }
+
+    @Test
+    void anUnknownUsersDetailsAreNotFound() {
+        assertEquals(404, http.get("/api/admin/users/" + java.util.UUID.randomUUID(), adminToken).status());
+    }
 }

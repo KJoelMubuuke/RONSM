@@ -48,7 +48,7 @@ class SupportServiceTest {
                     EducationLevelId.generate(), SubjectId.generate(), Optional.empty(), AccessLevel.PREMIUM,
                     Optional.of(Money.of(5000, "UGX")), "Original", Optional.of(clock.instant()), clock.instant(),
                     false, true, Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty(),
-                    Optional.empty(), false));
+                    Optional.empty(), false, Optional.empty(), false));
         }
 
         @Override

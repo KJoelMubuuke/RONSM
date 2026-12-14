@@ -13,7 +13,7 @@ test('a lesson is described by its subject, class, topic and length (FR-012)', a
     type: 'LESSON', kind: 'lessons', id: 'les-1', noun: 'Lesson', title: 'Solving quadratic equations',
     description: 'Roots from graphs', subject: 'Mathematics', level: 'S4', topic: 'Quadratic Equations',
     place: 'Mathematics • S4', duration: '42 min', durationSeconds: 2520, access: 'FREE', price: null,
-    downloadable: false, status: 'PUBLISHED', questionPaperId: null, examination: '', year: null, materialType: '',
+    downloadable: false, status: 'PUBLISHED', questionPaperId: null, examination: '', year: null, materialType: '', transcript: false,
     detail: '42 min',
   });
 });
@@ -66,4 +66,10 @@ test('a paper says its examination type and year, and a material its kind (FR-02
   assert.deepEqual([aPaper.examination, aPaper.year, aPaper.detail], ['Practice paper', 2023, 'Practice paper • 2023']);
   assert.deepEqual([aMaterial.materialType, aMaterial.detail], ['Formula sheet', 'Formula sheet']);
   assert.equal(aLesson.detail, '42 min');
+});
+
+test('FR-017: a lesson says whether it has a transcript', async () => {
+  const describe = createDescriber({ api: fakeApi(curriculum).api });
+
+  assert.deepEqual([(await describe(lesson({ transcriptAvailable: true }))).transcript, (await describe(lesson())).transcript], [true, false]);
 });

@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -124,20 +124,19 @@
     </a></nav>
         </aside>
       </div>
-      <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+      <main data-view="user" class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><nav class="text-body-sm text-text-muted"><a href="../../../accounts/pages/admin-users/UserManagement.html" class="hover:text-primary">Users</a> / <span class="text-primary font-label">User Details</span></nav>
+  <nav class="text-body-sm text-text-muted"><a href="../../../accounts/pages/admin-users/UserManagement.html" class="hover:text-primary">Users</a> / <span class="text-primary font-label">User Details</span></nav>
   <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
     <div class="flex flex-wrap items-center justify-between gap-gutter-md">
-      <div><h1 class="font-headline text-headline-lg text-primary">User Details</h1><p class="text-body-sm text-text-muted">—</p></div>
-      <span class="px-3 py-1 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm">Active Student</span>
+      <div><h1 class="font-headline text-headline-lg text-primary"><span data-user="name">User Details</span></h1><p class="text-body-sm text-text-muted"><span data-user="contact"></span> • ID <span data-user="id"></span></p></div>
+      <span class="px-3 py-1 rounded-full bg-primary-green text-on-primary-green font-label text-label-sm" data-user="status"></span>
     </div>
-    <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
-      <div><label class="font-label text-label-md block mb-1">Assigned Role</label><select class="w-full min-h-[44px] rounded border border-outline-subtle"><option selected>Student</option><option>Creator</option><option>Administrator</option></select></div>
-      <div><label class="font-label text-label-md block mb-1">Account Status</label><select class="w-full min-h-[44px] rounded border border-outline-subtle"><option selected>Active</option><option>Suspended</option></select></div>
+    <form data-form="user-role" method="post" class="flex flex-col gap-gutter-md"><div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+      <div><label class="font-label text-label-md block mb-1">Assigned Role</label><select class="w-full min-h-[44px] rounded border border-outline-subtle" name="role"><option value="STUDENT">Student</option><option value="CONTENT_CREATOR">Content creator</option><option value="ADMINISTRATOR">Administrator</option></select></div>
+      
     </div>
-    <div class="flex gap-gutter-sm"><a href="../../../accounts/pages/admin-users/UserManagement.html" class="min-h-[44px] px-gutter-lg inline-flex items-center rounded bg-primary text-on-primary font-label text-label-lg">Save Account Changes</a></div>
+    <div class="flex gap-gutter-sm"><button type="submit" class="min-h-[44px] px-gutter-lg inline-flex items-center rounded bg-primary text-on-primary font-label text-label-lg">Save Role</button></div></form>
   </div>
 
         </div>

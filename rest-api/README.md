@@ -19,12 +19,15 @@ Bodies are JSON. After signing in, send the token on every request as `Authoriza
 | `POST /api/auth/sign-out` | anyone | | 204 | FR-007 |
 | `POST /api/auth/password-reset` | anyone | `{contact}` | 202, whether or not the contact has an account | FR-003, A-10 |
 | `POST /api/auth/password-reset/confirm` | anyone | `{code, newPassword}` | 204; every session of the account ends | FR-003 |
+| `PUT /api/auth/password` | signed in | `{currentPassword, newPassword}` | 204; every session of the account ends; 400 wrong current password | 7.3, 16.3, A-40 |
 | `GET /api/me` | signed in | | 200 profile | SRS 2.2 |
 | `PUT /api/me/display-name` | signed in | `{displayName}` | 204 | FR-004 |
 | `PUT /api/me/education-level` | signed in | `{educationLevelId}` | 204 | FR-005 |
 | `PUT /api/me/preferred-subjects` | signed in | `{subjectIds: [...]}` | 204 | FR-006 |
 | `DELETE /api/me` | signed in | | 202; the account closes at once | FR-008, A-11 |
 | `GET /api/admin/deletion-requests` | administrator | | 200, a list of profiles | FR-008 |
+| `GET /api/admin/users` | administrator | | 200, every profile, sorted by contact | FR-009, 14.1 |
+| `GET /api/admin/users/{userId}` | administrator | | 200 profile; 404 unknown | FR-009, 14.1 |
 | `PUT /api/admin/users/{userId}/role` | administrator | `{role}` | 204 | FR-009 |
 
 ### Curriculum
@@ -60,6 +63,7 @@ Every content route needs a signed-in user (assumption A-35). A resource lives a
 | `GET /api/content/question-papers/{id}/guides` | signed in | | 200, the published guides for the paper | FR-039 |
 | `POST /api/content/{kind}/{id}/open` | signed in | | 200 delivery; 403 for premium without a purchase | FR-013, FR-024, FR-034, FR-048 |
 | `POST /api/content/{kind}/{id}/download` | signed in | | 200 delivery; 403 for lessons (streamed only) | FR-025, FR-035, SRS 13 |
+| `GET /api/content/lessons/{id}/transcript` | signed in | | 200 `{storageKey, url}`; 404 when the lesson has none; 403 premium not bought | FR-017, A-37 |
 | `GET /api/content/premium-guides/{id}/preview` | signed in | | 200 `{storageKey}`; 404 when there is none | FR-043 |
 | `POST /api/content/lessons` | creator, administrator | `{details, accessLevel, videoKey, durationSeconds, transcriptKey?}` | 201 resource (a draft) and `Location` | FR-018, FR-017 |
 | `POST /api/content/materials` | creator, administrator | `{details, accessLevel, materialType, file}` | 201 | FR-021 to FR-023, FR-027 |
@@ -88,7 +92,8 @@ The JSON shapes in these requests and answers:
   signed URL once file storage is built.
 - **A resource**: `{type, id, title, description, status, educationLevelId, subjectId, topicId, accessLevel, price,
   source, publishedAt, updatedAt, featured, downloadable, durationSeconds, materialType, examinationType, year,
-  questionPaperId, previewAvailable}`. A field that does not apply to the kind is `null`.
+  questionPaperId, previewAvailable, sizeBytes, transcriptAvailable}`. `sizeBytes` is a document's file size
+  (SRS 13.3). A field that does not apply to the kind is `null`.
 - **A delivery**: `{type, id, storageKey, downloadAllowed}`.
 - **A step the status does not allow**: 409. For example, publishing a draft, or publishing before the rights are
   confirmed.

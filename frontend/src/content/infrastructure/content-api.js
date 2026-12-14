@@ -62,6 +62,8 @@ export function createContentApi(http) {
     profile: () => http.get('/api/me'),
     /** FR-016, FR-026: what the student saved for later (learning's endpoints), and saving or unsaving one */
     saved: () => http.get('/api/learning/saved'),
+    /** FR-017: a signed link to a lesson's WebVTT transcript */
+    transcript: id => http.get(`/api/content/lessons/${encode(id)}/transcript`),
     save: (kind, id) => http.put(`/api/learning/saved/${kind}/${encode(id)}`),
     unsave: (kind, id) => http.delete(`/api/learning/saved/${kind}/${encode(id)}`),
   };

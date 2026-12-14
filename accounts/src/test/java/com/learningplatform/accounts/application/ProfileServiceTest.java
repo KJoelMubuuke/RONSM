@@ -107,6 +107,23 @@ class ProfileServiceTest {
             assertThrows(AccessDeniedException.class, () -> fx.authentication.signIn("amina@example.com", PASSWORD));
         }
 
+        /** FR-009, SRS 14.1: administrators see every user, sorted by contact, to manage them. */
+        @Test
+        void administratorsListEveryUser() {
+            signedInStudent();
+            Actor admin = signedInAdmin();
+
+            assertEquals(List.of("admin@example.com", "amina@example.com"),
+                    profiles.users(admin).stream().map(ProfileView::contact).toList());
+        }
+
+        @Test
+        void onlyAdministratorsListUsers() {
+            Actor student = signedInStudent();
+
+            assertThrows(AccessDeniedException.class, () -> profiles.users(student));
+        }
+
         @Test
         void administratorsSeePendingDeletionRequests() {
             Actor student = signedInStudent();
