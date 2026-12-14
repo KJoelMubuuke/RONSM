@@ -67,3 +67,9 @@ test('a paper says its examination type and year, and a material its kind (FR-02
   assert.deepEqual([aMaterial.materialType, aMaterial.detail], ['Formula sheet', 'Formula sheet']);
   assert.equal(aLesson.detail, '42 min');
 });
+
+test('FR-017: a lesson says whether it has a transcript', async () => {
+  const describe = createDescriber({ api: fakeApi(curriculum).api });
+
+  assert.deepEqual([(await describe(lesson({ transcriptAvailable: true }))).transcript, (await describe(lesson())).transcript], [true, false]);
+});

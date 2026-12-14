@@ -37,6 +37,7 @@ function playerScreen(player, id = 'les-1') {
       slot('p', 'status', { hidden: '' })),
     el('div', { 'data-part': 'locked', hidden: '' }, slot('p', 'locked'), slot('a', 'buy')),
     el('button', { 'data-action': 'favourite', type: 'button' }),
+    slot('a', 'transcript', { hidden: '' }),
     el('div', { 'data-list': 'related' }));
   const leaving = [];
   const document = fakeDocument(view);
@@ -199,4 +200,16 @@ test('a link without a lesson, or to one that is gone, says the lesson is not av
   await screen.bind();
 
   assert.match(screen.view.text, /This lesson is not available/);
+});
+
+test('FR-017: a lesson with a transcript links to it; one without shows no link', async () => {
+  const captioned = playerScreen(fakePlayer(loaded({ lesson: described({ transcript: true }) })));
+  const silent = playerScreen(fakePlayer(loaded()));
+
+  await captioned.bind();
+  await silent.bind();
+
+  const link = captioned.find('[data-player=transcript]');
+  assert.deepEqual([link.hidden, link.getAttribute('href')], [false, '/content/pages/lesson-transcript/LessonTranscript.html?id=les-1']);
+  assert.equal(silent.find('[data-player=transcript]').hidden, true);
 });
