@@ -1,6 +1,9 @@
 // Use cases: the administrator's side of payments (SRS 4.3, 14.1): every transaction with its student (FR-068),
 // one transaction, refunds and corrections (FR-072), what was bought (FR-070), and guide prices (FR-049).
+import { money } from '../../shared/format.js';
 import { receiptOf } from './checkout.js';
+
+const PUBLICATION = { DRAFT: 'Draft', SUBMITTED_FOR_REVIEW: 'Submitted for review', APPROVED: 'Approved', PUBLISHED: 'Published', ARCHIVED: 'Archived' };
 
 /** The student who paid: name and contact, or the contact alone; an erased account has neither (SRS 16.3). */
 function studentOf(buyer) {
@@ -25,6 +28,11 @@ export const transactionOf = purchase => ({
 /** @param api commerce/infrastructure/commerce-api.js, or a fake in tests */
 export function createTransactions({ api }) {
   const one = async id => transactionOf(await api.transaction(id));
+  let curriculum;
+  const names = () => (curriculum ??= Promise.all([api.levels(), api.subjects()]).then(([levels, subjects]) => ({
+    levels: new Map(levels.map(level => [level.id, level])),
+    subjects: new Map(subjects.map(subject => [subject.id, subject])),
+  })));
   return {
     /** FR-068: newest first. */
     async all() {
@@ -39,6 +47,20 @@ export function createTransactions({ api }) {
           const active = purchase.status === 'COMPLETED';
           return { ...transactionOf(purchase), active, access: active ? 'Active' : 'Removed (refunded)' };
         });
+    },
+
+    /** FR-049: every premium guide in any status, with its place, current price and status; archived ones are read-only. */
+    async pricing() {
+      const [guides, { levels, subjects }] = await Promise.all([api.priced(), names()]);
+      return guides.map(({ resource }) => ({
+        id: resource.id,
+        title: resource.title,
+        place: [subjects.get(resource.subjectId)?.name, levels.get(resource.educationLevelId)?.code].filter(Boolean).join(' • '),
+        price: resource.price ? money(resource.price) : 'No price yet',
+        status: resource.status,
+        statusLabel: PUBLICATION[resource.status] ?? resource.status,
+        editable: resource.status !== 'ARCHIVED',
+      }));
     },
 
     /** FR-050: one transaction, with its student. */

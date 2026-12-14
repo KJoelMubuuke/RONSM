@@ -6,6 +6,8 @@ import { STATUSES } from '../application/checkout.js';
 import { cell, emptyRow, linkTo, statusPill } from './commerce-elements.js';
 
 export const TRANSACTION_DETAILS = '/commerce/pages/admin-transaction-details/TransactionDetails.html';
+/** Where a guide's price is changed (content's Edit Premium Guide, FR-049). */
+const EDIT_GUIDE = '/content/pages/admin-edit-guide/EditPremiumGuide.html';
 
 function transactionRow(document, transaction) {
   const row = element(document, 'tr');
@@ -56,6 +58,25 @@ export async function bindPurchasesManagement(list, { transactions, document }) 
   list.replaceChildren(...(bought.length
     ? bought.map(purchase => purchaseRow(document, purchase))
     : [emptyRow(document, 4, 'Nothing has been bought yet.')]));
+}
+
+function priceRow(document, guide) {
+  const row = element(document, 'tr');
+  const status = element(document, 'span', 'inline-block px-2 py-0.5 rounded-full bg-surface-neutral-tint text-on-surface-neutral-tint font-label text-label-sm whitespace-nowrap', guide.statusLabel);
+  row.append(
+    cell(document, guide.editable ? linkTo(document, address(EDIT_GUIDE, { kind: 'premium-guides', id: guide.id }), guide.title) : guide.title),
+    cell(document, guide.place, 'p-gutter-md font-body text-body-md text-text-muted'),
+    cell(document, guide.price, 'p-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap'),
+    cell(document, status));
+  return row;
+}
+
+/** Pricing Management (FR-049): every premium guide's price; a guide that is not archived leads to where it is changed. */
+export async function bindPricingManagement(list, { transactions, document }) {
+  const guides = await transactions.pricing();
+  list.replaceChildren(...(guides.length
+    ? guides.map(guide => priceRow(document, guide))
+    : [emptyRow(document, 4, 'No premium guide has been added yet.')]));
 }
 
 /**
