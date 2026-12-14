@@ -45,12 +45,26 @@ export function createReview({ api, catalogue }) {
     }
   }
 
-  const listed = async status => Promise.all((await api.managed({ status })).map(managed => describe(managed.resource)));
+  const listed = async filters => Promise.all((await api.managed(filters)).map(managed => describe(managed.resource)));
+
+  /** FR-039: the title of each paper the guides solve. An administrator reads every paper; a creator, the published ones. */
+  async function paperTitles(guides, own) {
+    const ids = [...new Set(guides.map(guide => guide.questionPaperId).filter(Boolean))];
+    if (!ids.length) return new Map();
+    if (!own) return new Map((await api.managed({ type: 'QUESTION_PAPER' })).map(({ resource }) => [resource.id, resource.title]));
+    return new Map(await Promise.all(ids.map(async id => {
+      try {
+        return [id, (await api.describe('question-papers', id)).title];
+      } catch {
+        return [id, null];
+      }
+    })));
+  }
 
   return {
     /** SRS 14.1: what waits for review, and what is approved but not yet published. */
     async queue() {
-      const [waiting, approved] = await Promise.all([api.reviewQueue(), listed('APPROVED')]);
+      const [waiting, approved] = await Promise.all([api.reviewQueue(), listed({ status: 'APPROVED' })]);
       return { waiting: await Promise.all(waiting.map(describe)), approved };
     },
 
@@ -87,11 +101,11 @@ export function createReview({ api, catalogue }) {
     requestChanges: (kind, id) => api.requestChanges(kind, id),
 
     /** SRS 6.10: what students can find now, most recently changed first. */
-    published: () => listed('PUBLISHED'),
+    published: () => listed({ status: 'PUBLISHED' }),
 
     /** SRS 4.3: what was withdrawn. An archived item is read-only, so it last changed when it was archived. */
     async archived() {
-      return (await listed('ARCHIVED')).map(item => ({ ...item, archived: item.updated }));
+      return (await listed({ status: 'ARCHIVED' })).map(item => ({ ...item, archived: item.updated }));
     },
 
     /** FR-057: highlighted on the home screen, or no longer. */
@@ -99,5 +113,18 @@ export function createReview({ api, catalogue }) {
 
     /** SRS 4.3, FR-047: out of the catalogue for good; those who bought it keep it (A-18). */
     archive: ({ kind, id }) => api.archive(kind, id),
+
+    /**
+     * SRS 6.10, 14.1: every item of one kind, in any status, most recently changed first. SRS 4.2: a content creator
+     * (own) sees only their own work. FR-039: a guide names the paper it solves.
+     */
+    async manage(type, { own = false } = {}) {
+      const items = own
+        ? await Promise.all((await api.mine()).filter(resource => resource.type === type).map(describe))
+        : await listed({ type });
+      if (type !== 'PREMIUM_GUIDE') return items;
+      const papers = await paperTitles(items, own);
+      return items.map(item => ({ ...item, paper: papers.get(item.questionPaperId) ?? null }));
+    },
   };
 }
