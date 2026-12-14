@@ -108,3 +108,11 @@ test('A-38: the test provider is told how the payment ended, then the server ask
   assert.deepEqual(calls, [['settleTestPayment', 'TEST-1', 'SUCCEEDED'], ['check', 'p-1']]);
   assert.equal(receipt.status, 'COMPLETED');
 });
+
+test('FR-068: the history is the student\'s purchases as receipts, newest first as the API gives them', async () => {
+  const { api } = fakeApi({ history: [purchase({ id: 'p-2', status: 'PENDING', transactionReference: 'TEST-2' }), purchase()] });
+
+  const history = await createCheckout({ api }).history();
+
+  assert.deepEqual(history.map(item => [item.id, item.statusLabel, item.reference]), [['p-2', 'Pending', 'TEST-2'], ['p-1', 'Initiated', '']]);
+});

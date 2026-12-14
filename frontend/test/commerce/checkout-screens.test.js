@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   bindPaymentCancelled, bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
+  bindPurchaseHistory,
 } from '../../src/commerce/ui/checkout-screens.js';
 import { el, fakeDocument, recordingNavigate } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
@@ -305,4 +306,32 @@ test('SRS 12.3: after cancelling, the page leads back to the item; without one, 
     assert.equal(back.text, text);
     assert.equal(back.getAttribute('href'), href);
   }
+});
+
+test('FR-050, FR-068: the history shows each purchase\'s day, item, amount, reference and status, as text', async () => {
+  const history = [
+    receipt({ id: 'p-2', status: 'PENDING', statusLabel: 'Pending', reference: 'TEST-2' }),
+    receipt({ status: 'COMPLETED', statusLabel: 'Completed', title: '<b>Worked</b>' }),
+    receipt({ id: 'p-3', status: 'CANCELLED', statusLabel: 'Cancelled', reference: '' }),
+  ];
+  const list = el('tbody', { 'data-list': 'purchases' });
+  await bindPurchaseHistory(list, { checkout: fakeCheckout({ history }).api, document: fakeDocument(list) });
+
+  const rows = list.querySelectorAll('tr');
+  assert.deepEqual(rows.map(row => row.querySelectorAll('td').map(cell => cell.text)), [
+    ['14 Dec 2026', 'Worked answers', 'UGX 15,000', 'TEST-2', 'Pending'],
+    ['14 Dec 2026', '<b>Worked</b>', 'UGX 15,000', 'TEST-1', 'Completed'],
+    ['14 Dec 2026', 'Worked answers', 'UGX 15,000', '—', 'Cancelled'],
+  ]);
+  assert.equal(rows[1].querySelector('a').getAttribute('href'), '/content/pages/premium-guide-details/PremiumGuideDetails.html?id=g-1');
+  const [, follow] = rows[0].querySelectorAll('a');
+  assert.equal(follow.getAttribute('href'), `${PROCESSING}?purchase=p-2`, 'a pending payment leads to where it is followed');
+});
+
+test('a student who has bought nothing is told so', async () => {
+  const list = el('tbody', { 'data-list': 'purchases' });
+  await bindPurchaseHistory(list, { checkout: fakeCheckout({ history: [] }).api, document: fakeDocument(list) });
+
+  assert.equal(list.text, 'You have not bought anything yet.');
+  assert.equal(list.querySelector('td').getAttribute('colspan'), '5');
 });
