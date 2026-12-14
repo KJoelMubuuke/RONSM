@@ -96,6 +96,32 @@ The JSON shapes in these requests and answers:
 A profile is `{userId, contact, role, status, displayName, educationLevelId, preferredSubjectIds}`. Ids are
 UUID text, and a choice not made yet is `null`. Roles are `STUDENT`, `CONTENT_CREATOR` and `ADMINISTRATOR`.
 
+### Payments
+
+A student buys a premium resource in three steps (SRS 12.1): start the purchase at the price shown, record the
+reference the provider's checkout gave, then let the server ask the provider whether the money arrived. Access is
+granted only by that answer (FR-045, SRS 7.3). Until a provider is chosen, the test provider stands in for it (A-38).
+
+| Request | Who | Body | Answer | SRS |
+|---|---|---|---|---|
+| `GET /api/payments/options` | anyone | | 200 `{methods, testMode}`; `methods` is empty until `PLATFORM_PAYMENTS_MODE` is set | FR-065, A-38 |
+| `POST /api/purchases` | student | `{kind, id, method}` | 201 purchase, `INITIATED`; 400 for a way to pay that is not offered; 409 for a free resource, one already bought, or a payment for it still pending | FR-044, FR-064, A-24, A-25 |
+| `POST /api/purchases/{id}/payment` | its buyer | `{transactionReference}` | 200 purchase, checked with the provider: `PENDING`, `COMPLETED` or `FAILED` | FR-045, FR-050, FR-066 |
+| `POST /api/purchases/{id}/check` | its buyer, administrator | | 200 purchase, a pending payment checked again | SRS 12.2, FR-072 |
+| `POST /api/purchases/{id}/cancel` | its buyer | | 204, before paying | SRS 12.3 |
+| `GET /api/purchases` | signed in | | 200, your purchases, newest first | FR-068 |
+| `GET /api/purchases/{id}` | its buyer, administrator | | 200 purchase | FR-050, FR-067 |
+| `GET /api/admin/transactions` | administrator | | 200, every purchase with its `buyer`, newest first | FR-068, SRS 14.1 |
+| `GET /api/admin/transactions/{id}` | administrator | | 200 purchase with its `buyer` | FR-050 |
+| `POST /api/admin/transactions/{id}/refund` | administrator | | 204; the access it paid for is removed; 409 unless completed | FR-072, A-20, A-26 |
+| `POST /api/test-payments` | signed in, test mode only | `{amount: {amount, currency}}` | 201 `{reference}`, a pending test payment | A-38 |
+| `POST /api/test-payments/{reference}` | signed in, test mode only | `{outcome}`: `SUCCEEDED`, `FAILED` or `CANCELLED` | 204; 409 once it has ended | A-38 |
+
+A purchase is `{id, type, resourceId, title, price, method, status, transactionReference, initiatedAt, updatedAt,
+completedAt, buyer}`. `status` is one of SRS 12.3's: `INITIATED`, `PENDING`, `COMPLETED`, `FAILED`, `CANCELLED` or
+`REFUNDED`. `buyer` is `{id, contact, displayName}` for administrators and `null` otherwise. Outside test mode the
+test provider answers 404.
+
 ## Errors
 
 Every error is an RFC 9457 problem detail, `{type, title, status, detail, instance}`, sent as
@@ -126,14 +152,17 @@ Each request is one database transaction: if it fails part-way, none of its chan
   - `CatalogueController`: browse and search.
 
   `ContentJson` holds their JSON shapes, and `ResourcePaths` maps `/{kind}/{id}` to resources.
+- `commerce/`: `PurchaseController` (the student's purchases and the payment options), `TransactionController` (the
+  administrator's transactions and refunds), `PurchaseJson`, and `PaymentOptions` (which ways to pay are on).
+  The test provider is `bootstrap/TestPaymentProvider`, because it drives the fake gateway adapter.
 
 Every controller is `@Transactional` (`ArchitectureTest.everyControllerRunsEachRequestInOneTransaction`).
 
 ## Facts
 
-- **Depends on:** shared-kernel, curriculum, accounts, content, Spring Web MVC, Spring transactions
+- **Depends on:** shared-kernel, curriculum, accounts, content, commerce, Spring Web MVC, Spring transactions
 - **Rule:** uses only other modules' `api` and `application` packages, never `domain`, ports or adapters
   (`ArchitectureTest.theRestApiCallsUseCasesOnly`)
-- **SRS:** 6.1 to 6.6, 6.10, 7.3, 9, 13, 14.1, 14.2, 15, 16.1
+- **SRS:** 6.1 to 6.6, 6.8, 6.10, 7.3, 9, 12, 13, 14.1, 14.2, 15, 16.1
 - **Tests:** the HTTP tests live in `bootstrap/src/test/java/com/learningplatform/bootstrap/http`, because
   they start the whole system. Run them with `mvn -pl bootstrap -am test`.

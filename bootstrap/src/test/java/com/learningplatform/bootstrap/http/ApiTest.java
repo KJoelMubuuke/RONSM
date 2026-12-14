@@ -22,7 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT, properties = {
         "platform.setup.administrator.contact=" + ApiTest.ADMIN,
         "platform.setup.administrator.password=" + ApiTest.PASSWORD,
-        "platform.security.password-hash-iterations=1000"})
+        "platform.security.password-hash-iterations=1000",
+        "platform.payments.mode=test"})
 abstract class ApiTest {
 
     static final String ADMIN = "admin@school.ug";

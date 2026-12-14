@@ -8,7 +8,7 @@ Buying premium resources: the purchase record, server-side payment verification,
 - `domain.Purchase` — what was bought, at what price, with which transaction reference (FR-050)
 - `PurchaseService` — initiate, submit payment, re-check, cancel, receipt, history (SRS 12.1, 12.2)
 - `TransactionAdminService` — all transactions, refunds, sales report (SRS 4.3)
-- `application.port.PaymentGateway` — asks the provider whether money arrived; `infrastructure.FakePaymentGateway` stands in for it
+- `application.port.PaymentGateway` — asks the provider whether money arrived; `infrastructure.FakePaymentGateway` stands in for it, and is also the web checkout's test provider (A-38): `start` begins a pending payment, `settle` says once how it ended
 - Event: `PurchaseCompleted`
 
 ## Facts

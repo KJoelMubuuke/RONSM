@@ -18,8 +18,10 @@ export function onSubmit(form, action, document) {
   });
 }
 
+/** The named fields; of radio buttons and boxes, only the chosen and ticked ones. */
 export function fieldsOf(form) {
-  return Object.fromEntries([...form.elements].filter(field => field.name).map(field => [field.name, field.value]));
+  const chosen = field => (field.type !== 'radio' && field.type !== 'checkbox') || field.checked;
+  return Object.fromEntries([...form.elements].filter(field => field.name && chosen(field)).map(field => [field.name, field.value]));
 }
 
 /** @param kind 'error' or 'success' */

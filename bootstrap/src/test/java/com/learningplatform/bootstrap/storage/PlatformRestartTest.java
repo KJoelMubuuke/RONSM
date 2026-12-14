@@ -7,7 +7,7 @@ import com.learningplatform.bootstrap.SeededCurriculum;
 import com.learningplatform.bootstrap.Storage;
 import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.commerce.application.PurchaseView;
-import com.learningplatform.commerce.domain.PaymentMethod;
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.domain.PaymentStatus;
 import com.learningplatform.content.api.Classification;
 import com.learningplatform.content.api.ContentOrigin;

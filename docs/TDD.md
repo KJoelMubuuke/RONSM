@@ -134,6 +134,12 @@ Notes, so the record is complete:
 - **The count today.** After the content management view and the file storage slices (12 December 2026), the
   full run in GitHub Actions counts 533 tests, 0 failures.
 
+- **Payments over HTTP (14 December 2026).** Red, then green, in GitHub Actions: the test provider in
+  `FakePaymentGatewayTest` (6), an administrator reading a user's profile in `ProfileServiceTest.Users` (3), and
+  the payment endpoints in `PaymentApiTest` (14) and `PaymentModeTest` (4). The first green run failed 6 of the 14
+  HTTP tests with 400: bootstrap is compiled without `-parameters`, so the test provider's path variable had no
+  name. It now names it.
+
 ## The web screens (frontend)
 
 The frontend was test-driven the same way, with `node --test` (no test library). Red is the run before the

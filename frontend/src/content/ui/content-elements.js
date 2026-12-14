@@ -1,32 +1,12 @@
-// The parts every content screen is built from: elements made as text (nothing from the API is read as HTML),
-// addresses, badges, the "not available" message and the catalogue filters.
+// The parts the content screens are built from: the shared ones (shared/ui/elements.js), badges, places and the
+// catalogue filters.
 import { onSubmit, fieldsOf } from '../../shared/ui/forms.js';
+import { address, element, link } from '../../shared/ui/elements.js';
 
-export const notAvailable = what => `This ${what} is not available. It may have been removed, or the link is incomplete.`;
-
-export function element(document, tag, className, text) {
-  const made = document.createElement(tag);
-  if (className) made.className = className;
-  if (text !== undefined) made.textContent = text;
-  return made;
-}
-
-/** A page's address with the given query, leaving out the parts that are empty. */
-export function address(path, query) {
-  const search = new URLSearchParams();
-  for (const [name, value] of Object.entries(query)) if (value) search.append(name, value);
-  const text = search.toString();
-  return text ? `${path}?${text}` : path;
-}
+export { address, element, found, link, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
 
 /** An address of a page about one subject, for one class or every class. */
 export const subjectAddress = (path, { subjectId, educationLevelId }) => address(path, { subjectId, educationLevelId });
-
-/** Finds a page's slot in the view, or above it (the breadcrumb is outside the view). */
-export const slots = (view, document, key) => name => view.querySelector(`[data-${key}=${name}]`) ?? document.querySelector(`[data-${key}=${name}]`);
-export const write = (found, value) => { if (found) found.textContent = value; };
-export const link = (found, href) => { if (found) found.setAttribute('href', href); };
-export const say = (view, document, text) => view.replaceChildren(element(document, 'p', 'font-body text-body-lg text-on-surface', text));
 
 /** '3 recorded lessons', '1 recorded lesson', or what to say when there are none. */
 export const counted = (count, noun, none) => (count === 0 ? none : `${count} ${noun}${count === 1 ? '' : 's'}`);
@@ -35,16 +15,6 @@ export const counted = (count, noun, none) => (count === 0 ? none : `${count} ${
 export const subjectIn = ({ subject, level }) => (level ? `${subject.name} (${level.code})` : subject.name);
 /** 'S4 Physics', or 'Physics' for every class. */
 export const levelAndSubject = ({ subject, level }) => [level?.code, subject.name].filter(Boolean).join(' ');
-
-/** Something the API cannot find (404), or a malformed id in the link (400), is null: the page says it is missing. */
-export async function found(load) {
-  try {
-    return await load();
-  } catch (error) {
-    if (error.status === 404 || error.status === 400) return null;
-    throw error;
-  }
-}
 
 /** FR-020, FR-028: FREE in green, PREMIUM in blue with a lock, as in the design. */
 export function accessBadge(document, access) {
@@ -61,6 +31,14 @@ export function writeAccess(slot, access) {
   if (!slot) return;
   slot.textContent = access === 'PREMIUM' ? 'PREMIUM' : 'FREE';
   slot.className = `px-2 py-0.5 rounded-full font-label text-label-sm ${access === 'PREMIUM' ? 'bg-primary text-on-primary' : 'bg-primary-green text-on-primary-green'}`;
+}
+
+/** FR-044, SRS 12.1: a premium resource's page leads to buying it (the payment screens are commerce's). */
+export function offerPurchase(view, slot, kind, item) {
+  const premium = item.access === 'PREMIUM' && Boolean(item.price);
+  const part = view.querySelector('[data-part=buy]');
+  if (part) part.hidden = !premium;
+  if (premium) link(slot('buy'), address('/commerce/pages/purchase-confirmation/PurchaseConfirmation.html', { kind, id: item.id }));
 }
 
 /** The price slot of a details page, hidden when the resource is free. */

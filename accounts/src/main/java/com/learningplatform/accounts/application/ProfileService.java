@@ -43,6 +43,12 @@ public final class ProfileService {
         return ProfileView.of(own(actor));
     }
 
+    /** FR-009, SRS 14.1: an administrator looks up any user, for example the student who made a payment (FR-068). */
+    public ProfileView profileOf(Actor actor, UserId user) {
+        actor.requireAnyOf(Role.ADMINISTRATOR);
+        return ProfileView.of(accounts.findById(user).orElseThrow(() -> new NotFoundException("No user " + user.value())));
+    }
+
     /** FR-004. */
     public void changeDisplayName(Actor actor, String displayName) {
         UserAccount account = own(actor);

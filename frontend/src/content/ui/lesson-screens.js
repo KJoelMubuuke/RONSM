@@ -1,7 +1,7 @@
 // Screens: Lessons Catalogue, Subject Lessons, Topic Lessons and Lesson Details (SRS 6.2, 8.2).
 import {
   element, address, subjectAddress, slots, write, link, say, counted, subjectIn, levelAndSubject, found, notAvailable,
-  accessBadge, writeAccess, writePrice, showCards, bindFilters,
+  accessBadge, writeAccess, writePrice, offerPurchase, showCards, bindFilters,
 } from './content-elements.js';
 
 export const LESSON_DETAILS = '/content/pages/lesson-details/LessonDetails.html';
@@ -112,4 +112,5 @@ export async function bindLessonDetails(view, { catalogue, id, document }) {
   text('duration', lesson.duration);
   writeAccess(slot('access'), lesson.access);
   writePrice(slot('price'), lesson.price);
+  offerPurchase(view, slot, 'lessons', lesson);
 }

@@ -1,0 +1,210 @@
+// Binds the student's payment screens (SRS 12) to the checkout use cases: confirming a purchase, following the
+// payment, its outcome, and the purchase history. Everything from the API is written as text.
+import { onSubmit, showMessage } from '../../shared/ui/forms.js';
+import { address, element, found, link, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
+import { cell, emptyRow, linkTo, statusPill } from './commerce-elements.js';
+
+export const PAGES = Object.freeze({
+  confirmation: '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html',
+  processing: '/commerce/pages/payment-processing/PaymentProcessing.html',
+  successful: '/commerce/pages/payment-successful/PaymentSuccessful.html',
+  failed: '/commerce/pages/payment-failed/PaymentFailed.html',
+  cancelled: '/commerce/pages/payment-cancelled/PaymentCancelled.html',
+});
+
+/** The page of each kind of resource a student can buy. */
+const DETAILS = {
+  lessons: '/content/pages/lesson-details/LessonDetails.html',
+  materials: '/content/pages/material-details/MaterialDetails.html',
+  'premium-guides': '/content/pages/premium-guide-details/PremiumGuideDetails.html',
+};
+export const detailsOf = (kind, id) => (DETAILS[kind] ? address(DETAILS[kind], { id }) : null);
+const NOUNS = { lessons: 'Lesson', materials: 'Material', 'premium-guides': 'Guide' };
+
+/** One way to pay, as a radio button with its label. */
+function methodChoice(document, { value, label }, first) {
+  const input = element(document, 'input', 'text-primary');
+  input.setAttribute('type', 'radio');
+  input.setAttribute('name', 'method');
+  input.value = value;
+  input.checked = first;
+  const choice = element(document, 'label', 'flex items-center gap-2 p-gutter-md rounded border-2 border-primary bg-surface-blue-tint cursor-pointer');
+  choice.append(input, element(document, 'span', 'font-label text-label-lg text-primary', label));
+  return choice;
+}
+
+/**
+ * Purchase Confirmation (FR-042, FR-044, FR-064, FR-065, SRS 12.1): the item, its place and price, and the ways to pay.
+ * Proceeding buys and goes to the payment's page. What the student already has, or is still paying for, is not
+ * offered again (FR-047, SRS 12.2 step 14).
+ */
+export async function bindPurchaseConfirmation(view, { checkout, kind, id, document, navigate }) {
+  const item = kind && id ? await found(() => checkout.item(kind, id)) : null;
+  if (!item) return say(view, document, notAvailable('item'));
+  if (!item.premium) return say(view, document, `“${item.title}” is free, so there is nothing to buy.`);
+  const [options, earlier] = await Promise.all([checkout.options(), checkout.earlier(kind, id)]);
+
+  const slot = slots(view, document, 'checkout');
+  write(slot('title'), item.title);
+  write(slot('place'), item.place);
+  write(slot('price'), item.price);
+  write(slot('proceed'), `Proceed to Payment • ${item.price}`);
+  link(slot('cancel'), address(PAGES.cancelled, { kind, id }));
+  const proceed = slot('proceed');
+
+  const methods = view.querySelector('[data-list=methods]');
+  if (options.methods.length === 0) {
+    methods.replaceChildren(element(document, 'p', 'font-body text-body-md text-text-muted', 'Payments are not available yet. Please try again later.'));
+    proceed.disabled = true;
+  } else {
+    methods.replaceChildren(...options.methods.map((method, index) => methodChoice(document, method, index === 0)));
+  }
+
+  const note = earlier.owned
+    ? [`You bought “${item.title}” on ${earlier.owned.completed}.`, 'Open it', detailsOf(kind, id)]
+    : earlier.pending && [`A payment for “${item.title}” is still being confirmed.`, 'See its status',
+      address(PAGES.processing, { purchase: earlier.pending.id })];
+  if (note) {
+    write(slot('earlier'), note[0]);
+    write(slot('earlier-link'), note[1]);
+    link(slot('earlier-link'), note[2]);
+    view.querySelector('[data-part=earlier]').hidden = false;
+    proceed.hidden = true;
+    return;
+  }
+
+  onSubmit(view.querySelector('form[data-form=checkout]'), async ({ method }) => {
+    const purchase = await checkout.buy(item, method, { testMode: options.testMode });
+    navigate(address(PAGES.processing, { purchase: purchase.id }));
+  }, document);
+}
+
+/** Where a payment that has ended, or never started, is shown; null while it is pending or once it is refunded. */
+function outcomePage(receipt) {
+  switch (receipt.status) {
+    case 'COMPLETED': return address(PAGES.successful, { purchase: receipt.id });
+    case 'FAILED': return address(PAGES.failed, { purchase: receipt.id });
+    case 'CANCELLED': return address(PAGES.cancelled, { kind: receipt.kind, id: receipt.resourceId });
+    case 'INITIATED': return address(PAGES.confirmation, { kind: receipt.kind, id: receipt.resourceId });
+    default: return null;
+  }
+}
+
+/**
+ * Payment Processing (SRS 12.2, 12.3): a pending payment, with its reference. In test mode the student says here how
+ * the test provider answers (A-38); with a real provider they ask again (SRS 12.2 step 14). A payment that has ended
+ * goes to its outcome's page.
+ */
+export async function bindPaymentProcessing(view, { checkout, purchase, document, navigate }) {
+  const receipt = purchase ? await found(() => checkout.receipt(purchase)) : null;
+  if (!receipt) return say(view, document, notAvailable('payment'));
+  const ended = outcomePage(receipt);
+  if (ended) return navigate(ended);
+  if (receipt.status === 'REFUNDED') return say(view, document, `This payment for “${receipt.title}” was refunded.`);
+
+  const { testMode } = await checkout.options();
+  const slot = slots(view, document, 'payment');
+  write(slot('status'), 'Status: Pending Verification');
+  write(slot('item'), `${receipt.title} • ${receipt.amount}`);
+  write(slot('reference'), `Transaction Reference: ${receipt.reference}`);
+  view.querySelector('[data-part=simulate]').hidden = !testMode;
+  view.querySelector('[data-part=check]').hidden = testMode;
+
+  const buttons = [...view.querySelectorAll('[data-outcome]'), ...view.querySelectorAll('[data-action=check]')];
+  const answer = ask => async () => {
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const now = await ask();
+      const next = outcomePage(now);
+      if (next) return navigate(next);
+      showMessage(view, 'The provider has not confirmed this payment yet. Please check again in a minute.', document, 'success');
+    } catch (error) {
+      showMessage(view, error.message, document);
+    } finally {
+      buttons.forEach(button => { button.disabled = false; });
+    }
+  };
+  for (const button of view.querySelectorAll('[data-outcome]')) {
+    button.addEventListener('click', answer(() => checkout.simulate(receipt, button.dataset.outcome)));
+  }
+  view.querySelector('[data-action=check]')?.addEventListener('click', answer(() => checkout.check(receipt.id)));
+}
+
+/** Where a payment is shown while it is pending or once it has ended; null once it is refunded. */
+const pageOf = receipt => (receipt.status === 'PENDING' ? address(PAGES.processing, { purchase: receipt.id }) : outcomePage(receipt));
+
+/** Loads the purchase of a page about one payment; a missing one says so, and one with another status goes to its page. */
+async function paymentFor(view, { checkout, purchase, document, navigate }, status) {
+  const receipt = purchase ? await found(() => checkout.receipt(purchase)) : null;
+  if (!receipt) {
+    say(view, document, notAvailable('payment'));
+    return null;
+  }
+  if (receipt.status === status) return receipt;
+  const page = pageOf(receipt);
+  if (page) navigate(page);
+  else say(view, document, `This payment for “${receipt.title}” was refunded.`);
+  return null;
+}
+
+/** Payment Successful (FR-046, FR-067, SRS 12.1): what was bought, the amount and the reference, and the way to it. */
+export async function bindPaymentSuccessful(view, context) {
+  const receipt = await paymentFor(view, context, 'COMPLETED');
+  if (!receipt) return;
+  const slot = slots(view, context.document, 'receipt');
+  write(slot('noun'), `${receipt.noun}:`);
+  write(slot('title'), receipt.title);
+  write(slot('amount'), receipt.amount);
+  write(slot('reference'), receipt.reference);
+  write(slot('open'), `Open ${receipt.noun}`);
+  link(slot('open'), detailsOf(receipt.kind, receipt.resourceId));
+}
+
+/**
+ * Payment Failed (SRS 12.2, FR-069): nothing was granted, the reference to report if money left the student's
+ * account (FR-071), and a retry, which checks the earlier attempts first (A-25).
+ */
+export async function bindPaymentFailed(view, context) {
+  const receipt = await paymentFor(view, context, 'FAILED');
+  if (!receipt) return;
+  const slot = slots(view, context.document, 'receipt');
+  write(slot('explanation'), `Your payment for “${receipt.title}” was not confirmed, so you do not have access to it yet. `
+    + 'If money left your account, report it under Help and Support with the reference below.');
+  write(slot('reference'), receipt.reference ? `Reference: ${receipt.reference}` : '');
+  link(slot('retry'), address(PAGES.confirmation, { kind: receipt.kind, id: receipt.resourceId }));
+}
+
+/** Payment Cancelled (SRS 12.3): nothing was granted; the page leads back to the item, or to the premium guides. */
+export function bindPaymentCancelled(view, { kind, id, document }) {
+  const back = slots(view, document, 'cancelled')('back');
+  const item = id && detailsOf(kind, id);
+  write(back, item ? `Return to ${NOUNS[kind]} Details` : 'Browse Premium Guides');
+  link(back, item || '/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html');
+}
+
+/** One purchase in the history: a pending one leads to where it is followed. */
+function historyRow(document, receipt) {
+  const row = element(document, 'tr');
+  const page = detailsOf(receipt.kind, receipt.resourceId);
+  let status = statusPill(document, receipt);
+  if (receipt.status === 'PENDING') {
+    const follow = linkTo(document, address(PAGES.processing, { purchase: receipt.id }), undefined, '');
+    follow.append(status);
+    status = follow;
+  }
+  row.append(
+    cell(document, receipt.started, 'p-gutter-md font-body text-body-md text-text-muted whitespace-nowrap'),
+    cell(document, page ? linkTo(document, page, receipt.title) : receipt.title),
+    cell(document, receipt.amount, 'p-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap'),
+    cell(document, receipt.reference || '—', 'p-gutter-md font-mono text-mono-sm text-text-muted break-all'),
+    cell(document, status));
+  return row;
+}
+
+/** Purchase History (FR-050, FR-068): the student's purchases, newest first. */
+export async function bindPurchaseHistory(list, { checkout, document }) {
+  const history = await checkout.history();
+  list.replaceChildren(...(history.length
+    ? history.map(receipt => historyRow(document, receipt))
+    : [emptyRow(document, 5, 'You have not bought anything yet.')]));
+}

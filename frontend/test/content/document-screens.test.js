@@ -212,7 +212,8 @@ function detailsScreen(bind, catalogue, id = 'x') {
     slot('facts'), slot('topic'), el('p', { 'data-resource': 'description' }), el('p', { 'data-resource': 'price', hidden: '' }),
     el('div', { 'data-part': 'guides', hidden: '' }, el('div', { 'data-list': 'guides' })),
     el('div', { 'data-part': 'paper', hidden: '' }, el('strong', { 'data-resource': 'paper' }), el('a', { 'data-resource': 'paper-link' })),
-    el('span', { 'data-part': 'download', hidden: '' }), el('span', { 'data-part': 'preview', hidden: '' }));
+    el('span', { 'data-part': 'download', hidden: '' }), el('span', { 'data-part': 'preview', hidden: '' }),
+    el('span', { 'data-part': 'buy', hidden: '' }, el('a', { 'data-resource': 'buy' })));
   const document = fakeDocument(el('nav', {}, slot('crumb')), view);
   const ready = bind(view, { catalogue, id, document });
   const shown = name => document.querySelector(`[data-resource=${name}]`);
@@ -246,6 +247,26 @@ test('FR-028: a premium material page shows its price', async () => {
   assert.equal(shown('access').text, 'PREMIUM');
   assert.equal(shown('price').text, 'Price: UGX 3,000');
   assert.equal(shown('price').hidden, false);
+});
+
+test('FR-044, SRS 12.1: a premium material or guide page leads to buying it; a free material or paper does not', async () => {
+  const pages = [
+    [bindGuideDetails, { guide: guide('g-1'), paper: apiError(404) }, 'g-1', 'kind=premium-guides&id=g-1'],
+    [bindMaterialDetails, { material: material('m', { access: 'PREMIUM', price: 'UGX 3,000' }) }, 'm', 'kind=materials&id=m'],
+  ];
+  for (const [bind, answers, id, query] of pages) {
+    const { ready, shown, part } = detailsScreen(bind, fakeCatalogue(answers).catalogue, id);
+    await ready;
+
+    assert.equal(part('buy').hidden, false);
+    assert.equal(shown('buy').getAttribute('href'), `/commerce/pages/purchase-confirmation/PurchaseConfirmation.html?${query}`);
+  }
+  for (const [bind, answers, id] of [[bindMaterialDetails, { material: material('m') }, 'm'], [bindPaperDetails, { paper: paper('p-1') }, 'p-1']]) {
+    const { ready, part } = detailsScreen(bind, fakeCatalogue(answers).catalogue, id);
+    await ready;
+
+    assert.ok(part('buy').hidden);
+  }
 });
 
 test('FR-036: the paper page shows its subject, class, examination type, year and source', async () => {

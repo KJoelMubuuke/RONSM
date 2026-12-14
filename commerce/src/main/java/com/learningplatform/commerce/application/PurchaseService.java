@@ -5,7 +5,7 @@ import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.commerce.application.port.PaymentCheck;
 import com.learningplatform.commerce.application.port.PaymentGateway;
 import com.learningplatform.commerce.application.port.PurchaseRepository;
-import com.learningplatform.commerce.domain.PaymentMethod;
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.domain.PaymentStatus;
 import com.learningplatform.commerce.domain.Purchase;
 import com.learningplatform.content.api.AccessLevel;

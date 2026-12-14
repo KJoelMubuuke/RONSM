@@ -1,7 +1,7 @@
 package com.learningplatform.commerce.application;
 
 import com.learningplatform.commerce.api.PurchaseId;
-import com.learningplatform.commerce.domain.PaymentMethod;
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
 import com.learningplatform.commerce.infrastructure.InMemoryPurchaseRepository;
 import com.learningplatform.content.api.AccessLevel;

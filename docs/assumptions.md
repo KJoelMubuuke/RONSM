@@ -63,6 +63,7 @@ Each table has these columns:
 | A-25 | Starting a new purchase does three things with the student's earlier attempts at the same resource:<br>• an attempt that was never paid is cancelled;<br>• a pending payment is first checked with the provider;<br>• if that payment is still pending, the new purchase is refused. | SRS 12.2 step 14: "Check transaction status before retries that could cause duplicate charges". | `PurchaseServiceTest.Retrying` |
 | A-26 | Recording a refund does not move money. The refund itself is made with the provider or app store, whose own policies apply. | FR-072 "under published policies and applicable rules". | `TransactionAdminService.refund` |
 | A-27 | The sales report counts purchases completed in the period [from, to) that were not refunded, grouped by resource and currency. | SRS 4.3, 14.1 "sales reports". | `theSalesReportCountsCompletedPurchasesInThePeriod` |
+| A-38 | Until a payment provider is chosen, a test provider stands in for it, and no money moves. It is switched on only by `PLATFORM_PAYMENTS_MODE=test`; unset, nothing can be paid. The student starts a test payment, which is pending, and says on Payment Processing how the provider answers (as the design's "Simulate" buttons do). The platform still asks the provider before granting anything, exactly as it will ask a real one. Test payments are kept in memory, so a restart forgets the pending ones (their purchases then fail when checked). | SRS 6.8, 15 and 20 item 57 leave the provider to be confirmed; SRS 7.3, 17.2: confirmations are verified on the server. | `FakePaymentGatewayTest`, `PaymentModeTest`, `PaymentApiTest` |
 
 ## Learning
 
@@ -93,7 +94,7 @@ Each table has these columns:
 
 These are outside "domain + use cases" or need a business decision first:
 
-- **Which payment providers**: SRS 6.8 and 20 item 57 say to confirm app-store billing rules first. The code has a `PaymentGateway` port and a `FakePaymentGateway`.
+- **Which payment providers**: SRS 6.8 and 20 item 57 say to confirm app-store billing rules first. The code has a `PaymentGateway` port; until a provider is chosen, the test provider of A-38 stands in for it.
 - **Adaptive video streaming** (SRS 6.2: compression, adaptive streaming): R2 serves the MP4 as uploaded (A-37); a video service can replace it behind the same port.
 - **Data retention** after account deletion: SRS 16.3.
 - **Parent or guardian accounts**: SRS 4.4, optional.

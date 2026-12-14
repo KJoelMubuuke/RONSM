@@ -25,18 +25,25 @@ API needs no CORS settings. The screens load Tailwind and the fonts from their C
 
 ```bash
 cd frontend
-npm test          # node --test: 316 tests, a few seconds, no browser needed
+npm test          # node --test: 385 tests, a few seconds, no browser needed
 ```
 
 ## What works, and what is still a design
 
 [docs/screens.md](docs/screens.md) lists all 70 screens, each with its SRS references and state.
 
-- **Live** (they call the API): student and staff sign-in (FR-002), registration (FR-001, FR-004), forgotten
-  password and reset (FR-003), My Account with sign-out (FR-007) and account deletion (FR-008), Edit Profile
-  (FR-004), Administrator Profile, and User Management (FR-008, FR-009). Every screen's top bar shows the
-  signed-in user.
-- **Design**: the other screens. The REST API has endpoints for accounts only so far, so these show the
+- **Live** (they call the API): 50 of the 70.
+  - Accounts: sign-in, registration, forgotten password, My Account, Edit Profile, Administrator Profile, and
+    User Management (deletion requests and roles).
+  - Curriculum: subjects and topics.
+  - Content: every catalogue and details page, and the staff screens to add, edit, review, publish, archive and
+    manage content.
+  - Payments: Purchase Confirmation, Payment Processing, Successful, Failed and Cancelled, Purchase History, and
+    the administrators' Transactions, Transaction Details, Purchases and Pricing. Until a provider is chosen the
+    test provider stands in for it (A-38).
+
+  Every screen's top bar shows the signed-in user.
+- **Design**: the other 20 screens (learning, support, notifications and the platform screens). They show the
   approved layout with a "Preview" notice. Their tables are empty rather than filled with sample rows. Each
   becomes live when its module gets endpoints.
 

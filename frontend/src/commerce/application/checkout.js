@@ -1,0 +1,109 @@
+// Use cases: a student buys a premium resource (SRS 12.1, 12.2). The price is the one shown (FR-064); access comes
+// only after the server has asked the provider whether the money arrived (FR-045, FR-066). Until a real provider
+// is chosen (SRS 20 item 57), the test provider stands in for it, and no money moves (A-38).
+import { day, money } from '../../shared/format.js';
+
+/** Where each kind of resource lives in the API (content's paths). */
+const KINDS = { LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides' };
+const NOUNS = { LESSON: 'Lesson', ACADEMIC_MATERIAL: 'Material', QUESTION_PAPER: 'Question Paper', PREMIUM_GUIDE: 'Guide' };
+const METHODS = { MOBILE_MONEY: 'Mobile Money', GOOGLE_PLAY: 'Google Play', APP_STORE: 'App Store' };
+/** SRS 12.3 */
+export const STATUSES = {
+  INITIATED: 'Initiated', PENDING: 'Pending', COMPLETED: 'Completed', FAILED: 'Failed', CANCELLED: 'Cancelled', REFUNDED: 'Refunded',
+};
+
+/** FR-050, FR-067: a purchase as its receipt and the history show it. */
+export function receiptOf(purchase) {
+  return {
+    id: purchase.id,
+    kind: KINDS[purchase.type],
+    resourceId: purchase.resourceId,
+    noun: NOUNS[purchase.type] ?? 'Item',
+    title: purchase.title ?? 'A removed item',
+    amount: money(purchase.price),
+    method: METHODS[purchase.method] ?? purchase.method,
+    reference: purchase.transactionReference ?? '',
+    status: purchase.status,
+    statusLabel: STATUSES[purchase.status] ?? purchase.status,
+    started: day(purchase.initiatedAt),
+    completed: day(purchase.completedAt),
+  };
+}
+
+/** @param api commerce/infrastructure/commerce-api.js, or a fake in tests */
+export function createCheckout({ api }) {
+  let curriculum;
+  const names = () => (curriculum ??= Promise.all([api.levels(), api.subjects()]).then(([levels, subjects]) => ({
+    levels: new Map(levels.map(level => [level.id, level])),
+    subjects: new Map(subjects.map(subject => [subject.id, subject])),
+  })));
+
+  return {
+    /** FR-042, FR-064: what is bought, where it sits in the curriculum and its price, before paying. */
+    async item(kind, id) {
+      const resource = await api.describe(kind, id);
+      const { levels, subjects } = await names();
+      return {
+        kind,
+        id: resource.id,
+        title: resource.title,
+        place: [subjects.get(resource.subjectId)?.name, levels.get(resource.educationLevelId)?.code,
+          `Individual ${NOUNS[resource.type] ?? 'Item'}`].filter(Boolean).join(' • '),
+        price: resource.price ? money(resource.price) : null,
+        premium: resource.accessLevel === 'PREMIUM' && Boolean(resource.price),
+      };
+    },
+
+    /** FR-065: the ways to pay that are switched on; in test mode they say that no money moves (A-38). */
+    async options() {
+      const { methods, testMode } = await api.options();
+      return {
+        testMode,
+        methods: methods.map(value => ({ value, label: `${METHODS[value] ?? value}${testMode ? ' (test: no money moves)' : ''}` })),
+      };
+    },
+
+    /**
+     * FR-047, SRS 12.2 step 14: the student's earlier purchase of this resource, if it completed (they have it) or is
+     * still pending (paying again could charge them twice).
+     */
+    async earlier(kind, id) {
+      const mine = (await api.history()).filter(purchase => KINDS[purchase.type] === kind && purchase.resourceId === id);
+      const withStatus = status => mine.find(purchase => purchase.status === status);
+      const [owned, pending] = [withStatus('COMPLETED'), withStatus('PENDING')];
+      return { owned: owned ? receiptOf(owned) : null, pending: pending ? receiptOf(pending) : null };
+    },
+
+    /**
+     * SRS 12.1 steps 4 to 7: records the price shown, then pays through the test provider, whose reference the
+     * purchase keeps. The payment stays pending until the provider says how it ended.
+     */
+    async buy({ kind, id }, method, { testMode }) {
+      if (!testMode) throw new Error('Payments are not available yet. Please try again later.');
+      const started = await api.start(kind, id, method);
+      const { reference } = await api.startTestPayment(started.price);
+      return receiptOf(await api.pay(started.id, reference));
+    },
+
+    /** FR-068: the student's purchases, newest first. */
+    async history() {
+      return (await api.history()).map(receiptOf);
+    },
+
+    /** FR-050, FR-067: one of the student's purchases. */
+    async receipt(id) {
+      return receiptOf(await api.purchase(id));
+    },
+
+    /** SRS 12.2 step 14: the server asks the provider again about a pending payment. */
+    async check(id) {
+      return receiptOf(await api.check(id));
+    },
+
+    /** A-38: the test provider is told how the payment ended, then the server asks it, as it would ask a real one. */
+    async simulate({ id, reference }, outcome) {
+      await api.settleTestPayment(reference, outcome);
+      return receiptOf(await api.check(id));
+    },
+  };
+}

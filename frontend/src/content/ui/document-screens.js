@@ -1,8 +1,8 @@
 // Screens: academic materials, question papers and premium guides, each with a catalogue, a page per subject and a
-// details page (SRS 6.3 to 6.5, 8.3, 8.4). Previews, downloads and purchases come with file storage and payments.
+// details page (SRS 6.3 to 6.5, 8.3, 8.4). A premium item's page leads to buying it (SRS 12.1).
 import {
   element, address, subjectAddress, slots, write, link, say, counted, subjectIn, levelAndSubject, found, notAvailable,
-  accessBadge, writeAccess, writePrice, showCards, bindFilters,
+  accessBadge, writeAccess, writePrice, offerPurchase, showCards, bindFilters,
 } from './content-elements.js';
 
 export const MATERIAL_DETAILS = '/content/pages/material-details/MaterialDetails.html';
@@ -131,7 +131,7 @@ export function bindGuidesBySubject(view, context) {
  * What every details page shows: title (also in the breadcrumb), subject, class and kind (leading to the subject's
  * page), access, a line of facts, topic, description and price. A missing or unknown resource says so.
  */
-async function bindDetails(view, { id, document }, { load, what, bySubject, kind, facts }) {
+async function bindDetails(view, { id, document }, { load, what, bySubject, kind, facts, path }) {
   const item = id ? await found(load) : null;
   if (!item) {
     say(view, document, notAvailable(what));
@@ -148,6 +148,7 @@ async function bindDetails(view, { id, document }, { load, what, bySubject, kind
   if (slot('topic')) slot('topic').hidden = !item.topic;
   write(slot('description'), item.description ?? '');
   writePrice(slot('price'), item.price);
+  offerPurchase(view, slot, path, item);
   const offer = (name, offered) => {
     const part = view.querySelector(`[data-part=${name}]`);
     if (part) part.hidden = !offered;
@@ -160,7 +161,7 @@ async function bindDetails(view, { id, document }, { load, what, bySubject, kind
 /** FR-022, FR-028, FR-029 */
 export async function bindMaterialDetails(view, { catalogue, id, document }) {
   await bindDetails(view, { id, document }, {
-    load: () => catalogue.material(id), what: 'material', bySubject: MATERIALS_BY_SUBJECT,
+    load: () => catalogue.material(id), what: 'material', bySubject: MATERIALS_BY_SUBJECT, path: 'materials',
     kind: material => material.materialType, facts: material => (material.updated ? `Updated ${material.updated}` : ''),
   });
 }
@@ -168,7 +169,7 @@ export async function bindMaterialDetails(view, { catalogue, id, document }) {
 /** FR-036; FR-039 and SRS 6.4: the guides that solve the paper are offered, never required. */
 export async function bindPaperDetails(view, { catalogue, id, document }) {
   const paper = await bindDetails(view, { id, document }, {
-    load: () => catalogue.paper(id), what: 'question paper', bySubject: PAPERS_BY_SUBJECT,
+    load: () => catalogue.paper(id), what: 'question paper', bySubject: PAPERS_BY_SUBJECT, path: 'question-papers',
     kind: item => item.examinationType, facts: item => [item.year && `Year ${item.year}`, item.source && `Source: ${item.source}`].filter(Boolean).join(' • '),
   });
   const part = view.querySelector('[data-part=guides]');
@@ -181,7 +182,7 @@ export async function bindPaperDetails(view, { catalogue, id, document }) {
 /** FR-042, SRS 8.4: with the paper it solves, when that paper is published. */
 export async function bindGuideDetails(view, { catalogue, id, document }) {
   const guide = await bindDetails(view, { id, document }, {
-    load: () => catalogue.guide(id), what: 'guide', bySubject: GUIDES_BY_SUBJECT, kind: () => '', facts: () => '',
+    load: () => catalogue.guide(id), what: 'guide', bySubject: GUIDES_BY_SUBJECT, kind: () => '', facts: () => '', path: 'premium-guides',
   });
   const part = view.querySelector('[data-part=paper]');
   if (!guide || !part || !guide.questionPaperId) return;

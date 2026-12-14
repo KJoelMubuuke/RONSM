@@ -1,5 +1,6 @@
 package com.learningplatform.commerce.domain;
 
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.ResourceRef;

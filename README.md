@@ -73,6 +73,9 @@ The API listens on http://localhost:8080 (change it with `--server.port=9090`). 
 that administrator and seeds the curriculum (S1–S6, four subjects). Later starts find them already there and
 keep everything.
 
+To try payments without moving money, also set `PLATFORM_PAYMENTS_MODE=test`: the test provider then stands in
+for a real one (assumption A-38). Leave it unset where real students buy, until a provider is chosen.
+
 Passwords are only ever read from environment variables, never from a committed file. For a database
 elsewhere, also set `SPRING_DATASOURCE_URL` (for example `jdbc:postgresql://db.example.com:5432/ronsm`) and
 `SPRING_DATASOURCE_USERNAME`.
@@ -103,7 +106,7 @@ commerce        purchases, payment verification, transaction history, refunds, s
 learning        viewing history, resume position, completion, saved items, dashboard
 support         guide-error reports, payment problems, feedback
 notifications   inbox, push, promotional opt-in, announcements
-rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts, curriculum and content so far)
+rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts, curriculum, content and payments so far)
 bootstrap       wires everything together (Platform) and starts the server; end-to-end, HTTP and architecture tests
 frontend        the web screens (not a Maven module): see frontend/README.md
 ```
@@ -159,14 +162,14 @@ SeededCurriculum curriculum = CurriculumSeed.ugandaSecondary(platform.curriculum
 | [docs/traceability.md](docs/traceability.md) | FR-001 … FR-072: where each is implemented and which test checks it |
 | [frontend/README.md](frontend/README.md) | The web screens: how to run and test them, which ones call the API, how they are built |
 | [frontend/docs/screens.md](frontend/docs/screens.md) | Every screen with its SRS references and whether it is live |
-| [docs/assumptions.md](docs/assumptions.md) | Every decision the SRS left open (A-01 … A-34), each with its reason and test |
+| [docs/assumptions.md](docs/assumptions.md) | Every decision the SRS left open (A-01 … A-38), each with its reason and test |
 
 ## Not built yet
 
 These are outside this stage by design. Each has an interface ready:
 
-- REST endpoints for the modules after accounts, curriculum and content, and the screens that use them (they show the design until then)
-- real payment providers (`PaymentGateway`)
+- REST endpoints for learning, support, notifications and the platform screens, and the screens that use them (they show the design until then)
+- a real payment provider (`PaymentGateway`); the test provider stands in for it (A-38)
 - file and video storage (`StorageReference`)
 - Firebase push (`PushSender`)
 

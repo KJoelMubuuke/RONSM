@@ -81,16 +81,16 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [PurchaseConfirmation](../src/commerce/pages/purchase-confirmation/PurchaseConfirmation.html) | FR-044, FR-064, FR-067 | Design |
-| [PaymentProcessing](../src/commerce/pages/payment-processing/PaymentProcessing.html) | FR-065, 12.3 | Design |
-| [PaymentSuccessful](../src/commerce/pages/payment-successful/PaymentSuccessful.html) | FR-066, FR-067, 12.1 | Design |
-| [PaymentFailed](../src/commerce/pages/payment-failed/PaymentFailed.html) | FR-069, 12.2 | Design |
-| [PaymentCancelled](../src/commerce/pages/payment-cancelled/PaymentCancelled.html) | FR-069, 12.3 | Design |
-| [PurchaseHistory](../src/commerce/pages/purchase-history/PurchaseHistory.html) | FR-050, FR-068 | Design |
-| [PricingManagement](../src/commerce/pages/admin-pricing/PricingManagement.html) | FR-049, 14.1 | Design |
-| [TransactionManagement](../src/commerce/pages/admin-transactions/TransactionManagement.html) | FR-068, FR-069, 14.1 | Design |
-| [TransactionDetails](../src/commerce/pages/admin-transaction-details/TransactionDetails.html) | FR-050, FR-072 | Design |
-| [PurchasesManagement](../src/commerce/pages/admin-purchases/PurchasesManagement.html) | FR-070, FR-072, 14.1 | Design |
+| [PurchaseConfirmation](../src/commerce/pages/purchase-confirmation/PurchaseConfirmation.html) | FR-042, FR-044, FR-047, FR-064, FR-065, SRS 12.1 | Live: the item, its place and price, and the ways to pay that are switched on (the test provider until a real one is chosen, A-38). Proceeding buys and follows the payment. What the student already has, or is still paying for, is not offered again. The Buy button on premium lesson, material and guide pages leads here |
+| [PaymentProcessing](../src/commerce/pages/payment-processing/PaymentProcessing.html) | FR-065, FR-066, SRS 12.2, 12.3 | Live: a pending payment with its item and reference. In test mode the student chooses how the test provider answers (A-38); with a real provider they check again (SRS 12.2 step 14). A payment that has ended goes to its outcome's page |
+| [PaymentSuccessful](../src/commerce/pages/payment-successful/PaymentSuccessful.html) | FR-046, FR-066, FR-067, SRS 12.1 | Live: what was bought, the amount paid and the reference, with the way to open it. A payment that is not completed goes to its own page |
+| [PaymentFailed](../src/commerce/pages/payment-failed/PaymentFailed.html) | FR-069, FR-071, SRS 12.2 | Live: says that nothing was granted, gives the reference to report if money left the student's account, and offers a retry, which settles the earlier attempts first (A-25) |
+| [PaymentCancelled](../src/commerce/pages/payment-cancelled/PaymentCancelled.html) | FR-069, SRS 12.3 | Live: nothing was granted; leads back to the item's page |
+| [PurchaseHistory](../src/commerce/pages/purchase-history/PurchaseHistory.html) | FR-050, FR-068 | Live: the student's purchases, newest first, with the day, the item (leading to it), the amount, the reference and the status. A pending payment leads to where it is followed |
+| [PricingManagement](../src/commerce/pages/admin-pricing/PricingManagement.html) | FR-049, SRS 14.1 | Live (administrators): every premium guide in any status with its subject, class, current price and status; a guide that is not archived leads to Edit Premium Guide, where its price is changed |
+| [TransactionManagement](../src/commerce/pages/admin-transactions/TransactionManagement.html) | FR-068, FR-069, SRS 12.3, 14.1 | Live (administrators): every transaction, newest first, with its reference, student, amount and status, filtered by status with a count for each; each leads to its details |
+| [TransactionDetails](../src/commerce/pages/admin-transaction-details/TransactionDetails.html) | FR-050, FR-072, SRS 14.1, A-26 | Live (administrators): one transaction with its student, item, amount, way of paying, days and what the platform knows of the payment. A completed one can have a refund recorded after confirmation; a pending one can be checked again with the provider |
+| [PurchasesManagement](../src/commerce/pages/admin-purchases/PurchasesManagement.html) | FR-046, FR-070, FR-072, SRS 14.1 | Live (administrators): what was bought, newest first, with the student, the item (leading to its transaction), the amount and whether its access is active or was removed by a refund |
 
 ## Support
 
