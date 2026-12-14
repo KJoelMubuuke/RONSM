@@ -132,6 +132,24 @@ public final class AuthenticationService {
         events.publish(new PasswordChanged(account.id(), now));
     }
 
+    /**
+     * SRS 7.3, 16.3, A-40: a signed-in user changes their password by giving the current one. Every session ends,
+     * this one too, and the change is announced (SRS 6.9).
+     */
+    public void changePassword(Actor actor, String currentPassword, String newPassword) {
+        UserAccount account = accounts.findById(actor.userId())
+                .orElseThrow(() -> new AccessDeniedException("No account for this session"));
+        if (currentPassword == null || !hasher.matches(currentPassword, account.passwordHash())) {
+            throw new IllegalArgumentException("The current password is not correct");
+        }
+        PasswordPolicy.requireAcceptable(newPassword);
+        Instant now = clock.instant();
+        account.changePassword(hasher.hash(newPassword));
+        accounts.save(account);
+        endAllSessions(account.id(), now);
+        events.publish(new PasswordChanged(account.id(), now));
+    }
+
     private UserId createAccount(String contact, String password, Role role) {
         ContactIdentifier parsed = ContactIdentifier.parse(contact);
         PasswordPolicy.requireAcceptable(password);
