@@ -17,6 +17,7 @@ import com.learningplatform.content.infrastructure.UnconfiguredFileStorage;
 import com.learningplatform.content.application.PublicationService;
 import com.learningplatform.curriculum.application.CurriculumService;
 import com.learningplatform.learning.application.DashboardService;
+import com.learningplatform.notifications.application.NotificationService;
 import com.learningplatform.support.application.SupportService;
 import com.learningplatform.learning.application.LibraryService;
 import com.learningplatform.learning.application.ProgressService;
@@ -124,6 +125,12 @@ class PlatformConfiguration {
     @Bean
     SupportService supportService(Platform platform) {
         return platform.support();
+    }
+
+    /** SRS 6.9. */
+    @Bean
+    NotificationService notificationService(Platform platform) {
+        return platform.notifications();
     }
 
     /** The test provider's payments (A-38); see {@link TestPaymentProvider}. */
