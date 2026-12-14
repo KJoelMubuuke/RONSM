@@ -5,7 +5,9 @@ import { http, navigate } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createCommerceApi } from '../infrastructure/commerce-api.js';
 import { createCheckout } from '../application/checkout.js';
-import { bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation } from './checkout-screens.js';
+import {
+  bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
+} from './checkout-screens.js';
 
 const api = createCommerceApi(http);
 const checkout = createCheckout({ api });
@@ -19,6 +21,8 @@ async function start() {
   if (processing) await bindPaymentProcessing(processing, { checkout, purchase: query.purchase, document, navigate });
   const successful = find('[data-view=successful]');
   if (successful) await bindPaymentSuccessful(successful, { checkout, purchase: query.purchase, document, navigate });
+  const failed = find('[data-view=failed]');
+  if (failed) await bindPaymentFailed(failed, { checkout, purchase: query.purchase, document, navigate });
 }
 
 start().catch(error => {

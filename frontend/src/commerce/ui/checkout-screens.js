@@ -157,3 +157,17 @@ export async function bindPaymentSuccessful(view, context) {
   write(slot('open'), `Open ${receipt.noun}`);
   link(slot('open'), detailsOf(receipt.kind, receipt.resourceId));
 }
+
+/**
+ * Payment Failed (SRS 12.2, FR-069): nothing was granted, the reference to report if money left the student's
+ * account (FR-071), and a retry, which checks the earlier attempts first (A-25).
+ */
+export async function bindPaymentFailed(view, context) {
+  const receipt = await paymentFor(view, context, 'FAILED');
+  if (!receipt) return;
+  const slot = slots(view, context.document, 'receipt');
+  write(slot('explanation'), `Your payment for “${receipt.title}” was not confirmed, so you do not have access to it yet. `
+    + 'If money left your account, report it under Help and Support with the reference below.');
+  write(slot('reference'), receipt.reference ? `Reference: ${receipt.reference}` : '');
+  link(slot('retry'), address(PAGES.confirmation, { kind: receipt.kind, id: receipt.resourceId }));
+}
