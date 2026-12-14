@@ -41,6 +41,8 @@ export function createContentApi(http) {
     managed: filters => http.get(withQuery('/api/content/manage', filters)),
     /** SRS 6.10, 16.1: one resource in any status, with its origin and whether its rights are confirmed */
     managedOne: (kind, id) => http.get(`/api/content/manage/${kind}/${encode(id)}`),
+    /** SRS 4.2: a content creator's own work, in every status */
+    mine: () => http.get('/api/content/mine'),
     /** FR-019 */
     approve: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/approve`),
     /** SRS 16.1, FR-038 */

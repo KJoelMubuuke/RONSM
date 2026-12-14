@@ -160,3 +160,54 @@ test('SRS 4.3, FR-047: an item is archived', async () => {
 
   assert.deepEqual(asked(), [['archive', 'question-papers', 'p']]);
 });
+
+// ---- Management lists (SRS 4.2, 6.10, 14.1) ----
+
+test('SRS 6.10, 14.1: an administrator sees every item of one kind, in any status', async () => {
+  const { review: use, asked } = review({ managed: [managed('LESSON', 'l', { status: 'DRAFT' }), managed('LESSON', 'k', { status: 'PUBLISHED' })] });
+
+  const items = await use.manage('LESSON');
+
+  assert.deepEqual(asked(), [['managed', { type: 'LESSON' }]]);
+  assert.deepEqual(items.map(({ id, kind, statusLabel, level, subject }) => ({ id, kind, statusLabel, level, subject })), [
+    { id: 'l', kind: 'lessons', statusLabel: 'Draft', level: 'S4', subject: 'Physics' },
+    { id: 'k', kind: 'lessons', statusLabel: 'Published', level: 'S4', subject: 'Physics' },
+  ]);
+});
+
+test("FR-039: an administrator's guides name the paper each solves", async () => {
+  const { review: use, asked } = review({
+    managed: filters => (filters.type === 'PREMIUM_GUIDE'
+      ? [managed('PREMIUM_GUIDE', 'g', { questionPaperId: 'p' }), managed('PREMIUM_GUIDE', 'h', { questionPaperId: null })]
+      : [managed('QUESTION_PAPER', 'p', { title: 'Physics Paper 1 (2024)' })]),
+  });
+
+  const items = await use.manage('PREMIUM_GUIDE');
+
+  assert.deepEqual(asked(), [['managed', { type: 'PREMIUM_GUIDE' }], ['managed', { type: 'QUESTION_PAPER' }]]);
+  assert.deepEqual(items.map(item => item.paper), ['Physics Paper 1 (2024)', null]);
+});
+
+test('SRS 4.2: a content creator sees only their own work of that kind', async () => {
+  const { review: use, asked } = review({ mine: [resource('LESSON', 'l', { status: 'DRAFT' }), resource('ACADEMIC_MATERIAL', 'm')] });
+
+  const items = await use.manage('LESSON', { own: true });
+
+  assert.deepEqual(asked(), [['mine']]);
+  assert.deepEqual(items.map(({ id, statusLabel }) => ({ id, statusLabel })), [{ id: 'l', statusLabel: 'Draft' }]);
+});
+
+test("SRS 4.2: a content creator's guides name the published paper each solves", async () => {
+  const { review: use, asked } = review({
+    mine: [resource('PREMIUM_GUIDE', 'g', { questionPaperId: 'p' }), resource('PREMIUM_GUIDE', 'h', { questionPaperId: 'gone' })],
+    describe: (kind, id) => {
+      if (id === 'gone') throw apiError(404, 'No resource');
+      return resource('QUESTION_PAPER', id, { title: 'Physics Paper 1 (2024)' });
+    },
+  });
+
+  const items = await use.manage('PREMIUM_GUIDE', { own: true });
+
+  assert.deepEqual(asked(), [['mine'], ['describe', 'question-papers', 'p'], ['describe', 'question-papers', 'gone']]);
+  assert.deepEqual(items.map(item => item.paper), ['Physics Paper 1 (2024)', null]);
+});

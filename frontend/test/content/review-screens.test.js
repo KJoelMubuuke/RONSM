@@ -3,7 +3,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bindApprovalDetails, bindArchivedContent, bindPublishedContent, bindRequestChanges, bindReviewQueue,
+  bindApprovalDetails, bindArchivedContent, bindManagement, bindPublishedContent, bindRequestChanges, bindReviewQueue,
 } from '../../src/content/ui/review-screens.js';
 import { el, fakeDocument } from '../dom.js';
 import { apiError } from '../fakes.js';
@@ -38,6 +38,7 @@ function fakeReview(answers = {}) {
       archived: () => answer('archived'),
       setFeatured: (chosen, featured) => answer('setFeatured', chosen, featured),
       archive: chosen => answer('archive', chosen),
+      manage: (type, options) => answer('manage', type, options),
     },
   };
 }
@@ -366,6 +367,63 @@ test('an empty archived list says so, and a refusal is shown in it', async () =>
   assert.equal(empty.list.text, 'Nothing is archived.');
 
   const refused = archivedScreen(fakeReview({ archived: apiError(403, 'Only administrators manage content') }).review);
+  await refused.ready;
+  assert.equal(refused.list.text, 'Only administrators manage content');
+});
+
+// ---- Management lists ----
+
+function managementScreen(review, type, own = false) {
+  const list = el('tbody', { 'data-list': 'manage' });
+  const view = el('section', {}, el('table', {}, list));
+  return { list, ready: bindManagement(view, { review, type, own, document: fakeDocument(view) }), rows: () => list.querySelectorAll('tr') };
+}
+const cellsOf = row => row.querySelectorAll('td').map(found => found.text);
+
+test('SRS 6.10, 14.1: each lesson shows its length, class and subject, access and status, and leads to its page', async () => {
+  const { review, asked } = fakeReview({ manage: [lesson({ status: 'DRAFT', statusLabel: 'Draft' }), lesson({ id: 'k', title: 'Lenses', featured: true, status: 'PUBLISHED', statusLabel: 'Published' }), lesson({ id: 'w', title: 'Waves' })] });
+  const { ready, rows } = managementScreen(review, 'LESSON');
+  await ready;
+
+  assert.deepEqual(asked, [['manage', 'LESSON', { own: false }]]);
+  const [draft, published, submitted] = rows();
+  assert.deepEqual(cellsOf(draft), ['Refraction25 min', 'S4 Physics', 'FREE', 'Draft', 'View']);
+  assert.deepEqual(draft.querySelectorAll('a').map(a => a.getAttribute('href')), [`${APPROVAL}?kind=lessons&id=l`, `${APPROVAL}?kind=lessons&id=l`]);
+  assert.equal(cellsOf(published)[3], 'PublishedFeatured');
+  assert.equal(cellsOf(submitted).at(-1), 'Review', 'what waits for review or publishing is reviewed');
+});
+
+test('each kind shows its own columns: a material its type, a paper its examination and year, a guide its paper and price', async () => {
+  const material = managementScreen(fakeReview({ manage: [lesson({ id: 'm', kind: 'materials', type: 'ACADEMIC_MATERIAL', title: 'Waves notes', duration: undefined, materialType: 'Notes' })] }).review, 'ACADEMIC_MATERIAL');
+  await material.ready;
+  assert.deepEqual(cellsOf(material.rows()[0]), ['Waves notes', 'Notes', 'S4 Physics', 'Submitted for review', 'Review']);
+
+  const paper = managementScreen(fakeReview({ manage: [lesson({ id: 'p', kind: 'question-papers', type: 'QUESTION_PAPER', title: 'Physics Paper 1', duration: undefined, examinationType: 'Past paper', year: 2024 })] }).review, 'QUESTION_PAPER');
+  await paper.ready;
+  assert.deepEqual(cellsOf(paper.rows()[0]), ['Physics Paper 1Past paper • 2024', 'S4 Physics', 'FREE', 'Submitted for review', 'Review']);
+
+  const guides = managementScreen(fakeReview({ manage: [item(), item({ id: 'h', title: 'Unlinked guide', paper: null, price: null })] }).review, 'PREMIUM_GUIDE');
+  await guides.ready;
+  assert.deepEqual(cellsOf(guides.rows()[0]), ['Paper 1 worked guide', 'Physics Paper 1 (2024)', 'UGX 15,000', 'Submitted for review', 'Review']);
+  assert.deepEqual(cellsOf(guides.rows()[1]).slice(1, 3), ['No linked paper', 'No price yet']);
+});
+
+test("SRS 4.2: a content creator sees their own work, without the administrators' review links", async () => {
+  const { review, asked } = fakeReview({ manage: [lesson({ status: 'DRAFT', statusLabel: 'Draft' })] });
+  const { ready, rows } = managementScreen(review, 'LESSON', true);
+  await ready;
+
+  assert.deepEqual(asked, [['manage', 'LESSON', { own: true }]]);
+  assert.equal(rows()[0].querySelectorAll('a').length, 0);
+  assert.deepEqual(cellsOf(rows()[0]), ['Refraction25 min', 'S4 Physics', 'FREE', 'Draft', '']);
+});
+
+test('an empty list says so, naming the kind, and a refusal is shown in it', async () => {
+  const empty = managementScreen(fakeReview({ manage: [] }).review, 'PREMIUM_GUIDE');
+  await empty.ready;
+  assert.equal(empty.list.text, 'No premium guides yet.');
+
+  const refused = managementScreen(fakeReview({ manage: apiError(403, 'Only administrators manage content') }).review, 'LESSON');
   await refused.ready;
   assert.equal(refused.list.text, 'Only administrators manage content');
 });

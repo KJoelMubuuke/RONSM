@@ -20,6 +20,7 @@ const requests = [
   ['reviewQueue', [], ['get', '/api/content/review-queue']],
   ['managed', [{ status: 'APPROVED', type: '' }], ['get', '/api/content/manage?status=APPROVED']],
   ['managedOne', ['premium-guides', 'g/1'], ['get', '/api/content/manage/premium-guides/g%2F1']],
+  ['mine', [], ['get', '/api/content/mine']],
   ['approve', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/approve']],
   ['confirmRights', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/confirm-rights']],
   ['publish', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/publish']],
