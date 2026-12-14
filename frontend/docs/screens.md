@@ -81,7 +81,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [PurchaseConfirmation](../src/commerce/pages/purchase-confirmation/PurchaseConfirmation.html) | FR-044, FR-064, FR-067 | Design |
+| [PurchaseConfirmation](../src/commerce/pages/purchase-confirmation/PurchaseConfirmation.html) | FR-042, FR-044, FR-047, FR-064, FR-065, SRS 12.1 | Live: the item, its place and price, and the ways to pay that are switched on (the test provider until a real one is chosen, A-38). Proceeding buys and follows the payment. What the student already has, or is still paying for, is not offered again. The Buy button on premium lesson, material and guide pages leads here |
 | [PaymentProcessing](../src/commerce/pages/payment-processing/PaymentProcessing.html) | FR-065, 12.3 | Design |
 | [PaymentSuccessful](../src/commerce/pages/payment-successful/PaymentSuccessful.html) | FR-066, FR-067, 12.1 | Design |
 | [PaymentFailed](../src/commerce/pages/payment-failed/PaymentFailed.html) | FR-069, 12.2 | Design |

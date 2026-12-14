@@ -1,7 +1,7 @@
 // The parts the content screens are built from: the shared ones (shared/ui/elements.js), badges, places and the
 // catalogue filters.
 import { onSubmit, fieldsOf } from '../../shared/ui/forms.js';
-import { address, element } from '../../shared/ui/elements.js';
+import { address, element, link } from '../../shared/ui/elements.js';
 
 export { address, element, found, link, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
 
@@ -31,6 +31,14 @@ export function writeAccess(slot, access) {
   if (!slot) return;
   slot.textContent = access === 'PREMIUM' ? 'PREMIUM' : 'FREE';
   slot.className = `px-2 py-0.5 rounded-full font-label text-label-sm ${access === 'PREMIUM' ? 'bg-primary text-on-primary' : 'bg-primary-green text-on-primary-green'}`;
+}
+
+/** FR-044, SRS 12.1: a premium resource's page leads to buying it (the payment screens are commerce's). */
+export function offerPurchase(view, slot, kind, item) {
+  const premium = item.access === 'PREMIUM' && Boolean(item.price);
+  const part = view.querySelector('[data-part=buy]');
+  if (part) part.hidden = !premium;
+  if (premium) link(slot('buy'), address('/commerce/pages/purchase-confirmation/PurchaseConfirmation.html', { kind, id: item.id }));
 }
 
 /** The price slot of a details page, hidden when the resource is free. */

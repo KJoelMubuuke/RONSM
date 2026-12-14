@@ -25,7 +25,7 @@ function confirmationScreen(checkout, query = { kind: 'premium-guides', id: 'g-1
     el('div', { 'data-list': 'methods' }),
     el('div', { 'data-part': 'earlier', hidden: '' }, slot('p', 'earlier'), slot('a', 'earlier-link')),
     slot('a', 'cancel'),
-    el('button', { type: 'submit', 'data-checkout': 'proceed' }, 'Proceed to Payment'));
+    el('button', { type: 'submit', 'data-checkout': 'proceed' }));
   const view = el('section', { 'data-view': 'checkout' }, slot('p', 'title'), slot('p', 'place'), slot('span', 'price'), form);
   const document = fakeDocument(view);
   const { navigate, visited } = recordingNavigate();

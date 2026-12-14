@@ -1,0 +1,23 @@
+// Composition root of the payment screens: it builds the use cases on the browser's HTTP client and binds whichever
+// payment view the screen has. accounts/ui/accounts.js, loaded by the same screens, keeps visitors out and fills the
+// top bar. The binders are tested in test/commerce/checkout-screens.test.js; this file only joins them to the browser.
+import { http, navigate } from '../../shared/ui/browser.js';
+import { showMessage } from '../../shared/ui/forms.js';
+import { createCommerceApi } from '../infrastructure/commerce-api.js';
+import { createCheckout } from '../application/checkout.js';
+import { bindPurchaseConfirmation } from './checkout-screens.js';
+
+const api = createCommerceApi(http);
+const checkout = createCheckout({ api });
+const find = selector => document.querySelector(selector);
+const query = Object.fromEntries(new URLSearchParams(window.location.search));
+
+async function start() {
+  const confirmation = find('[data-view=checkout]');
+  if (confirmation) await bindPurchaseConfirmation(confirmation, { checkout, kind: query.kind, id: query.id, document, navigate });
+}
+
+start().catch(error => {
+  if (error.status === 401) return; // accounts.js sends the visitor to sign in
+  showMessage(find('main') ?? document.body, error.message, document);
+});
