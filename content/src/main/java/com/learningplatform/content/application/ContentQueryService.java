@@ -11,6 +11,7 @@ import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
 
 import java.time.Instant;
 import java.util.Comparator;
@@ -67,11 +68,19 @@ public final class ContentQueryService implements ContentCatalog {
 
     /** FR-058 (Could have): published resources for the student's level and preferred subjects. */
     public List<ResourceSummary> recommendedFor(EducationLevelId level, Set<SubjectId> subjects, int limit) {
+        return recommended(level, subjects).limit(limit).toList();
+    }
+
+    /** FR-058, SRS 8.1: the same, of one kind only, such as the home screen's recommended academic materials. */
+    public List<ResourceSummary> recommendedFor(EducationLevelId level, Set<SubjectId> subjects, ResourceType type,
+                                                int limit) {
+        return recommended(level, subjects).filter(summary -> summary.ref().type() == type).limit(limit).toList();
+    }
+
+    private Stream<ResourceSummary> recommended(EducationLevelId level, Set<SubjectId> subjects) {
         return published()
                 .filter(summary -> summary.educationLevel().equals(level) && subjects.contains(summary.subject()))
-                .sorted(NEWEST_FIRST)
-                .limit(limit)
-                .toList();
+                .sorted(NEWEST_FIRST);
     }
 
     /** A creator's own work in every status, most recently changed first. */
