@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -126,14 +126,46 @@
       </div>
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><h1 class="font-headline text-headline-xl text-primary">Edit Premium Guide</h1>
-  <form action="../../../content/pages/admin-approval-details/ContentApprovalDetails.html" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md max-w-2xl">
-    <div><label class="font-label text-label-md block mb-1">Guide Title</label><input type="text" value="UCE Mathematics Paper 1 — Worked Guide" class="w-full min-h-[44px] rounded border border-outline-subtle px-3"></div>
-    <div><label class="font-label text-label-md block mb-1">Solution Author</label><input type="text" value="Dr. Samuel Mugisha" class="w-full min-h-[44px] rounded border border-outline-subtle px-3"></div>
-    <button type="submit" class="w-fit min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg">Save &amp; Submit for Re-Review</button>
-  </form>
-
+  <h1 class="font-headline text-headline-xl text-primary">Edit Premium Guide</h1>
+  <section data-view="edit" class="flex flex-col gap-gutter-md">
+    <p class="font-body text-body-md text-text-muted"><span data-edit="title" class="font-label text-label-lg text-primary"></span> · <span data-edit="status"></span></p>
+    <p data-edit="note" hidden class="rounded border border-outline-subtle bg-surface-neutral-tint px-3 py-2 font-body text-body-md text-on-surface"></p>
+    <form data-form="edit" method="post" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-lg max-w-2xl">
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">1. Information</legend>
+      <div><label for="guide-title" class="font-label text-label-lg block mb-1">Title</label><input id="guide-title" name="title" type="text" required maxlength="200" class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></div>
+      <div><label for="guide-description" class="font-label text-label-lg block mb-1">Description</label><textarea id="guide-description" name="description" rows="3" class="w-full rounded border border-outline-subtle px-3 py-2 bg-surface-card"></textarea></div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">2. Classification</legend>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-sm">
+        <div><label for="guide-class" class="font-label text-label-lg block mb-1">Class</label><select id="guide-class" name="educationLevelId" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></select></div>
+        <div><label for="guide-subject" class="font-label text-label-lg block mb-1">Subject</label><select id="guide-subject" name="subjectId" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></select></div>
+        <div><label for="guide-topic" class="font-label text-label-lg block mb-1">Topic</label><select id="guide-topic" name="topicId" class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></select></div>
+      </div>
+      <p class="font-body text-body-md">Linked free question paper: <span data-edit="paper" class="font-label text-label-lg"></span></p>
+      <p class="font-body text-body-sm text-text-muted mt-1">The linked paper is chosen when the guide is added.</p>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">3. Files</legend>
+      <p class="font-body text-body-md text-text-muted">The guide and its free sample stay as they were uploaded.</p>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">4. Price</legend>
+      <div><label for="guide-price" class="font-label text-label-lg block mb-1">Price (UGX)</label><input id="guide-price" name="price" type="number" step="1" inputmode="numeric" min="1" class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card">
+        <p class="font-body text-body-sm text-text-muted mt-1">A guide needs a price before it is published. Leave it unchanged to keep the current price.</p></div>
+    </fieldset>
+    <fieldset class="flex flex-col gap-gutter-sm">
+      <legend class="font-headline text-headline-sm text-primary mb-gutter-sm">5. Origin and licensing</legend>
+      <div><label for="guide-origin" class="font-label text-label-lg block mb-1">Origin</label><select id="guide-origin" name="origin" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"><option value="">Choose the origin</option><option value="ORIGINAL">Original to the platform</option><option value="TEACHER_CREATED">Teacher-created</option><option value="OFFICIAL_EXAMINATION">Official examination</option><option value="THIRD_PARTY">Third-party</option><option value="LICENSED">Licensed</option></select></div>
+      <div><label for="guide-attribution" class="font-label text-label-lg block mb-1">Solution author, source and permission</label><input id="guide-attribution" name="attribution" type="text" required class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"></div>
+    </fieldset>
+    <p class="p-gutter-md rounded bg-surface-blue-tint text-on-surface font-body text-body-sm">An administrator's corrections show to students at once and are recorded in the audit log.</p>
+    <div data-part="then" hidden><label for="guide-then" class="font-label text-label-lg block mb-1">After saving</label><select id="guide-then" name="then" class="w-full min-h-[44px] rounded border border-outline-subtle px-3 bg-surface-card"><option value="">Keep it as a draft</option><option value="submit">Submit it for review</option></select></div>
+    <button type="submit" class="w-fit min-h-[44px] px-gutter-lg rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary-blue transition-colors duration-state-change disabled:opacity-60">Save Changes</button>
+    </form>
+  </section>
+  <a href="../../../content/pages/admin-guides/PremiumGuidesManagement.html" class="font-label text-label-lg text-secondary-blue hover:underline">Back to Premium Guides</a>
         </div>
       </main>
     </div>
@@ -141,4 +173,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>

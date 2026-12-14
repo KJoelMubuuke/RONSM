@@ -20,7 +20,7 @@ import {
   bindMaterialDetails, bindPaperDetails, bindGuideDetails,
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
-import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper } from './authoring-screens.js';
+import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper, bindEditForm } from './authoring-screens.js';
 import {
   bindApprovalDetails, bindArchivedContent, bindManagement, bindPublishedContent, bindRequestChanges, bindReviewQueue,
 } from './review-screens.js';
@@ -74,6 +74,8 @@ async function startReview() {
   if (published) await bindPublishedContent(published, { review, document, confirm: text => window.confirm(text) });
   const archived = find('[data-view=archived]');
   if (archived) await bindArchivedContent(archived, { review, document });
+  const edit = find('[data-view=edit]');
+  if (edit) await bindEditForm(edit, { review, authoring, catalogue, kind: query.kind, id: query.id, document });
   const manage = find('[data-view=manage]');
   if (manage) await bindManagement(manage, { review, type: manage.dataset.type, own: session.current()?.role === 'CONTENT_CREATOR', document });
 }
