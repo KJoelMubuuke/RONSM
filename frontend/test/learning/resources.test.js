@@ -13,7 +13,8 @@ test('a lesson is described by its subject, class, topic and length (FR-012)', a
     type: 'LESSON', kind: 'lessons', id: 'les-1', noun: 'Lesson', title: 'Solving quadratic equations',
     description: 'Roots from graphs', subject: 'Mathematics', level: 'S4', topic: 'Quadratic Equations',
     place: 'Mathematics • S4', duration: '42 min', durationSeconds: 2520, access: 'FREE', price: null,
-    downloadable: false, status: 'PUBLISHED', questionPaperId: null,
+    downloadable: false, status: 'PUBLISHED', questionPaperId: null, examination: '', year: null, materialType: '',
+    detail: '42 min',
   });
 });
 
@@ -54,4 +55,15 @@ test('how far a lesson got: not started, a share of its length, or completed (FR
     { percent: 100, label: 'Completed', completed: true, resumeAt: 860 });
   assert.deepEqual(progressOf(null, line(lesson(), { resumeAtSeconds: 60 })),
     { percent: 0, label: 'Started', completed: false, resumeAt: 60 });
+});
+
+test('a paper says its examination type and year, and a material its kind (FR-022, FR-036)', async () => {
+  const describe = createDescriber({ api: fakeApi(curriculum).api });
+
+  const [aPaper, aMaterial, aLesson] = await Promise.all([
+    describe(paper({ examinationType: 'PRACTICE_PAPER' })), describe(material()), describe(lesson())]);
+
+  assert.deepEqual([aPaper.examination, aPaper.year, aPaper.detail], ['Practice paper', 2023, 'Practice paper • 2023']);
+  assert.deepEqual([aMaterial.materialType, aMaterial.detail], ['Formula sheet', 'Formula sheet']);
+  assert.equal(aLesson.detail, '42 min');
 });
