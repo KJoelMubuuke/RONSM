@@ -13,7 +13,7 @@ test('a lesson is described by its subject, class, topic and length (FR-012)', a
     type: 'LESSON', kind: 'lessons', id: 'les-1', noun: 'Lesson', title: 'Solving quadratic equations',
     description: 'Roots from graphs', subject: 'Mathematics', level: 'S4', topic: 'Quadratic Equations',
     place: 'Mathematics • S4', duration: '42 min', durationSeconds: 2520, access: 'FREE', price: null,
-    downloadable: false, status: 'PUBLISHED', questionPaperId: null, examination: '', year: null, materialType: '',
+    downloadable: false, status: 'PUBLISHED', questionPaperId: null, examination: '', year: null, materialType: '', transcript: false,
     detail: '42 min',
   });
 });
