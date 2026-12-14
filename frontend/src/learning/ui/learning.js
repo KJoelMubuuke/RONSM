@@ -7,18 +7,23 @@ import { createLearningApi } from '../infrastructure/learning-api.js';
 import { createLibrary } from '../application/library.js';
 import { createProgress } from '../application/progress.js';
 import { createPlayer } from '../application/player.js';
+import { createHome } from '../application/home.js';
 import { bindFavouriteLessons, bindMyLibrary } from './library-screens.js';
 import { bindLearningProgress } from './progress-screens.js';
 import { bindVideoLessonPlayer } from './player-screens.js';
+import { bindStudentDashboard } from './home-screens.js';
 
 const api = createLearningApi(http);
 const library = createLibrary({ api });
 const progress = createProgress({ api });
 const player = createPlayer({ api });
+const home = createHome({ api });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
 async function start() {
+  const dashboard = find('[data-view=home]');
+  if (dashboard) await bindStudentDashboard(dashboard, { home, document });
   const favourites = find('[data-view=favourites]');
   if (favourites) await bindFavouriteLessons(favourites, { library, document });
   const shelves = find('[data-view=library]');
