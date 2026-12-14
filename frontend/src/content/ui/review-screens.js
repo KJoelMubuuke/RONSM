@@ -25,20 +25,25 @@ function lineRow(document, text, className = 'text-text-muted') {
   return row;
 }
 
+/** Free or premium, and the price if it has one. */
+function accessCell(document, item) {
+  const access = element(document, 'div', 'flex flex-col items-start gap-1');
+  access.append(accessBadge(document, item.access));
+  if (item.price) access.append(element(document, 'span', 'font-body text-body-sm text-text-muted tabular-nums', item.price));
+  return access;
+}
+
 /** One row: the item and its kind, class and subject, access and price, when it last changed, and Review. */
 function queueRow(document, item) {
   const title = element(document, 'a', 'font-label text-label-lg text-primary hover:underline', item.title);
   link(title, reviewAddress(item));
-  const access = element(document, 'div', 'flex flex-col items-start gap-1');
-  access.append(accessBadge(document, item.access));
-  if (item.price) access.append(element(document, 'span', 'font-body text-body-sm text-text-muted tabular-nums', item.price));
   const action = element(document, 'a', 'inline-flex items-center justify-center min-h-[40px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-md whitespace-nowrap', 'Review');
   link(action, reviewAddress(item));
   const row = element(document, 'tr', 'border-t border-outline-subtle');
   row.append(
     cell(document, title, element(document, 'span', 'block font-body text-body-sm text-text-muted', item.typeLabel)),
     cell(document, element(document, 'span', 'font-body text-body-md', placeOf(item))),
-    cell(document, access),
+    cell(document, accessCell(document, item)),
     cell(document, element(document, 'span', 'font-body text-body-sm text-text-muted whitespace-nowrap', item.updated)),
     cell(document, action));
   return row;
@@ -253,4 +258,80 @@ export async function bindArchivedContent(view, { review, document }) {
   list.replaceChildren(...(items.length
     ? items.map(item => archivedCard(document, item))
     : [element(document, 'p', 'font-body text-body-md text-text-muted', 'Nothing is archived.')]));
+}
+
+// ---- Management lists ----
+
+const NONE = { LESSON: 'No lessons yet.', ACADEMIC_MATERIAL: 'No academic materials yet.', QUESTION_PAPER: 'No question papers yet.', PREMIUM_GUIDE: 'No premium guides yet.' };
+const STATUS_COLOURS = {
+  PUBLISHED: 'bg-surface-green text-primary-green',
+  SUBMITTED_FOR_REVIEW: 'bg-surface-blue-tint text-secondary-blue',
+  APPROVED: 'bg-surface-blue-tint text-secondary-blue',
+};
+/** The columns between the title and the status, as each kind's design shows them. */
+const MIDDLE = {
+  LESSON: ['place', 'access'],
+  ACADEMIC_MATERIAL: ['materialType', 'place'],
+  QUESTION_PAPER: ['place', 'access'],
+  PREMIUM_GUIDE: ['paper', 'price'],
+};
+const waitsForReview = item => item.status === 'SUBMITTED_FOR_REVIEW' || item.status === 'APPROVED';
+
+function middleCell(document, item, column) {
+  const text = text => element(document, 'span', 'font-body text-body-md', text);
+  switch (column) {
+    case 'place': return text(placeOf(item));
+    case 'access': return accessCell(document, item);
+    case 'materialType': return text(item.materialType ?? '');
+    case 'paper': return text(item.paper ?? 'No linked paper');
+    case 'price': return text(item.price ?? 'No price yet');
+    default: return text('');
+  }
+}
+
+/**
+ * One row: the title with a lesson's length or a paper's examination and year, the kind's own columns, the status
+ * and whether it is featured, and View or Review. A content creator's rows lead nowhere: the item page is for
+ * administrators.
+ */
+function managedRow(document, item, type, own) {
+  const title = own
+    ? element(document, 'span', 'font-label text-label-lg text-primary', item.title)
+    : element(document, 'a', 'font-label text-label-lg text-primary hover:underline', item.title);
+  if (!own) link(title, reviewAddress(item));
+  const titleCell = [title];
+  const detail = [item.duration, item.examinationType, item.year].filter(Boolean).join(' • ');
+  if (detail) titleCell.push(element(document, 'span', 'block font-body text-body-sm text-text-muted', detail));
+  const status = element(document, 'div', 'flex flex-wrap gap-1');
+  status.append(pill(document, item.statusLabel, STATUS_COLOURS[item.status] ?? 'bg-surface-neutral-tint text-on-surface-neutral-tint'));
+  if (item.featured) status.append(pill(document, 'Featured', 'bg-surface-blue-tint text-secondary-blue'));
+  const actions = [];
+  if (!own) {
+    const action = element(document, 'a', 'inline-flex items-center justify-center min-h-[40px] px-gutter-md rounded border border-outline-subtle text-primary hover:bg-surface font-label text-label-md whitespace-nowrap', waitsForReview(item) ? 'Review' : 'View');
+    link(action, reviewAddress(item));
+    actions.push(action);
+  }
+  const row = element(document, 'tr', 'border-t border-outline-subtle');
+  row.append(
+    cell(document, ...titleCell),
+    ...MIDDLE[type].map(column => cell(document, middleCell(document, item, column))),
+    cell(document, status),
+    cell(document, ...actions));
+  return row;
+}
+
+/**
+ * SRS 6.10, 14.1: every item of one kind, in any status, each leading to its page. SRS 4.2: a content creator (own)
+ * sees their own work. Gives a promise for the filled list.
+ */
+export async function bindManagement(view, { review, type, own, document }) {
+  const list = view.querySelector('[data-list=manage]');
+  let items;
+  try {
+    items = await review.manage(type, { own });
+  } catch (error) {
+    list.replaceChildren(lineRow(document, error.message, 'text-error'));
+    return;
+  }
+  list.replaceChildren(...(items.length ? items.map(item => managedRow(document, item, type, own)) : [lineRow(document, NONE[type])]));
 }
