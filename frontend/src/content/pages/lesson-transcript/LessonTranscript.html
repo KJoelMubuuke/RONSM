@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="signed-in" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm lg:gap-gutter-md">
@@ -199,24 +199,20 @@
         </aside>
       </div>
 
-      <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
+      <main data-view="transcript" class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
-          
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex flex-wrap items-center justify-between gap-gutter-md">
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
     <div>
       <h1 class="font-headline text-headline-xl text-primary">Lesson Transcript &amp; Subtitles</h1>
-      <p class="font-body text-body-md text-text-muted mt-1">Solving Quadratic Equations &amp; Graphs • Mathematics (S4)</p>
+      <h2 data-transcript="title" class="font-title text-title-md text-on-surface"></h2>
+      <p class="font-body text-body-md text-text-muted mt-1"><span data-transcript="place"></span></p>
     </div>
     <div class="flex gap-gutter-sm">
-      <a href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">Back to Player</a>
-      <a href="../../../learning/pages/my-downloads/MyDownloads.html" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-gutter-md rounded bg-primary-green text-on-primary-green font-label text-label-lg"><span class="material-symbols-outlined text-[18px]">download</span>Download Transcript</a>
+      <a data-transcript="back" href="../../../learning/pages/video-lesson-player/VideoLessonPlayer.html" class="inline-flex items-center justify-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue font-label text-label-lg">Back to Player</a>
+      <a data-transcript="download" download hidden href="#" class="inline-flex items-center justify-center gap-1 min-h-[44px] px-gutter-md rounded bg-primary-green text-on-primary-green font-label text-label-lg"><span class="material-symbols-outlined text-[18px]">download</span>Download Transcript</a>
     </div>
   </div>
-  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-    <div class="p-gutter-md rounded bg-surface border border-outline-subtle flex gap-gutter-md"><span class="font-mono text-mono-sm text-secondary-blue shrink-0">00:15</span><p class="font-body text-body-md">Welcome to Senior Four Mathematics. Today we are solving quadratic equations of the form ax² + bx + c = 0.</p></div>
-    <div class="p-gutter-md rounded bg-surface-blue-tint border border-secondary-blue flex gap-gutter-md"><span class="font-mono text-mono-sm text-primary shrink-0">14:20</span><p class="font-body text-body-md text-primary">Notice that when the discriminant b² − 4ac is positive, the parabola crosses the x-axis at two distinct points.</p></div>
-    <div class="p-gutter-md rounded bg-surface border border-outline-subtle flex gap-gutter-md"><span class="font-mono text-mono-sm text-secondary-blue shrink-0">22:45</span><p class="font-body text-body-md">Let us apply this directly to Question 7 from the 2024 UCE Mathematics Paper 1.</p></div>
-  </div>
+  <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md" data-list="cues"></div>
 
         </div>
       </main>
@@ -225,4 +221,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../../content/ui/content.js"></script>
 </body></html>
