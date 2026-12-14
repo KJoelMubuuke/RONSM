@@ -211,3 +211,19 @@ test("SRS 4.2: a content creator's guides name the published paper each solves",
   assert.deepEqual(asked(), [['mine'], ['describe', 'question-papers', 'p'], ['describe', 'question-papers', 'gone']]);
   assert.deepEqual(items.map(item => item.paper), ['Physics Paper 1 (2024)', null]);
 });
+
+test('FR-051: one item also gives the fields its edit form starts from, as the API holds them', async () => {
+  const { review: use } = review({
+    managedOne: {
+      resource: resource('PREMIUM_GUIDE', 'g', { accessLevel: 'PREMIUM', price: { amount: 15000, currency: 'UGX' }, topicId: 't-1' }),
+      origin: 'TEACHER_CREATED', rightsConfirmed: false,
+    },
+  });
+
+  const item = await use.item('premium-guides', 'g');
+
+  assert.deepEqual(item.fields, {
+    title: 'Item g', description: 'About it', educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-1',
+    origin: 'TEACHER_CREATED', attribution: 'UNEB', price: '15000',
+  });
+});

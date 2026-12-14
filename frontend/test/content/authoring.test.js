@@ -177,3 +177,46 @@ test('a guide may solve no paper and have no sample; its price may come later, f
   assert.equal(calls[2][2].questionPaperId, null);
   assert.equal(calls[2][2].preview, null);
 });
+
+// ---- Editing (FR-049, FR-051, SRS 14.2, 16.2) ----
+
+const lessonItem = { kind: 'lessons', id: 'l-1', type: 'LESSON', title: 'Refraction', fields: { price: '' } };
+const guideItem = { kind: 'premium-guides', id: 'g-1', type: 'PREMIUM_GUIDE', title: 'Paper 1 guide', fields: { price: '15000' } };
+
+test('FR-051: saving an edit sends the corrected details, trimmed', async () => {
+  const { authoring: use, calls } = authoring();
+
+  const saved = await use.saveEdits(lessonItem, { ...common, topicId: 't-1', title: ' Refraction of light ' });
+
+  assert.deepEqual(calls, [['updateDetails', 'lessons', 'l-1', details('Refraction of light', { topicId: 't-1' })]]);
+  assert.deepEqual(saved, { title: 'Refraction of light', submitted: false });
+});
+
+test('FR-049: a guide gets its new price after its details; an unchanged or empty price is not sent again', async () => {
+  const changed = authoring();
+  await changed.authoring.saveEdits(guideItem, { ...common, title: 'Paper 1 guide', price: '20000' });
+  assert.deepEqual(changed.calls.map(([name, , , body]) => [name, body?.amount ?? null]), [['updateDetails', null], ['setPrice', 20000]]);
+  assert.deepEqual(changed.calls[1].slice(1), ['premium-guides', 'g-1', { amount: 20000, currency: 'UGX' }]);
+
+  for (const price of ['15000', '']) {
+    const same = authoring();
+    await same.authoring.saveEdits(guideItem, { ...common, title: 'Paper 1 guide', price });
+    assert.deepEqual(same.calls.map(([name]) => name), ['updateDetails'], `price ${JSON.stringify(price)}`);
+  }
+});
+
+test('SRS 14.2: a draft is submitted for review after it is saved, when asked', async () => {
+  const { authoring: use, calls } = authoring();
+
+  const saved = await use.saveEdits(lessonItem, { ...common, topicId: 't-1', title: 'Refraction', then: 'submit' });
+
+  assert.deepEqual(calls.map(([name]) => name), ['updateDetails', 'submit']);
+  assert.equal(saved.submitted, true);
+});
+
+test('a step that fails after the details are saved says they were saved', async () => {
+  const { authoring: use } = authoring({ submit: apiError(409, 'Cannot submit for review: it is not a draft') });
+
+  await assert.rejects(use.saveEdits(lessonItem, { ...common, topicId: 't-1', title: 'Refraction', then: 'submit' }),
+    { message: '“Refraction” was saved, but: Cannot submit for review: it is not a draft' });
+});
