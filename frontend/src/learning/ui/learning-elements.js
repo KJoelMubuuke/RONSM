@@ -1,0 +1,38 @@
+// The parts the learning screens are built from: the pages they lead to, and the bar of how far a lesson got.
+import { address, element } from '../../shared/ui/elements.js';
+
+export const PLAYER = '/learning/pages/video-lesson-player/VideoLessonPlayer.html';
+
+/** Each kind's details page, where it is opened, saved, downloaded or bought (content's pages). */
+const DETAILS = {
+  lessons: '/content/pages/lesson-details/LessonDetails.html',
+  materials: '/content/pages/material-details/MaterialDetails.html',
+  'question-papers': '/content/pages/question-paper-details/QuestionPaperDetails.html',
+  'premium-guides': '/content/pages/premium-guide-details/PremiumGuideDetails.html',
+};
+
+export const detailsOf = ({ kind, id }) => (DETAILS[kind] ? address(DETAILS[kind], { id }) : null);
+
+/** A lesson is watched in the player, at the position the player finds (FR-014). */
+export const playerOf = ({ id }) => address(PLAYER, { id });
+
+/** FR-014, FR-061: a green bar as long as the share watched, with its label. */
+export function progressBar(document, progress) {
+  const row = element(document, 'div', 'mt-2 flex items-center gap-2');
+  const track = element(document, 'div', 'flex-1 h-2 rounded-full bg-surface overflow-hidden');
+  const bar = element(document, 'div', 'h-full bg-secondary-green rounded-full');
+  bar.setAttribute('data-part', 'bar');
+  bar.setAttribute('style', `width:${progress.percent}%`);
+  track.setAttribute('role', 'presentation');
+  track.append(bar);
+  const label = element(document, 'span', 'font-label text-label-sm text-primary-green tabular-nums whitespace-nowrap', progress.label);
+  label.setAttribute('data-part', 'progress');
+  row.append(track, label);
+  return row;
+}
+
+/** What the player's button says: start, carry on, or again (FR-014, FR-061). */
+export const watchLabel = progress => {
+  if (progress.completed) return 'Watch Again';
+  return progress.resumeAt > 0 ? 'Continue Watching' : 'Watch Lesson';
+};
