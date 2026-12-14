@@ -1,12 +1,16 @@
 // The student's payment screens (SRS 12): confirming a purchase, following the payment, its outcome, and the history.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindPurchaseConfirmation } from '../../src/commerce/ui/checkout-screens.js';
+import { bindPaymentProcessing, bindPurchaseConfirmation } from '../../src/commerce/ui/checkout-screens.js';
 import { el, fakeDocument, recordingNavigate } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
 import { receipt } from './fixtures.js';
 
 const PROCESSING = '/commerce/pages/payment-processing/PaymentProcessing.html';
+const SUCCESSFUL = '/commerce/pages/payment-successful/PaymentSuccessful.html';
+const FAILED = '/commerce/pages/payment-failed/PaymentFailed.html';
+const CANCELLED = '/commerce/pages/payment-cancelled/PaymentCancelled.html';
+const CONFIRMATION = '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html';
 const item = (changes = {}) => ({
   kind: 'premium-guides', id: 'g-1', title: 'Worked answers', place: 'Mathematics • S4 • Individual Guide',
   price: 'UGX 15,000', premium: true, ...changes,
@@ -15,7 +19,8 @@ const testMode = { testMode: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mo
 
 /** The checkout use cases, answering as given; every call is recorded. */
 const fakeCheckout = (answers = {}) => fakeApi({
-  item: item(), options: testMode, earlier: { owned: null, pending: null }, buy: receipt(), ...answers,
+  item: item(), options: testMode, earlier: { owned: null, pending: null }, buy: receipt(), receipt: receipt(),
+  check: receipt(), simulate: (_, outcome) => receipt({ status: outcome === 'SUCCEEDED' ? 'COMPLETED' : 'FAILED' }), ...answers,
 });
 
 /** As on the page: the item, the ways to pay, an earlier purchase's note, Cancel and Proceed. */
@@ -118,5 +123,99 @@ test('a free item, a missing one, or a link without its kind and id is not for s
   assert.equal(free.view.text, '“Worked answers” is free, so there is nothing to buy.');
   assert.equal(missing.view.text, 'This item is not available. It may have been removed, or the link is incomplete.');
   assert.equal(incomplete.view.text, 'This item is not available. It may have been removed, or the link is incomplete.');
+  assert.deepEqual(calls, []);
+});
+
+/** As on the page: the status, the item, the reference, the test provider's two answers and Check again. */
+function processingScreen(checkout, purchase = 'p-1') {
+  const slot = name => el('p', { 'data-payment': name });
+  const view = el('section', { 'data-view': 'processing' }, slot('status'), slot('item'), slot('reference'),
+    el('div', { 'data-part': 'simulate', hidden: '' },
+      el('button', { type: 'button', 'data-outcome': 'SUCCEEDED' }), el('button', { type: 'button', 'data-outcome': 'FAILED' })),
+    el('div', { 'data-part': 'check', hidden: '' }, el('button', { type: 'button', 'data-action': 'check' })));
+  const document = fakeDocument(view);
+  const { navigate, visited } = recordingNavigate();
+  const ready = bindPaymentProcessing(view, { checkout, purchase, document, navigate });
+  const shown = name => view.querySelector(`[data-payment=${name}]`);
+  return { view, ready, visited, shown, part: name => view.querySelector(`[data-part=${name}]`) };
+}
+
+test('SRS 12.3: a pending payment shows its status, item and reference; in test mode the provider\'s answer is chosen here', async () => {
+  const { api: checkout, calls } = fakeCheckout();
+  const { ready, shown, part } = processingScreen(checkout);
+  await ready;
+
+  assert.deepEqual(calls.map(([name]) => name).sort(), ['options', 'receipt']);
+  assert.deepEqual(calls.find(([name]) => name === 'receipt'), ['receipt', 'p-1']);
+  assert.equal(shown('status').text, 'Status: Pending Verification');
+  assert.equal(shown('item').text, 'Worked answers • UGX 15,000');
+  assert.equal(shown('reference').text, 'Transaction Reference: TEST-1');
+  assert.equal(part('simulate').hidden, false);
+  assert.ok(part('check').hidden, 'the test provider answers only when told to');
+});
+
+test('A-38: the test provider confirming the payment leads to the purchase\'s confirmation; declining it, to the failure', async () => {
+  for (const [outcome, page] of [['SUCCEEDED', SUCCESSFUL], ['FAILED', FAILED]]) {
+    const { api: checkout, calls } = fakeCheckout();
+    const { ready, view, visited } = processingScreen(checkout);
+    await ready;
+
+    await view.querySelector(`[data-outcome=${outcome}]`).fire('click');
+
+    assert.deepEqual(calls.at(-1), ['simulate', receipt(), outcome]);
+    assert.deepEqual(visited, [`${page}?purchase=p-1`]);
+  }
+});
+
+test('SRS 12.2 step 14: with a real provider the student asks again; while it is still pending the page says so', async () => {
+  const { api: checkout, calls } = fakeCheckout({ options: { testMode: false, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] } });
+  const { ready, view, part, visited } = processingScreen(checkout);
+  await ready;
+  assert.ok(part('simulate').hidden);
+  assert.equal(part('check').hidden, false);
+
+  await view.querySelector('[data-action=check]').fire('click');
+
+  assert.deepEqual(calls.at(-1), ['check', 'p-1']);
+  assert.equal(view.querySelector('[role=alert]').text, 'The provider has not confirmed this payment yet. Please check again in a minute.');
+  assert.deepEqual(visited, []);
+});
+
+test('a refusal is shown on the page and the buttons work again', async () => {
+  const { api: checkout } = fakeCheckout({ simulate: apiError(409, 'Test payment TEST-1 has already ended') });
+  const { ready, view, visited } = processingScreen(checkout);
+  await ready;
+  const button = view.querySelector('[data-outcome=SUCCEEDED]');
+
+  await button.fire('click');
+
+  assert.equal(view.querySelector('[role=alert]').text, 'Test payment TEST-1 has already ended');
+  assert.equal(button.disabled, false);
+  assert.deepEqual(visited, []);
+});
+
+test('a payment that has already ended goes straight to its outcome; one never started goes back to the item', async () => {
+  const ends = [
+    ['COMPLETED', `${SUCCESSFUL}?purchase=p-1`], ['FAILED', `${FAILED}?purchase=p-1`],
+    ['CANCELLED', `${CANCELLED}?kind=premium-guides&id=g-1`], ['INITIATED', `${CONFIRMATION}?kind=premium-guides&id=g-1`],
+  ];
+  for (const [status, page] of ends) {
+    const { ready, visited } = processingScreen(fakeCheckout({ receipt: receipt({ status }) }).api);
+    await ready;
+
+    assert.deepEqual(visited, [page], status);
+  }
+});
+
+test('a refunded payment says so; a payment that cannot be found, or a link without one, is not available', async () => {
+  const refunded = processingScreen(fakeCheckout({ receipt: receipt({ status: 'REFUNDED' }) }).api);
+  const missing = processingScreen(fakeCheckout({ receipt: apiError(404) }).api);
+  const { api: checkout, calls } = fakeCheckout();
+  const incomplete = processingScreen(checkout, '');
+  await Promise.all([refunded.ready, missing.ready, incomplete.ready]);
+
+  assert.equal(refunded.view.text, 'This payment for “Worked answers” was refunded.');
+  assert.equal(missing.view.text, 'This payment is not available. It may have been removed, or the link is incomplete.');
+  assert.equal(incomplete.view.text, 'This payment is not available. It may have been removed, or the link is incomplete.');
   assert.deepEqual(calls, []);
 });

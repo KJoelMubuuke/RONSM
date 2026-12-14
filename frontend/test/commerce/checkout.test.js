@@ -77,3 +77,34 @@ test('FR-065: without a way to pay that works, nothing is started', async () => 
     /Payments are not available yet/);
   assert.deepEqual(calls, []);
 });
+
+test('FR-050, FR-067: a receipt has the item, the amount, the way of paying, the reference, the status and the days', async () => {
+  const { api, calls } = fakeApi({ purchase: purchase({ status: 'COMPLETED', transactionReference: 'TEST-1', completedAt: '2026-12-14T09:00:00Z' }) });
+
+  const receipt = await createCheckout({ api }).receipt('p-1');
+
+  assert.deepEqual(calls, [['purchase', 'p-1']]);
+  assert.deepEqual(receipt, {
+    id: 'p-1', kind: 'premium-guides', resourceId: 'g-1', noun: 'Guide', title: 'Worked answers', amount: 'UGX 15,000',
+    method: 'Mobile Money', reference: 'TEST-1', status: 'COMPLETED', statusLabel: 'Completed', started: '14 Dec 2026',
+    completed: '14 Dec 2026',
+  });
+});
+
+test('SRS 12.2 step 14: checking asks the provider again through the server', async () => {
+  const { api, calls } = fakeApi({ check: purchase({ status: 'PENDING', transactionReference: 'TEST-1' }) });
+
+  const receipt = await createCheckout({ api }).check('p-1');
+
+  assert.deepEqual(calls, [['check', 'p-1']]);
+  assert.equal(receipt.status, 'PENDING');
+});
+
+test('A-38: the test provider is told how the payment ended, then the server asks it, as it would ask a real provider', async () => {
+  const { api, calls } = fakeApi({ settleTestPayment: null, check: purchase({ status: 'COMPLETED', transactionReference: 'TEST-1' }) });
+
+  const receipt = await createCheckout({ api }).simulate({ id: 'p-1', reference: 'TEST-1' }, 'SUCCEEDED');
+
+  assert.deepEqual(calls, [['settleTestPayment', 'TEST-1', 'SUCCEEDED'], ['check', 'p-1']]);
+  assert.equal(receipt.status, 'COMPLETED');
+});
