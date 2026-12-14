@@ -60,5 +60,9 @@ export function createContentApi(http) {
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),
     profile: () => http.get('/api/me'),
+    /** FR-016, FR-026: what the student saved for later (learning's endpoints), and saving or unsaving one */
+    saved: () => http.get('/api/learning/saved'),
+    save: (kind, id) => http.put(`/api/learning/saved/${kind}/${encode(id)}`),
+    unsave: (kind, id) => http.delete(`/api/learning/saved/${kind}/${encode(id)}`),
   };
 }
