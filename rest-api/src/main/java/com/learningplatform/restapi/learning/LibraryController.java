@@ -17,7 +17,8 @@ import org.springframework.web.bind.annotation.RestController;
 import java.util.List;
 
 /**
- * The student's library (SRS 6.7): resources saved for later (FR-016, FR-026, FR-063). Resources are addressed as
+ * The student's library (SRS 6.7): resources saved for later (FR-016, FR-026, FR-063) and the ones bought (FR-046).
+ * Resources are addressed as
  * in the catalogue, {@code {kind}/{id}}, and listed in the catalogue's shape.
  */
 @RestController
@@ -35,6 +36,15 @@ class LibraryController {
     @GetMapping("/saved")
     List<ContentJson.Resource> saved(Actor actor) {
         return library.saved(actor).stream().map(ContentJson.Resource::from).toList();
+    }
+
+    /**
+     * FR-046, FR-047: everything the student has access to through a verified payment, even if archived since (A-18).
+     * A refunded purchase is not listed (A-20).
+     */
+    @GetMapping("/purchased")
+    List<ContentJson.Resource> purchased(Actor actor) {
+        return library.purchased(actor).stream().map(ContentJson.Resource::from).toList();
     }
 
     /** Only a published resource can be saved; saving it again changes nothing. */
