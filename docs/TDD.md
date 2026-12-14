@@ -140,6 +140,12 @@ Notes, so the record is complete:
   HTTP tests with 400: bootstrap is compiled without `-parameters`, so the test provider's path variable had no
   name. It now names it.
 
+- **Learning over HTTP (14 December 2026).** Eight red-green pairs, each run in GitHub Actions, where every red
+  commit failed and every green one passed: saving and removing resources (`LibraryApiTest`, 7), the purchased
+  guides in the library (3 more in `PaymentApiTest`), the viewing history, lesson position and completion
+  (`ProgressApiTest`, 12), and the dashboard and recommendations (`DashboardApiTest`, 7). Recommendations of one
+  kind needed a content change first, red then green in `ContentQueryServiceTest` (2).
+
 ## The web screens (frontend)
 
 The frontend was test-driven the same way, with `node --test` (no test library). Red is the run before the
