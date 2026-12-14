@@ -17,11 +17,11 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [ResetPassword](../src/accounts/pages/reset-password/ResetPassword.html) | FR-003 | Live |
 | [MyAccount](../src/accounts/pages/my-account/MyAccount.html) | FR-004, FR-007, FR-008 | Live |
 | [EditProfile](../src/accounts/pages/edit-profile/EditProfile.html) | FR-004, FR-005 | Live |
-| [UserManagement](../src/accounts/pages/admin-users/UserManagement.html) | FR-008, FR-009 | Live: deletion requests and role changes. The user list waits for an endpoint |
+| [UserManagement](../src/accounts/pages/admin-users/UserManagement.html) | FR-008, FR-009 | Live: every user, deletion requests and role changes |
 | [AdministratorProfile](../src/accounts/pages/admin-profile/AdministratorProfile.html) | FR-004, FR-007 | Live: sign out |
 | [StudentProfileSetup](../src/accounts/pages/student-profile-setup/StudentProfileSetup.html) | FR-005, FR-006 | Live |
-| [ChangePassword](../src/accounts/pages/change-password/ChangePassword.html) | 7.3, 16.3 | Design: the API has no change-password endpoint yet (forgotten passwords use FR-003) |
-| [UserDetails](../src/accounts/pages/admin-user-details/UserDetails.html) | FR-009, 14.1 | Design |
+| [ChangePassword](../src/accounts/pages/change-password/ChangePassword.html) | 7.3, 16.3, A-40 | Live: needs the current password; every session ends |
+| [UserDetails](../src/accounts/pages/admin-user-details/UserDetails.html) | FR-009, 14.1 | Live: who the user is, their status, and their role |
 
 ## Curriculum (SRS 5)
 
