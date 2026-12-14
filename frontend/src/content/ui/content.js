@@ -3,7 +3,7 @@
 // the top bar. The binders are tested in test/content/lesson-screens.test.js, document-screens.test.js and
 // file-actions.test.js, authoring-screens.test.js and review-screens.test.js; this
 // file only joins them to the browser.
-import { http, navigate } from '../../shared/ui/browser.js';
+import { http, navigate, session } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createContentApi } from '../infrastructure/content-api.js';
 import { createFileSaver } from '../infrastructure/file-saver.js';
@@ -22,7 +22,7 @@ import {
 import { bindFileActions } from './file-actions.js';
 import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper } from './authoring-screens.js';
 import {
-  bindApprovalDetails, bindArchivedContent, bindPublishedContent, bindRequestChanges, bindReviewQueue,
+  bindApprovalDetails, bindArchivedContent, bindManagement, bindPublishedContent, bindRequestChanges, bindReviewQueue,
 } from './review-screens.js';
 
 const api = createContentApi(http);
@@ -57,8 +57,8 @@ const details = [
 ];
 
 /**
- * The review screens (administrators): the queue, one item's review, sending a submission back, and the published
- * and archived lists.
+ * The review screens (administrators): the queue, one item's review, sending a submission back, the published and
+ * archived lists, and the management list of each kind (where a content creator sees their own work).
  */
 async function startReview() {
   const waiting = find('[data-list=review]');
@@ -74,6 +74,8 @@ async function startReview() {
   if (published) await bindPublishedContent(published, { review, document, confirm: text => window.confirm(text) });
   const archived = find('[data-view=archived]');
   if (archived) await bindArchivedContent(archived, { review, document });
+  const manage = find('[data-view=manage]');
+  if (manage) await bindManagement(manage, { review, type: manage.dataset.type, own: session.current()?.role === 'CONTENT_CREATOR', document });
 }
 
 async function start() {
