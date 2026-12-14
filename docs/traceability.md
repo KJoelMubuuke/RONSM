@@ -75,7 +75,7 @@ These tests start the real server:
 | FR-014 | Remember last viewing position | learning `ProgressService.savePosition` | `ProgressServiceTest.ResumingLessons` | Done |
 | FR-015 | Playback-speed controls | — | — | Client |
 | FR-016 | Save lessons to favourites | learning `LibraryService.save` | `aStudentSavesLessonsAndMaterialsForLater` | Done |
-| FR-017 | Subtitles or transcripts | `LessonMedia.transcript` (optional reference) | no dedicated test yet | Partly |
+| FR-017 | Subtitles or transcripts | `LessonMedia.transcript`, `ContentAccessService.transcript`, `GET /api/content/lessons/{id}/transcript`, Lesson Transcript screen | `ContentAccessServiceTest`, `ContentQueryServiceTest`, `ContentAccessApiTest` | Done |
 | FR-018 | Authorised creators upload lessons | `ContentAuthoringService.createLesson` | `anUploadStartsAsTheCreatorsDraft`, `studentsCannotUploadContent` | Done |
 | FR-019 | Administrator approval before publication | `Resource` workflow, `PublicationService` | `onlyAdministratorsApproveAndPublish`, `LessonTest.InvalidTransitions` | Done |
 | FR-020 | Free and premium lessons | `AccessLevel`, `ContentAccessService` | `premiumContentNeedsAnEntitlement`, `freeAndPremiumAreDistinguished` | Done |
