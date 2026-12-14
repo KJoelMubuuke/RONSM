@@ -186,4 +186,17 @@ class AuthenticationApiTest extends ApiTest {
             return text.substring("Your password reset code is ".length(), text.indexOf(". It expires"));
         }
     }
+
+    /** SRS 7.3, 16.3, A-40: changing a password needs the current one, and ends every session. */
+    @Test
+    void aSignedInUserChangesTheirPassword() {
+        String contact = registered();
+        String token = signIn(contact);
+
+        assertEquals(400, http.put("/api/auth/password", Map.of("currentPassword", "wrong-one-9", "newPassword", "new-password-1"), token).status());
+        assertEquals(204, http.put("/api/auth/password", Map.of("currentPassword", PASSWORD, "newPassword", "new-password-1"), token).status());
+
+        assertEquals(401, http.get("/api/auth/session", token).status());
+        signIn(contact, "new-password-1");
+    }
 }
