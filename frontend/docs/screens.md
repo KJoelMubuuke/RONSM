@@ -90,7 +90,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [PricingManagement](../src/commerce/pages/admin-pricing/PricingManagement.html) | FR-049, 14.1 | Design |
 | [TransactionManagement](../src/commerce/pages/admin-transactions/TransactionManagement.html) | FR-068, FR-069, SRS 12.3, 14.1 | Live (administrators): every transaction, newest first, with its reference, student, amount and status, filtered by status with a count for each; each leads to its details |
 | [TransactionDetails](../src/commerce/pages/admin-transaction-details/TransactionDetails.html) | FR-050, FR-072, SRS 14.1, A-26 | Live (administrators): one transaction with its student, item, amount, way of paying, days and what the platform knows of the payment. A completed one can have a refund recorded after confirmation; a pending one can be checked again with the provider |
-| [PurchasesManagement](../src/commerce/pages/admin-purchases/PurchasesManagement.html) | FR-070, FR-072, 14.1 | Design |
+| [PurchasesManagement](../src/commerce/pages/admin-purchases/PurchasesManagement.html) | FR-046, FR-070, FR-072, SRS 14.1 | Live (administrators): what was bought, newest first, with the student, the item (leading to its transaction), the amount and whether its access is active or was removed by a refund |
 
 ## Support
 

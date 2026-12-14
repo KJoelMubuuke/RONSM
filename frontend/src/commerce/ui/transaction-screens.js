@@ -37,6 +37,27 @@ export async function bindTransactionManagement(view, { transactions, document }
   show();
 }
 
+/** One purchase: who bought what, for how much, and whether the access it paid for is still active. */
+function purchaseRow(document, purchase) {
+  const row = element(document, 'tr');
+  const access = element(document, 'span', `inline-block px-2 py-0.5 rounded-full font-label text-label-sm whitespace-nowrap ${purchase.active
+    ? 'bg-primary-green text-on-primary-green' : 'bg-surface-neutral-tint text-on-surface-neutral-tint'}`, purchase.access);
+  row.append(
+    cell(document, purchase.student),
+    cell(document, linkTo(document, address(TRANSACTION_DETAILS, { id: purchase.id }), purchase.title)),
+    cell(document, purchase.amount, 'p-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap'),
+    cell(document, access));
+  return row;
+}
+
+/** Purchases Management (FR-046, FR-070, SRS 14.1): what was bought, newest first, and whether its access is active. */
+export async function bindPurchasesManagement(list, { transactions, document }) {
+  const bought = await transactions.purchases();
+  list.replaceChildren(...(bought.length
+    ? bought.map(purchase => purchaseRow(document, purchase))
+    : [emptyRow(document, 4, 'Nothing has been bought yet.')]));
+}
+
 /**
  * Transaction Details (FR-050, FR-072, SRS 14.1): one transaction. A completed one can have a refund recorded, once the
  * money has been returned through the provider (A-26); a pending one can be checked again with the provider.

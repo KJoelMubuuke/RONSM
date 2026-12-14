@@ -31,6 +31,16 @@ export function createTransactions({ api }) {
       return (await api.transactions()).map(transactionOf);
     },
 
+    /** FR-046, FR-070, FR-072: what was bought (completed payments), with whether its access is still active. */
+    async purchases() {
+      return (await api.transactions())
+        .filter(purchase => purchase.status === 'COMPLETED' || purchase.status === 'REFUNDED')
+        .map(purchase => {
+          const active = purchase.status === 'COMPLETED';
+          return { ...transactionOf(purchase), active, access: active ? 'Active' : 'Removed (refunded)' };
+        });
+    },
+
     /** FR-050: one transaction, with its student. */
     one,
 
