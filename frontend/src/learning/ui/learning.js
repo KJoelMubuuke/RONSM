@@ -53,6 +53,9 @@ async function start() {
   }
 }
 
+// SRS 13, A-39: the pages opened here are kept, so My Downloads and its copies open without a connection.
+navigator.serviceWorker?.register('/service-worker.js').catch(() => {});
+
 start().catch(error => {
   if (error.status === 401) return; // accounts.js sends the visitor to sign in
   showMessage(find('main') ?? document.body, error.message, document);
