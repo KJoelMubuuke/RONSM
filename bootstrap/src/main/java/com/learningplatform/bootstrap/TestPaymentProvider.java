@@ -66,7 +66,7 @@ class TestPaymentProvider {
 
     @PostMapping("/{reference}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void settle(Actor actor, @PathVariable String reference, @RequestBody Settle body) {
+    void settle(Actor actor, @PathVariable("reference") String reference, @RequestBody Settle body) { // named: bootstrap is compiled without -parameters
         requireTestMode();
         Outcome outcome;
         try {
