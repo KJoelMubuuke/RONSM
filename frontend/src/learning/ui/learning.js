@@ -5,10 +5,13 @@ import { http } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createLearningApi } from '../infrastructure/learning-api.js';
 import { createLibrary } from '../application/library.js';
+import { createProgress } from '../application/progress.js';
 import { bindFavouriteLessons, bindMyLibrary } from './library-screens.js';
+import { bindLearningProgress } from './progress-screens.js';
 
 const api = createLearningApi(http);
 const library = createLibrary({ api });
+const progress = createProgress({ api });
 const find = selector => document.querySelector(selector);
 
 async function start() {
@@ -16,6 +19,8 @@ async function start() {
   if (favourites) await bindFavouriteLessons(favourites, { library, document });
   const shelves = find('[data-view=library]');
   if (shelves) await bindMyLibrary(shelves, { library, document });
+  const history = find('[data-view=progress]');
+  if (history) await bindLearningProgress(history, { progress, document });
 }
 
 start().catch(error => {
