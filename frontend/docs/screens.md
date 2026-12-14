@@ -85,7 +85,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [PaymentProcessing](../src/commerce/pages/payment-processing/PaymentProcessing.html) | FR-065, FR-066, SRS 12.2, 12.3 | Live: a pending payment with its item and reference. In test mode the student chooses how the test provider answers (A-38); with a real provider they check again (SRS 12.2 step 14). A payment that has ended goes to its outcome's page |
 | [PaymentSuccessful](../src/commerce/pages/payment-successful/PaymentSuccessful.html) | FR-046, FR-066, FR-067, SRS 12.1 | Live: what was bought, the amount paid and the reference, with the way to open it. A payment that is not completed goes to its own page |
 | [PaymentFailed](../src/commerce/pages/payment-failed/PaymentFailed.html) | FR-069, FR-071, SRS 12.2 | Live: says that nothing was granted, gives the reference to report if money left the student's account, and offers a retry, which settles the earlier attempts first (A-25) |
-| [PaymentCancelled](../src/commerce/pages/payment-cancelled/PaymentCancelled.html) | FR-069, 12.3 | Design |
+| [PaymentCancelled](../src/commerce/pages/payment-cancelled/PaymentCancelled.html) | FR-069, SRS 12.3 | Live: nothing was granted; leads back to the item's page |
 | [PurchaseHistory](../src/commerce/pages/purchase-history/PurchaseHistory.html) | FR-050, FR-068 | Design |
 | [PricingManagement](../src/commerce/pages/admin-pricing/PricingManagement.html) | FR-049, 14.1 | Design |
 | [TransactionManagement](../src/commerce/pages/admin-transactions/TransactionManagement.html) | FR-068, FR-069, 14.1 | Design |

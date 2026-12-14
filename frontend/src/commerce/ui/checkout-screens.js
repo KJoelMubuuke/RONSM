@@ -18,6 +18,7 @@ const DETAILS = {
   'premium-guides': '/content/pages/premium-guide-details/PremiumGuideDetails.html',
 };
 export const detailsOf = (kind, id) => (DETAILS[kind] ? address(DETAILS[kind], { id }) : null);
+const NOUNS = { lessons: 'Lesson', materials: 'Material', 'premium-guides': 'Guide' };
 
 /** One way to pay, as a radio button with its label. */
 function methodChoice(document, { value, label }, first) {
@@ -170,4 +171,12 @@ export async function bindPaymentFailed(view, context) {
     + 'If money left your account, report it under Help and Support with the reference below.');
   write(slot('reference'), receipt.reference ? `Reference: ${receipt.reference}` : '');
   link(slot('retry'), address(PAGES.confirmation, { kind: receipt.kind, id: receipt.resourceId }));
+}
+
+/** Payment Cancelled (SRS 12.3): nothing was granted; the page leads back to the item, or to the premium guides. */
+export function bindPaymentCancelled(view, { kind, id, document }) {
+  const back = slots(view, document, 'cancelled')('back');
+  const item = id && detailsOf(kind, id);
+  write(back, item ? `Return to ${NOUNS[kind]} Details` : 'Browse Premium Guides');
+  link(back, item || '/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html');
 }
