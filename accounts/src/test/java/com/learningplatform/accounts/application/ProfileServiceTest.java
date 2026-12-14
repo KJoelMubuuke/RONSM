@@ -7,6 +7,7 @@ import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.NotFoundException;
 import com.learningplatform.sharedkernel.Role;
+import com.learningplatform.sharedkernel.UserId;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
 
@@ -151,6 +152,37 @@ class ProfileServiceTest {
             profiles.assignRole(admin, student.userId(), Role.CONTENT_CREATOR);
 
             assertEquals("ASSIGN_ROLE", fx.audit.getFirst().action());
+        }
+    }
+
+    @Nested
+    class Users {
+
+        /** FR-009, SRS 14.1: an administrator looks a user up, for example the student who made a payment (FR-068). */
+        @Test
+        void anAdministratorReadsAnyUsersProfile() {
+            Actor student = signedInStudent();
+            Actor admin = signedInAdmin();
+
+            ProfileView profile = profiles.profileOf(admin, student.userId());
+
+            assertEquals("amina@example.com", profile.contact());
+            assertEquals(Role.STUDENT, profile.role());
+        }
+
+        @Test
+        void onlyAdministratorsReadOtherUsersProfiles() {
+            Actor student = signedInStudent();
+            Actor admin = signedInAdmin();
+
+            assertThrows(AccessDeniedException.class, () -> profiles.profileOf(student, admin.userId()));
+        }
+
+        @Test
+        void anUnknownUserIsNotFound() {
+            Actor admin = signedInAdmin();
+
+            assertThrows(NotFoundException.class, () -> profiles.profileOf(admin, UserId.generate()));
         }
     }
 }
