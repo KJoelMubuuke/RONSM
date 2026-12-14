@@ -4,6 +4,8 @@ import { showMessage } from '../../shared/ui/forms.js';
 import { clock, detailsOf } from './learning-elements.js';
 
 const CONFIRMATION = '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html';
+/** FR-017: content's page with a lesson's transcript. */
+const TRANSCRIPT = '/content/pages/lesson-transcript/LessonTranscript.html';
 /** FR-014: while the lesson plays, its place is kept again after this many seconds of it. */
 const KEEP_EVERY = 30;
 
@@ -94,6 +96,12 @@ export async function bindVideoLessonPlayer(view, { player, id, document, leavin
   write(slot('title'), lesson.title);
   slot('access')?.replaceChildren(accessBadge(document, lesson.access));
   write(slot('about'), [lesson.place, lesson.duration, lesson.description].filter(Boolean).join(' • '));
+  // FR-017: the transcript, when the lesson has one.
+  const transcript = slot('transcript');
+  if (transcript) {
+    transcript.hidden = !lesson.transcript;
+    transcript.setAttribute('href', address(TRANSCRIPT, { id: lesson.id }));
+  }
 
   const related = view.querySelector('[data-list=related]');
   related.replaceChildren(...(playing.related.length ? playing.related.map(item => relatedItem(document, item))
