@@ -1,4 +1,4 @@
-package com.learningplatform.notifications.domain;
+package com.learningplatform.notifications.api;
 
 import java.util.Objects;
 import java.util.UUID;
