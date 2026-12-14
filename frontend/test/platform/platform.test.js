@@ -58,3 +58,11 @@ test('SRS 14.1: the overview counts students, what waits for review, and the las
   assert.equal(overview.purchases, 0);
   assert.deepEqual(overview.revenue, ['None yet']);
 });
+
+test('A-42: the settings adapter reads and changes the platform settings', async () => {
+  const { http, calls } = recordingHttp();
+  const api = createPlatformApi(http);
+  await api.settings();
+  await api.changeSettings({ premiumGuideReviewRequired: false });
+  assert.deepEqual(calls, [['get', '/api/admin/settings'], ['put', '/api/admin/settings', { premiumGuideReviewRequired: false }]]);
+});

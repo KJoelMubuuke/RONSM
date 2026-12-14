@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindAuditLog, bindReports, bindOverview } from '../../src/platform/ui/platform-screens.js';
+import { bindAuditLog, bindReports, bindOverview, bindSettings } from '../../src/platform/ui/platform-screens.js';
 import { el, fakeDocument } from '../dom.js';
 
 test('SRS 14.1: the audit log lists each action as a row', async () => {
@@ -44,4 +44,21 @@ test('SRS 14.1: the overview fills its counts and what waits for review', async 
   assert.equal(view.querySelector('[data-overview=awaiting-count]').text, '1');
   assert.equal(view.querySelector('[data-overview=revenue]').text, 'None yet');
   assert.match(view.querySelector('[data-list=awaiting]').text, /Projectile motion/);
+});
+
+test('A-42: administrators turn review of premium guides on or off; free papers stay fixed', async () => {
+  const changed = [];
+  const review = el('input', { type: 'checkbox', name: 'premiumGuideReviewRequired' });
+  const papers = el('input', { type: 'checkbox', name: 'questionPapersFree' });
+  const view = el('main', { 'data-view': 'settings' }, review, papers, el('p', { 'data-settings': 'status' }));
+  const settings = { load: async () => ({ premiumGuideReviewRequired: true, questionPapersFree: true }), change: async values => { changed.push(values); } };
+  await bindSettings(view, { settings, document: fakeDocument(view) });
+  assert.equal(review.checked, true);
+  assert.equal(papers.checked, true);
+  assert.equal(papers.disabled, true);
+
+  review.checked = false;
+  await review.fire('change');
+  assert.deepEqual(changed, [{ premiumGuideReviewRequired: false }]);
+  assert.match(view.querySelector('[data-settings=status]').text, /Saved/);
 });
