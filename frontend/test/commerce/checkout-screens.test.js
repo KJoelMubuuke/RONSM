@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
+  bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
 } from '../../src/commerce/ui/checkout-screens.js';
 import { el, fakeDocument, recordingNavigate } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
@@ -257,4 +257,35 @@ test('a payment that is not completed is shown on its own page, not as a success
   const missing = successfulScreen(fakeCheckout({ receipt: apiError(404) }).api);
   await missing.ready;
   assert.equal(missing.view.text, 'This payment is not available. It may have been removed, or the link is incomplete.');
+});
+
+/** As on the page: what happened, the reference, Retry Payment and Help and Support. */
+function failedScreen(checkout, purchase = 'p-1') {
+  const slot = (tag, name) => el(tag, { 'data-receipt': name });
+  const view = el('section', { 'data-view': 'failed' }, slot('p', 'explanation'), slot('p', 'reference'), slot('a', 'retry'),
+    el('a', { href: '/support/pages/help-support/HelpAndSupport.html' }, 'Help & Support'));
+  const document = fakeDocument(view);
+  const { navigate, visited } = recordingNavigate();
+  const ready = bindPaymentFailed(view, { checkout, purchase, document, navigate });
+  return { view, ready, visited, shown: name => view.querySelector(`[data-receipt=${name}]`) };
+}
+
+test('SRS 12.2, FR-069, FR-071: a failed payment says that nothing was granted, gives its reference, and the student may retry', async () => {
+  const { api: checkout } = fakeCheckout({ receipt: receipt({ status: 'FAILED' }) });
+  const { ready, shown } = failedScreen(checkout);
+  await ready;
+
+  assert.equal(shown('explanation').text, 'Your payment for “Worked answers” was not confirmed, so you do not have access to it yet. '
+    + 'If money left your account, report it under Help and Support with the reference below.');
+  assert.equal(shown('reference').text, 'Reference: TEST-1');
+  assert.equal(shown('retry').getAttribute('href'), `${CONFIRMATION}?kind=premium-guides&id=g-1`);
+});
+
+test('a payment that did not fail is shown on its own page', async () => {
+  for (const [status, page] of [['COMPLETED', `${SUCCESSFUL}?purchase=p-1`], ['PENDING', `${PROCESSING}?purchase=p-1`]]) {
+    const { ready, visited } = failedScreen(fakeCheckout({ receipt: receipt({ status }) }).api);
+    await ready;
+
+    assert.deepEqual(visited, [page], status);
+  }
 });
