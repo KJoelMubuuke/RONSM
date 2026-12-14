@@ -18,8 +18,7 @@ sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for
   (SRS 7.3). The business rules only see interfaces (ports), so they run in memory in their own tests.
 - **One transaction per HTTP request**: a request that fails part-way keeps none of its changes.
 - **Web screens** in [frontend/](frontend/README.md): the 70 screens of the approved Stitch design, one folder per
-  module, built test-first with the same layers (316 tests, `node --test`). The account and curriculum screens, the student
-  content screens, the four Add content screens, the review screens, the published and archived lists, the four management lists and the two Edit screens call the API; the others show the design until their modules get endpoints.
+  module, built test-first with the same layers (581 tests, `node --test`). All 70 are live.
 
 ## Quick start
 

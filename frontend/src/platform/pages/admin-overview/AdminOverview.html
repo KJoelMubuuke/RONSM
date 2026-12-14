@@ -8,7 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
-<body class="bg-surface text-on-surface font-body antialiased">
+<body data-requires="staff" class="bg-surface text-on-surface font-body antialiased">
   <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
     <header class="sticky top-0 z-30 h-16 bg-surface-card border-b border-outline-subtle px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
       <div class="flex items-center gap-gutter-sm">
@@ -127,32 +127,22 @@
       <main class="flex-1 min-w-0 p-gutter-md sm:p-gutter-lg lg:p-gutter-xl">
         <div class="max-w-[1200px] mx-auto flex flex-col gap-gutter-lg">
           
-  <p data-role="preview" class="mb-gutter-md rounded border border-outline-subtle bg-surface-blue-tint px-3 py-2 font-body text-body-sm text-on-surface">Preview: this screen is not connected to the REST API yet. It shows the approved layout, and its lists stay empty until the endpoints for this part of the platform are built.</p><div class="flex flex-wrap items-center justify-between gap-gutter-md">
-    <div><h1 class="font-headline text-headline-xl text-primary">Administrative Overview</h1><p class="font-body text-body-sm text-text-muted">Sample operational summary for RONSM Educational Services.</p></div>
+  <section data-view="overview" class="flex flex-col gap-gutter-lg">
+  <div class="flex flex-wrap items-center justify-between gap-gutter-md">
+    <div><h1 class="font-headline text-headline-xl text-primary">Administrative Overview</h1><p class="font-body text-body-sm text-text-muted">Sales cover the last 30 days.</p></div>
     <a href="../../../content/pages/admin-add-lesson/AddNewLesson.html" class="inline-flex items-center gap-1 min-h-[44px] px-gutter-md rounded bg-primary text-on-primary font-label text-label-lg"><span class="material-symbols-outlined text-[18px]">add</span>Upload Content</a>
   </div>
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-md">
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-text-muted">Registered Students</span><p class="font-headline text-headline-xl text-primary tabular-nums mt-1">1,420</p></div>
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-text-muted">Published Lessons</span><p class="font-headline text-headline-xl text-primary tabular-nums mt-1">86</p></div>
-    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-text-muted">Free Question Papers</span><p class="font-headline text-headline-xl text-primary-green tabular-nums mt-1">64</p></div>
-    <div class="bg-surface-green border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-on-surface-green">Revenue (Sample UGX)</span><p class="font-headline text-headline-xl text-primary-green tabular-nums mt-1">UGX 4.8M</p></div>
+    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-text-muted">Registered Students</span><p data-overview="students" class="font-headline text-headline-xl text-primary tabular-nums mt-1">…</p></div>
+    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-text-muted">Awaiting Review</span><p data-overview="awaiting-count" class="font-headline text-headline-xl text-primary tabular-nums mt-1">…</p></div>
+    <div class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-text-muted">Premium Purchases (30 days)</span><p data-overview="purchases" class="font-headline text-headline-xl text-primary-green tabular-nums mt-1">…</p></div>
+    <div class="bg-surface-green border border-outline-subtle rounded-lg p-gutter-md"><span class="font-label text-label-md text-on-surface-green">Revenue (30 days)</span><p data-overview="revenue" class="font-headline text-headline-xl text-primary-green tabular-nums mt-1">…</p></div>
   </div>
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-lg">
-    <section class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-      <div class="flex items-center justify-between"><h2 class="font-headline text-headline-md text-primary">Content Awaiting Review</h2><a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="font-label text-label-md text-secondary-blue">Open Queue</a></div>
-      <div class="p-gutter-sm rounded border border-outline-subtle flex items-center justify-between"><div><p class="font-title text-title-sm">UCE Biology Paper 1 — Worked Guide</p><p class="text-body-sm text-text-muted">Submitted by Creator: Dr. Samuel Mugisha</p></div><a href="../../../content/pages/admin-approval-details/ContentApprovalDetails.html" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Review</a></div>
-      <div class="p-gutter-sm rounded border border-outline-subtle flex items-center justify-between"><div><p class="font-title text-title-sm">S5 Physics: Projectile Motion Lesson</p><p class="text-body-sm text-text-muted">Submitted by: —</p></div><a href="../../../content/pages/admin-approval-details/ContentApprovalDetails.html" class="px-3 py-1.5 rounded bg-primary text-on-primary font-label text-label-sm">Review</a></div>
-    </section>
-    <section class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
-      <h2 class="font-headline text-headline-md text-primary">Resource Usage by Subject</h2>
-      <div class="flex flex-col gap-gutter-sm">
-        <div><div class="flex justify-between text-label-md mb-1"><span>Mathematics</span><span class="tabular-nums">42%</span></div><div class="h-2.5 rounded-full bg-surface"><div class="h-full bg-primary rounded-full w-[42%]"></div></div></div>
-        <div><div class="flex justify-between text-label-md mb-1"><span>Physics</span><span class="tabular-nums">26%</span></div><div class="h-full bg-surface rounded-full"><div class="h-2.5 bg-secondary-blue rounded-full w-[26%]"></div></div></div>
-        <div><div class="flex justify-between text-label-md mb-1"><span>Chemistry</span><span class="tabular-nums">19%</span></div><div class="h-2.5 rounded-full bg-surface"><div class="h-full bg-primary-green rounded-full w-[19%]"></div></div></div>
-        <div><div class="flex justify-between text-label-md mb-1"><span>Biology</span><span class="tabular-nums">13%</span></div><div class="h-2.5 rounded-full bg-surface"><div class="h-full bg-secondary-green rounded-full w-[13%]"></div></div></div>
-      </div>
-    </section>
-  </div>
+  <section class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
+    <div class="flex items-center justify-between"><h2 class="font-headline text-headline-md text-primary">Content Awaiting Review</h2><a href="../../../content/pages/admin-review-queue/ContentSubmissionReview.html" class="font-label text-label-md text-secondary-blue">Open Queue</a></div>
+    <div data-list="awaiting" class="flex flex-col gap-gutter-sm"></div>
+  </section>
+  </section>
 
         </div>
       </main>
@@ -161,4 +151,5 @@
   <script src="../../../shared/ui/drawer.js"></script>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
+  <script type="module" src="../../ui/platform.js"></script>
 </body></html>

@@ -13,8 +13,11 @@ import com.learningplatform.commerce.application.port.PurchaseRepository;
 import com.learningplatform.commerce.infrastructure.InMemoryPurchaseRepository;
 import com.learningplatform.commerce.infrastructure.JdbcPurchaseRepository;
 import com.learningplatform.content.application.port.ResourceRepository;
+import com.learningplatform.content.application.port.ReviewPolicy;
 import com.learningplatform.content.infrastructure.InMemoryResourceRepository;
+import com.learningplatform.content.infrastructure.InMemoryReviewPolicy;
 import com.learningplatform.content.infrastructure.JdbcResourceRepository;
+import com.learningplatform.content.infrastructure.JdbcReviewPolicy;
 import com.learningplatform.curriculum.application.port.EducationLevelRepository;
 import com.learningplatform.curriculum.application.port.SubjectRepository;
 import com.learningplatform.curriculum.application.port.TopicRepository;
@@ -66,6 +69,7 @@ public record Storage(
         PasswordResetTokenRepository resetTokens,
         // Content
         ResourceRepository resources,
+        ReviewPolicy reviewPolicy,
         // Commerce
         PurchaseRepository purchases,
         // Learning
@@ -86,7 +90,7 @@ public record Storage(
                 new InMemoryEducationLevelRepository(), new InMemorySubjectRepository(), new InMemoryTopicRepository(),
                 new InMemoryEntitlementRepository(),
                 new InMemoryUserAccountRepository(), new InMemorySessionRepository(), new InMemoryPasswordResetTokenRepository(),
-                new InMemoryResourceRepository(),
+                new InMemoryResourceRepository(), new InMemoryReviewPolicy(),
                 new InMemoryPurchaseRepository(),
                 new InMemoryAccessLog(), new InMemoryBookmarkRepository(), new InMemoryLessonProgressRepository(),
                 new InMemorySupportRequestRepository(),
@@ -104,7 +108,7 @@ public record Storage(
                 new JdbcEducationLevelRepository(jdbc), new JdbcSubjectRepository(jdbc), new JdbcTopicRepository(jdbc),
                 new JdbcEntitlementRepository(jdbc),
                 new JdbcUserAccountRepository(jdbc), new JdbcSessionRepository(jdbc), new JdbcPasswordResetTokenRepository(jdbc),
-                new JdbcResourceRepository(jdbc),
+                new JdbcResourceRepository(jdbc), new JdbcReviewPolicy(jdbc),
                 new JdbcPurchaseRepository(jdbc),
                 new JdbcAccessLog(jdbc), new JdbcBookmarkRepository(jdbc), new JdbcLessonProgressRepository(jdbc),
                 new JdbcSupportRequestRepository(jdbc),

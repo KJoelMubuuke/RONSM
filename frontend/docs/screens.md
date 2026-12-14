@@ -110,8 +110,8 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [AdminOverview](../src/platform/pages/admin-overview/AdminOverview.html) | 14.1 | Design |
-| [AuditLog](../src/platform/pages/admin-audit-log/AuditLog.html) | 7.3, 17.2 | Design |
-| [ReportsAndAnalytics](../src/platform/pages/admin-reports/ReportsAndAnalytics.html) | 14.1 | Design |
-| [PlatformSettings](../src/platform/pages/admin-settings/PlatformSettings.html) | 14.1 | Design |
-| [PrivacyAndTerms](../src/platform/pages/privacy-terms/PrivacyAndTerms.html) | 7.8, 16.3 | Design |
+| [AdminOverview](../src/platform/pages/admin-overview/AdminOverview.html) | 14.1 | Live: registered students, what waits for review, and premium purchases and revenue over the last 30 days (A-41) |
+| [AuditLog](../src/platform/pages/admin-audit-log/AuditLog.html) | 7.3, 17.2 | Live: every audited staff action, newest first, with the staff member, the record and the UTC time |
+| [ReportsAndAnalytics](../src/platform/pages/admin-reports/ReportsAndAnalytics.html) | 4.3, 14.1 | Live: premium purchases and revenue per currency for a chosen period (the last 30 days at first), best sellers first (A-41) |
+| [PlatformSettings](../src/platform/pages/admin-settings/PlatformSettings.html) | 14.1 | Live: administrators turn review of premium guides on or off, saved as they flip it (A-42); free question papers are shown as a fixed rule |
+| [PrivacyAndTerms](../src/platform/pages/privacy-terms/PrivacyAndTerms.html) | 7.8, 16.3 | Live: the approved privacy and licensing text; the owner should confirm the final legal wording |

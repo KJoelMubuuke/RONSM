@@ -25,14 +25,14 @@ API needs no CORS settings. The screens load Tailwind and the fonts from their C
 
 ```bash
 cd frontend
-npm test          # node --test: 528 tests, a few seconds, no browser needed
+npm test          # node --test: 581 tests, a few seconds, no browser needed
 ```
 
-## What works, and what is still a design
+## What works
 
 [docs/screens.md](docs/screens.md) lists all 70 screens, each with its SRS references and state.
 
-- **Live** (they call the API): 65 of the 70.
+- **Live**: all 70. Every screen but Privacy & Terms, which is plain text, calls the API.
   - Accounts: sign-in, registration, forgotten password, My Account, Edit Profile, Change Password,
     Administrator Profile, User Management (every user, deletion requests and roles) and User Details.
   - Curriculum: subjects and topics.
@@ -45,11 +45,10 @@ npm test          # node --test: 528 tests, a few seconds, no browser needed
     Downloads and Download Details. Copies kept for offline use live in the browser, and a service worker keeps
     the pages opened, so they open without a connection (A-39).
   - Support: Help and Support, Support Requests and Feedback Management.
+  - Notifications: the inbox and the opt-in for new-content alerts.
+  - Platform: Administrative Overview, Audit Log, Reports & Analytics, Platform Settings (A-42) and Privacy & Terms.
 
   Every screen's top bar shows the signed-in user.
-- **Design**: the other 5 screens (the platform screens). They show the
-  approved layout with a "Preview" notice. Their tables are empty rather than filled with sample rows. Each
-  becomes live when its module gets endpoints.
 
 The design's sample data was removed wherever the screen allows it:
 

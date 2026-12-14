@@ -6,6 +6,7 @@ import com.learningplatform.content.api.ResourceArchived;
 import com.learningplatform.content.api.ResourcePublished;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.content.application.port.ResourceRepository;
+import com.learningplatform.content.application.port.ReviewPolicy;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.AuditEntry;
@@ -31,12 +32,15 @@ import java.util.function.Consumer;
 public final class PublicationService {
 
     private final ResourceRepository resources;
+    private final ReviewPolicy reviewPolicy;
     private final EventPublisher events;
     private final AuditTrail audit;
     private final Clock clock;
 
-    public PublicationService(ResourceRepository resources, EventPublisher events, AuditTrail audit, Clock clock) {
+    public PublicationService(ResourceRepository resources, ReviewPolicy reviewPolicy, EventPublisher events, AuditTrail audit,
+                              Clock clock) {
         this.resources = Objects.requireNonNull(resources);
+        this.reviewPolicy = Objects.requireNonNull(reviewPolicy);
         this.events = Objects.requireNonNull(events);
         this.audit = Objects.requireNonNull(audit);
         this.clock = Objects.requireNonNull(clock);
@@ -48,6 +52,23 @@ public final class PublicationService {
         ContentPermissions.requireCanSubmit(actor, resource);
         resource.submitForReview();
         save(actor, resource, "SUBMIT_FOR_REVIEW");
+        if (resource.ref().type() == ResourceType.PREMIUM_GUIDE && !reviewPolicy.premiumGuideReviewRequired()) {
+            resource.approve(); // A-42: the administrators turned review off for premium guides
+            save(actor, resource, "APPROVE_WITHOUT_REVIEW");
+        }
+    }
+
+    /** A-42: whether premium guides wait for review before they may be published. */
+    public boolean premiumGuideReviewRequired(Actor actor) {
+        actor.requireAnyOf(Role.ADMINISTRATOR);
+        return reviewPolicy.premiumGuideReviewRequired();
+    }
+
+    /** A-42: administrators turn review of premium guides on or off; audited. */
+    public void requirePremiumGuideReview(Actor actor, boolean required) {
+        actor.requireAnyOf(Role.ADMINISTRATOR);
+        reviewPolicy.requirePremiumGuideReview(required);
+        audit.record(new AuditEntry(actor.userId(), "SET_PREMIUM_GUIDE_REVIEW", required ? "on" : "off", clock.instant()));
     }
 
     /** FR-019. */

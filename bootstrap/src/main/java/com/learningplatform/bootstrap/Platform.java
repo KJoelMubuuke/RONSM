@@ -103,7 +103,7 @@ public record Platform(
 
         ResourceRepository resources = storage.resources();
         ContentAuthoringService authoring = new ContentAuthoringService(resources, curriculum, audit, clock);
-        PublicationService publication = new PublicationService(resources, events, audit, clock);
+        PublicationService publication = new PublicationService(resources, storage.reviewPolicy(), events, audit, clock);
         ContentAccessService contentAccess = new ContentAccessService(resources, entitlements, events, clock);
         ContentQueryService catalog = new ContentQueryService(resources);
 

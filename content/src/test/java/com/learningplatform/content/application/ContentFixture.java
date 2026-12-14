@@ -13,6 +13,7 @@ import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.api.ResourceDetails;
 import com.learningplatform.content.api.StorageReference;
 import com.learningplatform.content.infrastructure.InMemoryResourceRepository;
+import com.learningplatform.content.infrastructure.InMemoryReviewPolicy;
 import com.learningplatform.curriculum.api.CurriculumCatalog;
 import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
@@ -97,7 +98,7 @@ final class ContentFixture {
     };
 
     final ContentAuthoringService authoring = new ContentAuthoringService(resources, curriculum, audit::add, clock);
-    final PublicationService publication = new PublicationService(resources, events::add, audit::add, clock);
+    final PublicationService publication = new PublicationService(resources, new InMemoryReviewPolicy(), events::add, audit::add, clock);
     final ContentAccessService access = new ContentAccessService(resources, entitlements, events::add, clock);
     final ContentQueryService queries = new ContentQueryService(resources);
 
