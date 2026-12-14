@@ -1,7 +1,7 @@
 // Use cases: browsing the published lessons, academic materials, question papers and premium guides (SRS 6.2 to
 // 6.5, 8). The API gives ids for the class, subject and topic; the catalogue turns them into the names a student
 // reads, fetching the curriculum once.
-import { day, minutes, money } from '../../shared/format.js';
+import { day, minutes, money, size } from '../../shared/format.js';
 
 export { day };
 
@@ -107,6 +107,12 @@ export function createCatalogue({ api }) {
 
     /** FR-022, FR-029 */
     material: async id => describe(await api.describe('materials', id)),
+    /** FR-025, SRS 13.1, 13.3: the materials that may be downloaded, each with its file size. */
+    async downloadable() {
+      const found = await api.search({ type: 'ACADEMIC_MATERIAL' });
+      return Promise.all(found.filter(resource => resource.downloadable)
+        .map(async resource => ({ ...(await describe(resource)), size: size(resource.sizeBytes) })));
+    },
 
     /**
      * FR-030 to FR-033, FR-040, SRS 8.3: by class, subject, topic, year, examination type and keyword. Each paper
