@@ -13,6 +13,11 @@ export function createAccountsApi(http) {
     changeDisplayName: displayName => http.put('/api/me/display-name', { displayName }),
     requestAccountDeletion: () => http.delete('/api/me'),
     deletionRequests: () => http.get('/api/admin/deletion-requests'),
+    /** SRS 7.3, A-40 */
+    changePassword: (currentPassword, newPassword) => http.put('/api/auth/password', { currentPassword, newPassword }),
+    /** FR-009, SRS 14.1 */
+    users: () => http.get('/api/admin/users'),
+    user: userId => http.get(`/api/admin/users/${encodeURIComponent(userId)}`),
     assignRole: (userId, role) => http.put(`/api/admin/users/${encodeURIComponent(userId)}/role`, { role }),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
