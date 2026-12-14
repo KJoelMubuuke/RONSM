@@ -1,4 +1,4 @@
-package com.learningplatform.support.domain;
+package com.learningplatform.support.api;
 
 /** What a support request is about (A-32). */
 public enum SupportCategory {
