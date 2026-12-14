@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -214,6 +215,52 @@ class AuthenticationServiceTest {
             auth.requestPasswordReset("amina@example.com");
 
             assertThrows(IllegalArgumentException.class, () -> auth.resetPassword(fx.lastToken(), "short"));
+        }
+    }
+
+    /** SRS 7.3, 16.3: a signed-in user changes their password by giving the current one (A-40). */
+    @Nested
+    class PasswordChange {
+
+        private String session() {
+            auth.register("amina@example.com", PASSWORD);
+            return auth.signIn("amina@example.com", PASSWORD).token();
+        }
+
+        @Test
+        void theNewPasswordSignsInAndTheOldOneNoLonger() {
+            Actor amina = auth.authenticate(session());
+
+            auth.changePassword(amina, PASSWORD, "new-password-1");
+
+            assertDoesNotThrow(() -> auth.signIn("amina@example.com", "new-password-1"));
+            assertThrows(AccessDeniedException.class, () -> auth.signIn("amina@example.com", PASSWORD));
+        }
+
+        @Test
+        void aWrongCurrentPasswordChangesNothing() {
+            Actor amina = auth.authenticate(session());
+
+            assertThrows(IllegalArgumentException.class, () -> auth.changePassword(amina, "wrong-password", "new-password-1"));
+            assertDoesNotThrow(() -> auth.signIn("amina@example.com", PASSWORD));
+        }
+
+        /** SRS 6.9, A-40: every session ends, this one too, and the change is announced. */
+        @Test
+        void changingThePasswordEndsEverySessionAndIsAnnounced() {
+            String session = session();
+
+            auth.changePassword(auth.authenticate(session), PASSWORD, "new-password-1");
+
+            assertThrows(AccessDeniedException.class, () -> auth.authenticate(session));
+            assertTrue(fx.eventTypes().contains(AccountsFixture.PASSWORD_CHANGED));
+        }
+
+        @Test
+        void theNewPasswordMustFollowThePasswordPolicy() {
+            Actor amina = auth.authenticate(session());
+
+            assertThrows(IllegalArgumentException.class, () -> auth.changePassword(amina, PASSWORD, "short"));
         }
     }
 }
