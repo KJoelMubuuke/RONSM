@@ -35,6 +35,7 @@ const requests = [
   ['saved', [], ['get', '/api/learning/saved']],
   ['save', ['materials', 'mat 1'], ['put', '/api/learning/saved/materials/mat%201']],
   ['unsave', ['question-papers', 'pap-1'], ['delete', '/api/learning/saved/question-papers/pap-1']],
+  ['transcript', ['les 1'], ['get', '/api/content/lessons/les%201/transcript']],
 ];
 
 for (const [method, args, request] of requests) {
