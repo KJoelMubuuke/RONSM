@@ -1,20 +1,9 @@
 // Use cases: the student's library (SRS 6.7): favourite lessons (FR-016), what they bought (FR-046, FR-047) and what
 // they saved for later (FR-026, FR-063).
-import { createDescriber, progressOf } from './resources.js';
+import { createDescriber, paperOf, progressOf } from './resources.js';
 
 export function createLibrary({ api }) {
   const describe = createDescriber({ api });
-
-  /** FR-039: the title of the paper a guide solves, or null if there is none or the student cannot see it. */
-  async function paperOf(item) {
-    if (item.type !== 'PREMIUM_GUIDE' || !item.questionPaperId) return null;
-    try {
-      return (await api.describe('question-papers', item.questionPaperId)).title;
-    } catch (error) {
-      if (error.status === 404 || error.status === 403) return null;
-      throw error;
-    }
-  }
 
   return {
     /** FR-016: the saved lessons, the most recently saved first, with how far each got (FR-014, FR-061). */
@@ -37,7 +26,7 @@ export function createLibrary({ api }) {
       return {
         purchased: await Promise.all(purchased.map(async resource => {
           const item = await describe(resource);
-          return { ...item, paper: await paperOf(item) };
+          return { ...item, paper: await paperOf(api, item) };
         })),
         savedLessons: saved.length - others.length,
         saved: await Promise.all(others.map(describe)),

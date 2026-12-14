@@ -71,3 +71,14 @@ export function progressOf(durationSeconds, line) {
   const percent = durationSeconds && resumeAt ? Math.min(100, Math.round((resumeAt / durationSeconds) * 100)) : 0;
   return { percent, label: percent ? `${percent}%` : 'Started', completed: false, resumeAt };
 }
+
+/** FR-039: the title of the paper a guide solves, or null if there is none or the student cannot see it. */
+export async function paperOf(api, item) {
+  if (item.type !== 'PREMIUM_GUIDE' || !item.questionPaperId) return null;
+  try {
+    return (await api.describe('question-papers', item.questionPaperId)).title;
+  } catch (error) {
+    if (error.status === 404 || error.status === 403) return null;
+    throw error;
+  }
+}
