@@ -55,6 +55,13 @@ These tests start the real server:
 | FR-065, A-38 | `GET /api/payments/options`; the test provider at `/api/test-payments` | `mobileMoneyIsOfferedThroughTheTestProvider`, `aWayToPayThatIsNotOfferedIsRefused`, `theTestProviderSettlesOnlyItsOwnPaymentsAndOnlyOnce`, `PaymentModeTest` |
 | FR-069, A-22 | `POST /api/purchases/{id}/cancel`; declined or wrong-amount payments | `aDeclinedPaymentGivesNothing`, `aPaymentOfAnotherAmountFails`, `aStudentCancelsBeforePaying` |
 | FR-072, A-20, A-26 | `POST /api/admin/transactions/{id}/refund`; an administrator's `…/check` | `anAdministratorRecordsARefundAndTheAccessEnds`, `anAdministratorChecksAPendingPaymentAgain` |
+| FR-016, FR-026, FR-063 | `GET /api/learning/saved`, `PUT` and `DELETE /api/learning/saved/{kind}/{id}` | `LibraryApiTest` |
+| FR-046, FR-047, A-18, A-20 | `GET /api/learning/purchased` | `aBoughtGuideIsInTheStudentsLibraryUntilItIsRefunded`, `aBoughtGuideStaysInTheLibraryAfterItIsArchived` |
+| FR-059, FR-060 | `GET /api/learning/history` | `ProgressApiTest.aStudentSeesWhatTheyOpenedEachOnceAndTheLatestFirst`, `eachLineSaysWhenItWasOpenedAndHowFarTheLessonGot` |
+| FR-014, A-28 | `GET /api/learning/lessons/{id}/progress`, `PUT …/position` | `aStudentResumesALessonWhereTheyStopped`, `aPositionIsKeptOnlyForALessonTheStudentOpened`, `aPositionMustBeWithinTheLesson` |
+| FR-061, A-31 | `POST /api/learning/lessons/{id}/complete` | `aStudentCompletesALessonAndTheHistoryShowsIt`, `aCompletedLessonStaysCompletedFromItsFirstCompletion` |
+| FR-062, A-30 | `GET /api/learning/dashboard` | `DashboardApiTest.theDashboardShowsWhatTheStudentOpenedSavedAndBought`, `theDashboardShowsTheFiveMostRecentlyOpened` |
+| FR-058, SRS 8.1 | `GET /api/learning/recommended?type=&limit=` | `recommendationsFollowTheStudentsClassAndSubjectsNewestFirst`, `recommendationsCanBeOfOneKindAndFewer` |
 | SRS 7.3 | every publication step is audited | `ContentPublicationApiTest.everyPublicationStepIsAudited` |
 
 ## 6.2 Recorded lessons
@@ -129,7 +136,7 @@ These tests start the real server:
 | FR-055 | Filter results by subject and level | `ContentQuery` | `searchResultsCanBeFilteredBySubjectAndLevel` | Done |
 | FR-056 | Topic-based filtering | `ContentQuery.onTopic` | `lessonsAreFilteredByTopic` | Done |
 | FR-057 | Recently added and featured | `recentlyAdded`, `featured`, `PublicationService.setFeatured` | `recentlyAddedResourcesComeNewestFirst`, `featuredResourcesAreListed` | Done |
-| FR-058 | Recommendations by subjects and level | `ContentQueryService.recommendedFor` | `recommendationsMatchTheStudentsLevelAndSubjects` | Done |
+| FR-058 | Recommendations by subjects and level | `ContentQueryService.recommendedFor`, optionally of one kind (SRS 8.1) | `recommendationsMatchTheStudentsLevelAndSubjects`, `recommendationsCanBeNarrowedToOneKind` | Done |
 
 ## 6.7 Learning progress
 
