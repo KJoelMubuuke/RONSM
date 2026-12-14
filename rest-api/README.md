@@ -19,12 +19,15 @@ Bodies are JSON. After signing in, send the token on every request as `Authoriza
 | `POST /api/auth/sign-out` | anyone | | 204 | FR-007 |
 | `POST /api/auth/password-reset` | anyone | `{contact}` | 202, whether or not the contact has an account | FR-003, A-10 |
 | `POST /api/auth/password-reset/confirm` | anyone | `{code, newPassword}` | 204; every session of the account ends | FR-003 |
+| `PUT /api/auth/password` | signed in | `{currentPassword, newPassword}` | 204; every session of the account ends; 400 wrong current password | 7.3, 16.3, A-40 |
 | `GET /api/me` | signed in | | 200 profile | SRS 2.2 |
 | `PUT /api/me/display-name` | signed in | `{displayName}` | 204 | FR-004 |
 | `PUT /api/me/education-level` | signed in | `{educationLevelId}` | 204 | FR-005 |
 | `PUT /api/me/preferred-subjects` | signed in | `{subjectIds: [...]}` | 204 | FR-006 |
 | `DELETE /api/me` | signed in | | 202; the account closes at once | FR-008, A-11 |
 | `GET /api/admin/deletion-requests` | administrator | | 200, a list of profiles | FR-008 |
+| `GET /api/admin/users` | administrator | | 200, every profile, sorted by contact | FR-009, 14.1 |
+| `GET /api/admin/users/{userId}` | administrator | | 200 profile; 404 unknown | FR-009, 14.1 |
 | `PUT /api/admin/users/{userId}/role` | administrator | `{role}` | 204 | FR-009 |
 
 ### Curriculum
