@@ -3,7 +3,7 @@ package com.learningplatform.commerce.infrastructure;
 import com.learningplatform.commerce.application.port.PaymentCheck;
 import com.learningplatform.commerce.application.port.PaymentCheck.Outcome;
 import com.learningplatform.commerce.application.port.PaymentGateway;
-import com.learningplatform.commerce.domain.PaymentMethod;
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.sharedkernel.Money;
 
 import java.util.Map;

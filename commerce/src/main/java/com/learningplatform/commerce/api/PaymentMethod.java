@@ -1,4 +1,4 @@
-package com.learningplatform.commerce.domain;
+package com.learningplatform.commerce.api;
 
 /**
  * The approved ways to pay (FR-065, SRS 6.8). Which ones are switched on depends on the

@@ -1,6 +1,6 @@
 package com.learningplatform.commerce.application.port;
 
-import com.learningplatform.commerce.domain.PaymentMethod;
+import com.learningplatform.commerce.api.PaymentMethod;
 
 import java.util.Optional;
 

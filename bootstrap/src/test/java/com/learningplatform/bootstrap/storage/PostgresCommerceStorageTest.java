@@ -1,7 +1,7 @@
 package com.learningplatform.bootstrap.storage;
 
 import com.learningplatform.commerce.api.PurchaseId;
-import com.learningplatform.commerce.domain.PaymentMethod;
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.domain.Purchase;
 import com.learningplatform.commerce.infrastructure.JdbcPurchaseRepository;
 import com.learningplatform.sharedkernel.Money;
