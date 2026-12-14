@@ -8,14 +8,42 @@ function studentOf(buyer) {
   return buyer.displayName ? `${buyer.displayName} (${buyer.contact})` : buyer.contact;
 }
 
-export const transactionOf = purchase => ({ ...receiptOf(purchase), student: studentOf(purchase.buyer) });
+/** What the platform knows of a payment (SRS 7.3: confirmations are verified on the server, never trusted from a client). */
+const RECONCILIATIONS = {
+  INITIATED: 'Not paid yet: the provider has given no reference.',
+  PENDING: 'Waiting for the provider to confirm the payment.',
+  COMPLETED: 'Verified by the server with the provider; access was granted.',
+  FAILED: 'Not confirmed by the provider, or paid a different amount: nothing was granted.',
+  CANCELLED: 'Cancelled before payment: nothing was granted.',
+  REFUNDED: 'Refunded: the access it paid for was removed.',
+};
+
+export const transactionOf = purchase => ({
+  ...receiptOf(purchase), student: studentOf(purchase.buyer), reconciliation: RECONCILIATIONS[purchase.status] ?? '',
+});
 
 /** @param api commerce/infrastructure/commerce-api.js, or a fake in tests */
 export function createTransactions({ api }) {
+  const one = async id => transactionOf(await api.transaction(id));
   return {
     /** FR-068: newest first. */
     async all() {
       return (await api.transactions()).map(transactionOf);
+    },
+
+    /** FR-050: one transaction, with its student. */
+    one,
+
+    /** FR-072, A-26: records a refund already made with the provider; the access it paid for is removed. */
+    async refund({ id }) {
+      await api.refund(id);
+      return one(id);
+    },
+
+    /** FR-072, SRS 12.2 step 14: asks the provider again about a pending payment. */
+    async check({ id }) {
+      await api.check(id);
+      return one(id);
     },
   };
 }

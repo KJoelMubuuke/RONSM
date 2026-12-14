@@ -11,7 +11,7 @@ import {
   bindPaymentCancelled, bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
   bindPurchaseHistory,
 } from './checkout-screens.js';
-import { bindTransactionManagement } from './transaction-screens.js';
+import { bindTransactionDetails, bindTransactionManagement } from './transaction-screens.js';
 
 const api = createCommerceApi(http);
 const checkout = createCheckout({ api });
@@ -34,6 +34,8 @@ async function start() {
   if (purchases) await bindPurchaseHistory(purchases, { checkout, document });
   const all = find('[data-view=transactions]');
   if (all) await bindTransactionManagement(all, { transactions, document });
+  const one = find('[data-view=transaction]');
+  if (one) await bindTransactionDetails(one, { transactions, id: query.id, document, confirm: text => window.confirm(text) });
 }
 
 start().catch(error => {

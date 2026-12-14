@@ -1,6 +1,7 @@
 // Binds the administrator's payment screens (SRS 14.1) to their use cases: transactions, one transaction, purchases
 // and prices. Everything from the API is written as text.
-import { address, element } from '../../shared/ui/elements.js';
+import { address, element, found, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
+import { showMessage } from '../../shared/ui/forms.js';
 import { STATUSES } from '../application/checkout.js';
 import { cell, emptyRow, linkTo, statusPill } from './commerce-elements.js';
 
@@ -34,4 +35,53 @@ export async function bindTransactionManagement(view, { transactions, document }
   };
   filter.addEventListener('change', show);
   show();
+}
+
+/**
+ * Transaction Details (FR-050, FR-072, SRS 14.1): one transaction. A completed one can have a refund recorded, once the
+ * money has been returned through the provider (A-26); a pending one can be checked again with the provider.
+ */
+export async function bindTransactionDetails(view, { transactions, id, document, confirm }) {
+  let transaction = id ? await found(() => transactions.one(id)) : null;
+  if (!transaction) return say(view, document, notAvailable('transaction'));
+  const slot = slots(view, document, 'transaction');
+  const part = name => view.querySelector(`[data-part=${name}]`);
+
+  const show = () => {
+    write(slot('crumb'), transaction.reference || 'No reference yet');
+    write(slot('heading'), transaction.reference ? `Transaction ${transaction.reference}` : 'Transaction without a reference');
+    slot('status')?.replaceChildren(statusPill(document, transaction));
+    write(slot('student'), transaction.student);
+    write(slot('item'), `${transaction.noun}: ${transaction.title}`);
+    write(slot('amount'), transaction.amount);
+    write(slot('method'), transaction.method);
+    write(slot('started'), transaction.started);
+    write(slot('completed'), transaction.completed || '—');
+    write(slot('reconciliation'), transaction.reconciliation);
+    part('refund').hidden = transaction.status !== 'COMPLETED';
+    part('check').hidden = transaction.status !== 'PENDING';
+  };
+  show();
+
+  const act = (action, message) => async event => {
+    const button = event.target;
+    button.disabled = true;
+    try {
+      transaction = await action(transaction);
+      show();
+      showMessage(view, message(transaction), document, 'success');
+    } catch (error) {
+      showMessage(view, error.message, document);
+    } finally {
+      button.disabled = false;
+    }
+  };
+  view.querySelector('[data-action=refund]').addEventListener('click', async event => {
+    const question = `Record a refund for “${transaction.title}” (${transaction.reference})? Do this only after the money has been `
+      + 'returned through the provider. The student will no longer have access to it.';
+    if (!confirm(question)) return;
+    await act(current => transactions.refund(current), refunded => `The refund is recorded. The student no longer has access to “${refunded.title}”.`)(event);
+  });
+  view.querySelector('[data-action=check]').addEventListener('click',
+    act(current => transactions.check(current), checked => checked.reconciliation));
 }
