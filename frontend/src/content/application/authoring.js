@@ -1,6 +1,7 @@
-// Use cases: adding content (FR-018, FR-027, FR-037, FR-039, FR-051, SRS 14.2). Each file goes from the browser
-// straight to storage through a signed link (SRS 9.3, A-37); the API then records the resource as a draft, and it is
-// submitted for review. A step that fails after the resource is recorded leaves the draft, and the message says so.
+// Use cases: adding and editing content (FR-018, FR-027, FR-037, FR-039, FR-049, FR-051, SRS 14.2, 16.2). Each file
+// goes from the browser straight to storage through a signed link (SRS 9.3, A-37); the API then records the resource
+// as a draft, and it is submitted for review. A step that fails after the resource is recorded leaves the draft, and
+// the message says so. An edit saves the corrected details, a guide's new price, and can send a draft to review.
 
 /** The type of a file the browser names no type for, from its ending: the kinds storage accepts (A-37). */
 const TYPES = { pdf: 'application/pdf', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', mp4: 'video/mp4', vtt: 'text/vtt' };
@@ -47,6 +48,26 @@ export function createAuthoring({ api, sendFile, videoDuration }) {
   }
 
   return {
+    /**
+     * FR-051, SRS 16.2: saves the corrected details; FR-049: then a guide's new price; SRS 14.2: then, when asked
+     * (then: 'submit'), sends the draft to review. A step that fails after the details are saved says so.
+     */
+    async saveEdits(item, fields) {
+      const { kind, id } = item;
+      const corrected = details(fields);
+      await api.updateDetails(kind, id, corrected);
+      const submitted = fields.then === 'submit';
+      try {
+        if (item.type === 'PREMIUM_GUIDE' && fields.price && fields.price !== item.fields.price) {
+          await api.setPrice(kind, id, { amount: Number(fields.price), currency: 'UGX' });
+        }
+        if (submitted) await api.submit(kind, id);
+      } catch (error) {
+        throw new Error(`“${corrected.title}” was saved, but: ${error.message}`);
+      }
+      return { title: corrected.title, submitted };
+    },
+
     /** FR-027 */
     async addMaterial(fields, { file }) {
       const stored = await store('DOCUMENT', file);
