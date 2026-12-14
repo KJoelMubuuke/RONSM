@@ -1,17 +1,21 @@
 // Composition root of the payment screens: it builds the use cases on the browser's HTTP client and binds whichever
 // payment view the screen has. accounts/ui/accounts.js, loaded by the same screens, keeps visitors out and fills the
-// top bar. The binders are tested in test/commerce/checkout-screens.test.js; this file only joins them to the browser.
+// top bar. The binders are tested in test/commerce/checkout-screens.test.js and transaction-screens.test.js; this file
+// only joins them to the browser.
 import { http, navigate } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createCommerceApi } from '../infrastructure/commerce-api.js';
 import { createCheckout } from '../application/checkout.js';
+import { createTransactions } from '../application/transactions.js';
 import {
   bindPaymentCancelled, bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
   bindPurchaseHistory,
 } from './checkout-screens.js';
+import { bindTransactionManagement } from './transaction-screens.js';
 
 const api = createCommerceApi(http);
 const checkout = createCheckout({ api });
+const transactions = createTransactions({ api });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -28,6 +32,8 @@ async function start() {
   if (cancelled) bindPaymentCancelled(cancelled, { kind: query.kind, id: query.id, document });
   const purchases = find('[data-list=purchases]');
   if (purchases) await bindPurchaseHistory(purchases, { checkout, document });
+  const all = find('[data-view=transactions]');
+  if (all) await bindTransactionManagement(all, { transactions, document });
 }
 
 start().catch(error => {
