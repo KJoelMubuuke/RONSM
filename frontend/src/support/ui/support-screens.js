@@ -2,7 +2,6 @@
 // queues (FR-072, SRS 14.1). Tested in test/support/support-screens.test.js.
 import { element } from '../../shared/ui/elements.js';
 import { onSubmit, showMessage } from '../../shared/ui/forms.js';
-import { CATEGORIES } from '../application/support.js';
 
 const CARD = 'p-gutter-md rounded-lg border border-outline-subtle bg-surface-card flex flex-col gap-gutter-xs';
 const MUTED = 'font-body text-body-sm text-text-muted';
@@ -21,10 +20,11 @@ function show(list, document, items, line, none) {
 }
 
 /** FR-052, FR-071: the request form, and the student's requests with the answers they got. */
-export async function bindHelpAndSupport(view, { support, document }) {
+/** @param guideId the guide the form was opened from (FR-052), or null */
+export async function bindHelpAndSupport(view, { support, guideId = null, document }) {
   const form = view.querySelector('form[data-form=support-request]');
   const list = view.querySelector('[data-list=my-requests]');
-  form.querySelector('[name=category]').replaceChildren(...CATEGORIES.map(category => {
+  form.querySelector('[name=category]').replaceChildren(...support.categoriesFor(guideId).map(category => {
     const option = element(document, 'option', undefined, category.name);
     option.setAttribute('value', category.value);
     return option;
@@ -33,7 +33,7 @@ export async function bindHelpAndSupport(view, { support, document }) {
     request.resolution ? [element(document, 'p', 'font-body text-body-sm text-on-surface-green', `Answer: ${request.resolution}`)] : []),
   'No requests yet.');
   onSubmit(form, async ({ category, message }) => {
-    await support.submit({ category, message });
+    await support.submit({ category, message, guideId });
     showMessage(form, 'Sent. An administrator will answer here.', document, 'success');
     await refresh();
   }, document);

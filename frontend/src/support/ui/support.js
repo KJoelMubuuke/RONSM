@@ -8,10 +8,11 @@ import { bindHelpAndSupport, bindSupportQueue } from './support-screens.js';
 
 const support = createSupport({ api: createSupportApi(http) });
 const find = selector => document.querySelector(selector);
+const query = new URLSearchParams(window.location.search);
 
 async function start() {
   const help = find('[data-view=help]');
-  if (help) await bindHelpAndSupport(help, { support, document });
+  if (help) await bindHelpAndSupport(help, { support, guideId: query.get('guideId'), document });
   const queue = find('[data-view=support-queue]');
   if (queue) await bindSupportQueue(queue, { support, kind: queue.dataset.queue, document });
 }
