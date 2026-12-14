@@ -155,6 +155,15 @@ createdAt, read}`; `category` is `NEW_CONTENT`, `ANNOUNCEMENT`, `PURCHASE_CONFIR
 | `PUT /api/notifications/preferences` | signed in | `{newContentAlerts}` | 204 | 6.9 |
 | `POST /api/admin/announcements` | administrator | `{title, body}` | 204; every user gets it | 6.9 |
 
+### Platform
+
+The administrator's audit log and sales reports (SRS 4.3, 14.1, 16; A-41).
+
+| Endpoint | Who | Body | Answer | SRS |
+|---|---|---|---|---|
+| `GET /api/admin/audit-log` | administrator | | 200 `[{actor, action, target, occurredAt}]`, newest first | 14.1, 16 |
+| `GET /api/admin/sales-report?from=2026-11-15&to=2026-12-14` | administrator | | 200 `{from, to, lines: [{resource, title, purchases, revenue}], totals}`, best-selling first; 400 for a bad period | 4.3, 14.1 |
+
 ### Learning
 
 What a student saved, bought, opened and completed (SRS 6.7), and what the home screen recommends (SRS 8.1).
