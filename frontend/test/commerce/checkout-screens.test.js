@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
+  bindPaymentCancelled, bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
 } from '../../src/commerce/ui/checkout-screens.js';
 import { el, fakeDocument, recordingNavigate } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
@@ -287,5 +287,22 @@ test('a payment that did not fail is shown on its own page', async () => {
     await ready;
 
     assert.deepEqual(visited, [page], status);
+  }
+});
+
+test('SRS 12.3: after cancelling, the page leads back to the item; without one, to the premium guides', () => {
+  const cases = [
+    [{ kind: 'premium-guides', id: 'g-1' }, 'Return to Guide Details', '/content/pages/premium-guide-details/PremiumGuideDetails.html?id=g-1'],
+    [{ kind: 'lessons', id: 'l-1' }, 'Return to Lesson Details', '/content/pages/lesson-details/LessonDetails.html?id=l-1'],
+    [{}, 'Browse Premium Guides', '/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html'],
+  ];
+  for (const [query, text, href] of cases) {
+    const back = el('a', { 'data-cancelled': 'back' });
+    const view = el('section', { 'data-view': 'cancelled' }, back);
+
+    bindPaymentCancelled(view, { ...query, document: fakeDocument(view) });
+
+    assert.equal(back.text, text);
+    assert.equal(back.getAttribute('href'), href);
   }
 });
