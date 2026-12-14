@@ -62,6 +62,26 @@ class LibraryApiTest extends ContentApiTest {
     }
 
     @Test
+    void aStudentRemovesWhatTheySaved() {
+        String lesson = published(lesson(unique("Mole concept"), "FREE"), "lessons");
+        String paper = published(paper(unique("UCE Chemistry 2023")), "question-papers");
+        save("lessons", lesson, studentToken);
+        save("question-papers", paper, studentToken);
+
+        assertEquals(204, http.delete(SAVED + "/lessons/" + lesson, studentToken).status());
+
+        assertEquals(List.of(paper), ids(http.get(SAVED, studentToken)));
+    }
+
+    @Test
+    void removingSomethingThatWasNotSavedChangesNothing() {
+        String lesson = published(lesson(unique("Titration"), "FREE"), "lessons");
+
+        assertEquals(204, http.delete(SAVED + "/lessons/" + lesson, studentToken).status());
+        assertEquals(List.of(), ids(http.get(SAVED, studentToken)));
+    }
+
+    @Test
     void theLibraryIsAStudentsOwn() {
         String lesson = published(lesson(unique("Optics"), "FREE"), "lessons");
 
@@ -69,5 +89,6 @@ class LibraryApiTest extends ContentApiTest {
         assertEquals(401, http.get(SAVED, null).status());
         assertEquals(403, save("lessons", lesson, adminToken));
         assertEquals(403, http.get(SAVED, adminToken).status());
+        assertEquals(403, http.delete(SAVED + "/lessons/" + lesson, adminToken).status());
     }
 }
