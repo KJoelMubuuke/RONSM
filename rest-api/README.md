@@ -162,6 +162,8 @@ The administrator's audit log and sales reports (SRS 4.3, 14.1, 16; A-41).
 | Endpoint | Who | Body | Answer | SRS |
 |---|---|---|---|---|
 | `GET /api/admin/audit-log` | administrator | | 200 `[{actor, action, target, occurredAt}]`, newest first | 14.1, 16 |
+| `GET /api/admin/settings` | administrator | | 200 `{premiumGuideReviewRequired, questionPapersFree}` | 14.1, A-42 |
+| `PUT /api/admin/settings` | administrator | `{premiumGuideReviewRequired}` | 204; audited | 14.1, A-42 |
 | `GET /api/admin/sales-report?from=2026-11-15&to=2026-12-14` | administrator | | 200 `{from, to, lines: [{resource, title, purchases, revenue}], totals}`, best-selling first; 400 for a bad period | 4.3, 14.1 |
 
 ### Learning
