@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createTransactions } from '../../src/commerce/application/transactions.js';
 import { fakeApi } from '../fakes.js';
-import { purchase } from './fixtures.js';
+import { guide, levels, purchase, subjects } from './fixtures.js';
 
 const amina = { id: 'u-1', contact: 'amina@school.ug', displayName: 'Amina' };
 
@@ -72,4 +72,20 @@ test('FR-046, FR-070, FR-072: the purchases are the completed payments, with whe
   const purchases = await createTransactions({ api }).purchases();
 
   assert.deepEqual(purchases.map(item => [item.id, item.access, item.active]), [['p-4', 'Removed (refunded)', false], ['p-2', 'Active', true]]);
+});
+
+test('FR-049: every premium guide, in any status, with its subject, class, current price and status', async () => {
+  const { api } = fakeApi({
+    priced: [{ resource: guide(), origin: 'ORIGINAL' }, { resource: guide({ id: 'g-2', title: 'Draft answers', price: null, status: 'DRAFT' }) },
+      { resource: guide({ id: 'g-3', title: 'Old answers', status: 'ARCHIVED' }) }],
+    levels, subjects,
+  });
+
+  const prices = await createTransactions({ api }).pricing();
+
+  assert.deepEqual(prices, [
+    { id: 'g-1', title: 'Worked answers', place: 'Mathematics • S4', price: 'UGX 15,000', status: 'PUBLISHED', statusLabel: 'Published', editable: true },
+    { id: 'g-2', title: 'Draft answers', place: 'Mathematics • S4', price: 'No price yet', status: 'DRAFT', statusLabel: 'Draft', editable: true },
+    { id: 'g-3', title: 'Old answers', place: 'Mathematics • S4', price: 'UGX 15,000', status: 'ARCHIVED', statusLabel: 'Archived', editable: false },
+  ]);
 });

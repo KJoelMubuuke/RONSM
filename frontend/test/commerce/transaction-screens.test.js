@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  bindPurchasesManagement, bindTransactionDetails, bindTransactionManagement,
+  bindPricingManagement, bindPurchasesManagement, bindTransactionDetails, bindTransactionManagement,
 } from '../../src/commerce/ui/transaction-screens.js';
 import { el, fakeDocument } from '../dom.js';
 import { apiError, fakeApi } from '../fakes.js';
@@ -169,4 +169,28 @@ test('before anything is bought, the purchases list says so', async () => {
   await bindPurchasesManagement(list, { transactions: fakeApi({ purchases: [] }).api, document: fakeDocument(list) });
 
   assert.equal(list.text, 'Nothing has been bought yet.');
+});
+
+test('FR-049: each guide shows its subject and class, price and status; one not archived leads to where its price is changed', async () => {
+  const prices = [
+    { id: 'g-1', title: 'Worked answers', place: 'Mathematics • S4', price: 'UGX 15,000', status: 'PUBLISHED', statusLabel: 'Published', editable: true },
+    { id: 'g-3', title: 'Old answers', place: 'Mathematics • S4', price: 'UGX 15,000', status: 'ARCHIVED', statusLabel: 'Archived', editable: false },
+  ];
+  const list = el('tbody', { 'data-list': 'prices' });
+  await bindPricingManagement(list, { transactions: fakeApi({ pricing: prices }).api, document: fakeDocument(list) });
+
+  const rows = list.querySelectorAll('tr');
+  assert.deepEqual(rows.map(row => row.querySelectorAll('td').map(cell => cell.text)), [
+    ['Worked answers', 'Mathematics • S4', 'UGX 15,000', 'Published'],
+    ['Old answers', 'Mathematics • S4', 'UGX 15,000', 'Archived'],
+  ]);
+  assert.equal(rows[0].querySelector('a').getAttribute('href'), '/content/pages/admin-edit-guide/EditPremiumGuide.html?kind=premium-guides&id=g-1');
+  assert.equal(rows[1].querySelector('a'), null, 'archived content is read-only');
+});
+
+test('without any premium guide, the price list says so', async () => {
+  const list = el('tbody', { 'data-list': 'prices' });
+  await bindPricingManagement(list, { transactions: fakeApi({ pricing: [] }).api, document: fakeDocument(list) });
+
+  assert.equal(list.text, 'No premium guide has been added yet.');
 });
