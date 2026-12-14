@@ -9,5 +9,8 @@ export function createPlatformApi(http) {
     salesReport: (from, to) => http.get(`/api/admin/sales-report?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
     users: () => http.get('/api/admin/users'),
     reviewQueue: () => http.get('/api/content/review-queue'),
+    /** A-42 */
+    settings: () => http.get('/api/admin/settings'),
+    changeSettings: change => http.put('/api/admin/settings', change),
   };
 }

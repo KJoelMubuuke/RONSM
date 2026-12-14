@@ -56,3 +56,26 @@ export async function bindOverview(view, { overview, document }) {
     ? summary.awaiting.slice(0, 5).map(title => element(document, 'p', 'p-gutter-sm rounded border border-outline-subtle font-title text-title-sm text-on-surface', title))
     : [element(document, 'p', 'font-body text-body-md text-text-muted', 'Nothing is waiting for review.')]));
 }
+
+/** A-42: each switch an administrator may change is saved as soon as it is flipped; fixed rules are shown, not offered. */
+export async function bindSettings(view, { settings, document }) {
+  const current = await settings.load();
+  const status = view.querySelector('[data-settings=status]');
+  const papers = view.querySelector('[name=questionPapersFree]');
+  if (papers) {
+    papers.checked = current.questionPapersFree;
+    papers.disabled = true;
+  }
+  const review = view.querySelector('[name=premiumGuideReviewRequired]');
+  review.checked = current.premiumGuideReviewRequired;
+  review.addEventListener('change', async () => {
+    write(status, 'Saving…');
+    try {
+      await settings.change({ premiumGuideReviewRequired: review.checked });
+      write(status, 'Saved.');
+    } catch (error) {
+      review.checked = !review.checked;
+      write(status, error.message);
+    }
+  });
+}

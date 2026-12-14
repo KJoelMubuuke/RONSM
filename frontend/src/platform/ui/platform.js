@@ -5,13 +5,14 @@ import { showMessage } from '../../shared/ui/forms.js';
 import { createPlatformApi } from '../infrastructure/platform-api.js';
 import { createAuditLog } from '../application/audit-log.js';
 import { createReports, createOverview } from '../application/reports.js';
-import { bindAuditLog, bindReports, bindOverview } from './platform-screens.js';
+import { bindAuditLog, bindReports, bindOverview, bindSettings } from './platform-screens.js';
 
 const api = createPlatformApi(http);
 const screens = {
   'audit-log': view => bindAuditLog(view, { auditLog: createAuditLog({ api }), document }),
   reports: view => bindReports(view, { reports: createReports({ api }), document }),
   overview: view => bindOverview(view, { overview: createOverview({ api }), document }),
+  settings: view => bindSettings(view, { settings: { load: api.settings, change: api.changeSettings }, document }),
 };
 
 for (const [name, bind] of Object.entries(screens)) {
