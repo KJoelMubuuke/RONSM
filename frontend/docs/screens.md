@@ -69,7 +69,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [StudentDashboard](../src/learning/pages/student-dashboard/StudentDashboard.html) | FR-057, FR-058, FR-060, FR-062, 8.1 | Design |
+| [StudentDashboard](../src/learning/pages/student-dashboard/StudentDashboard.html) | FR-005, FR-057 to FR-062, 8.1 | Live |
 | [VideoLessonPlayer](../src/learning/pages/video-lesson-player/VideoLessonPlayer.html) | FR-013, FR-014, FR-015, FR-016, FR-061, FR-048, 8.2 | Live: plays from the saved place, keeps it (pause, every 30 s, leaving), speed, completes at the end, favourite button, related materials on the topic; a premium lesson not bought offers Buy |
 | [FavouriteLessons](../src/learning/pages/favourite-lessons/FavouriteLessons.html) | FR-016, FR-014, FR-061, FR-063 | Live: the saved lessons with how far each got, leading to the player; the heart removes one |
 | [LearningProgress](../src/learning/pages/learning-progress/LearningProgress.html) | FR-059, FR-060, FR-061, FR-014, FR-063 | Live: lessons opened and completed, saved count, each lesson with how far it got (Resume, Watch, Watch Again) and the other resources opened |
