@@ -125,7 +125,7 @@ These tests start the real server:
 | FR-049 | Administrators set and update prices | `PublicationService.setPrice` | `onlyAdministratorsSetPrices`, `aLaterPriceChangeDoesNotChangeAStartedPurchase` | Done |
 | FR-050 | Record purchase date and transaction reference | `Purchase` | `aNewPurchaseIsInitiatedAndRecordsWhatWasBoughtAndWhen`, `recordingTheTransactionReferenceMakesThePaymentPending` | Done |
 | FR-051 | Administrators correct guides | `ContentAuthoringService.updateDetails` (audited `CORRECT`) | `administratorsCanCorrectAPublishedResource` | Done |
-| FR-052 | Students report guide errors | support `SupportService.submit` (GUIDE_ERROR) | `aStudentReportsAnErrorInAGuide`, `aGuideErrorMustNameThePremiumGuide` | Done |
+| FR-052 | Students report guide errors | support `SupportService.submit` (GUIDE_ERROR); `POST /api/support/requests`; Report an Error on Premium Guide Details, Help and Support, Feedback Management | `aStudentReportsAnErrorInAGuide`, `aGuideErrorMustNameThePremiumGuide` | Done |
 
 ## 6.6 Search and discovery
 
@@ -159,7 +159,7 @@ These tests start the real server:
 | FR-068 | Transaction history | `PurchaseService.history`, `TransactionAdminService.allTransactions` | `studentsSeeTheirOwnPurchasesNewestFirst`, `administratorsSeeEveryTransactionNewestFirst` | Done |
 | FR-069 | Failed, cancelled, pending transactions | `PaymentStatus` (A-21) | `aDeclinedPaymentIsRecordedAsFailedAndGrantsNothing`, `aPaymentTheProviderCancelledIsRecordedAsCancelled`, `aPendingPayment…` | Done |
 | FR-070 | No duplicate grants for one transaction | `EntitlementService.grantForPurchase` (idempotent); one purchase per transaction reference; in PostgreSQL a unique `transaction_reference` and entitlements keyed by purchase | `oneTransactionCannotPayForTwoPurchases`, `checkingACompletedPurchaseAgainGrantsAndConfirmsNothingTwice`, `grantingTwiceForTheSamePurchaseCreatesOnlyOneEntitlement`, `aTransactionReferencePaysForOnePurchaseOnly` | Done |
-| FR-071 | Report payment problems | `SupportService.submit` (PAYMENT_PROBLEM) | `aStudentReportsAPaymentProblem`, `aStuckPaymentIsReportedAndCorrectedByAnAdministrator` | Done |
+| FR-071 | Report payment problems | `SupportService.submit` (PAYMENT_PROBLEM); `POST /api/support/requests`; Help and Support, Support Requests | `aStudentReportsAPaymentProblem`, `aStuckPaymentIsReportedAndCorrectedByAnAdministrator`, `SupportApiTest`, `support.test.js` | Done |
 | FR-072 | Refunds or corrections | `TransactionAdminService.refund`; `PurchaseService.refreshStatus` by an administrator | `aRefundRemovesAccessAndIsAudited`, `anAdministratorCanRecheckAStudentsPaymentWithTheProvider` | Done |
 
 ## Other SRS sections covered
