@@ -20,6 +20,8 @@ import {
   bindMaterialDetails, bindPaperDetails, bindGuideDetails,
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
+import { bindSaveButton } from './save-button.js';
+import { createSaving } from '../application/saving.js';
 import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper, bindEditForm } from './authoring-screens.js';
 import {
   bindApprovalDetails, bindArchivedContent, bindManagement, bindPublishedContent, bindRequestChanges, bindReviewQueue,
@@ -33,6 +35,7 @@ const save = createFileSaver({ fetch: window.fetch.bind(window), document, URL: 
 const authoring = createAuthoring({
   api, sendFile: createFileSender({ fetch: window.fetch.bind(window) }), videoDuration: createVideoDuration({ document, URL: window.URL }),
 });
+const saving = createSaving({ api });
 const find = selector => document.querySelector(selector);
 const query = Object.fromEntries(new URLSearchParams(window.location.search));
 
@@ -99,6 +102,7 @@ async function start() {
     if (!view) continue;
     await bind(view, { catalogue, id: query.id, document });
     bindFileActions(view, { reading, kind, id: query.id, document, navigate, save });
+    await bindSaveButton(view, { saving, kind, id: query.id });
   }
 }
 
