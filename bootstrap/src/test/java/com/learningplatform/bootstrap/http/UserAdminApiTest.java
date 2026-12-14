@@ -102,7 +102,7 @@ class UserAdminApiTest extends ApiTest {
     }
 
     @Test
-    void anUnknownUserIsNotFound() {
+    void anUnknownUsersDetailsAreNotFound() {
         assertEquals(404, http.get("/api/admin/users/" + java.util.UUID.randomUUID(), adminToken).status());
     }
 }
