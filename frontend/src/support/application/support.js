@@ -10,6 +10,7 @@ export const CATEGORIES = Object.freeze([
   { value: 'GENERAL', name: 'General question' },
   { value: 'FEEDBACK', name: 'Feedback' },
 ]);
+const others = CATEGORIES.filter(category => category.value !== 'GUIDE_ERROR');
 const QUEUES = { support: ['PAYMENT_PROBLEM', 'GENERAL'], feedback: ['FEEDBACK', 'GUIDE_ERROR'] };
 const STATUSES = { OPEN: 'Open', RESOLVED: 'Resolved' };
 
@@ -36,7 +37,13 @@ export function createSupport({ api }) {
   };
 
   return {
-    submit: async ({ category, message }) => api.submit({ category, message: filled(message, 'your message') }),
+    /** FR-052: a guide error must name its guide, so it is offered only when the form was opened from one. */
+    categoriesFor: guideId => (guideId ? [...CATEGORIES.filter(category => category.value === 'GUIDE_ERROR'), ...others]
+      : others),
+    async submit({ category, message, guideId }) {
+      const request = { category, message: filled(message, 'your message') };
+      return api.submit(guideId ? { ...request, resourceKind: 'premium-guides', resourceId: guideId } : request);
+    },
     mine: async () => (await api.mine()).map(described),
     /** @param kind support or feedback. Each sender is read once and named by name, or contact. */
     async queue(kind) {
