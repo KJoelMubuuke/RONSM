@@ -2,7 +2,9 @@ package com.learningplatform.bootstrap.http;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
 import java.util.Map;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -51,6 +53,40 @@ class ContentAccessApiTest extends ContentApiTest {
         String guide = publishedGuide(null, null);
 
         assertEquals(404, http.get("/api/content/premium-guides/" + guide + "/preview", studentToken).status());
+    }
+
+    private Map<String, Object> captionedLesson(String title) {
+        Map<String, Object> body = new HashMap<>(lesson(unique(title), "FREE"));
+        body.put("transcriptKey", "transcripts/" + UUID.randomUUID() + ".vtt");
+        return body;
+    }
+
+    @Test
+    void aLessonsTranscriptHasASignedLink() { // FR-017, A-37
+        Map<String, Object> body = captionedLesson("Captioned lesson");
+        String id = published(body, "lessons");
+
+        Http.Reply reply = http.get("/api/content/lessons/" + id + "/transcript", studentToken);
+
+        assertEquals(200, reply.status(), String.valueOf(reply.body()));
+        assertEquals(body.get("transcriptKey"), reply.text("storageKey"));
+        assertTrue(reply.text("url").startsWith(STORAGE + body.get("transcriptKey") + "?"), reply.text("url"));
+    }
+
+    @Test
+    void aLessonWithoutATranscriptHasNone() { // FR-017
+        String id = published(lesson(unique("No captions"), "FREE"), "lessons");
+
+        assertEquals(404, http.get("/api/content/lessons/" + id + "/transcript", studentToken).status());
+    }
+
+    @Test
+    void aResourceSaysItsFileSizeAndWhetherALessonHasATranscript() { // SRS 13.3, FR-017
+        String paper = published(paper(unique("Sized paper")), "question-papers");
+        String lesson = published(captionedLesson("Captioned lesson"), "lessons");
+
+        assertEquals(120_000, ((Number) http.get("/api/content/question-papers/" + paper, studentToken).json().get("sizeBytes")).intValue());
+        assertEquals(true, http.get("/api/content/lessons/" + lesson, studentToken).json().get("transcriptAvailable"));
     }
 
     @Test
