@@ -38,11 +38,11 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [SubjectLessons](../src/content/pages/subject-lessons/SubjectLessons.html) | FR-010, FR-011 | Live |
 | [TopicLessons](../src/content/pages/topic-lessons/TopicLessons.html) | FR-011 | Live |
 | [LessonDetails](../src/content/pages/lesson-details/LessonDetails.html) | FR-010, FR-011, FR-012, FR-013, FR-016, FR-020 | Live: details, the video player (FR-013) and Save for Later (FR-016) |
-| [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017 | Design |
+| [LessonTranscript](../src/content/pages/lesson-transcript/LessonTranscript.html) | FR-017, A-37 | Live: the WebVTT lines with their times, the file, back to the player |
 | [MaterialsCatalogue](../src/content/pages/materials-catalogue/MaterialsCatalogue.html) | FR-021, FR-028, FR-029 | Live |
 | [MaterialsBySubject](../src/content/pages/materials-subject/MaterialsBySubject.html) | FR-021 | Live |
 | [MaterialDetails](../src/content/pages/material-details/MaterialDetails.html) | FR-022, FR-023, FR-024, FR-025, FR-029 | Live: details, opening in the page (FR-024) and download where allowed (FR-025). Save for Later (FR-026) |
-| [DownloadableMaterials](../src/content/pages/downloadable-materials/DownloadableMaterials.html) | FR-025, 13.1 | Design |
+| [DownloadableMaterials](../src/content/pages/downloadable-materials/DownloadableMaterials.html) | FR-025, 13.1, 13.3 | Live: downloadable materials with sizes, and Keep Offline |
 | [QuestionPapersLibrary](../src/content/pages/question-papers-library/QuestionPapersLibrary.html) | FR-030 to FR-033, FR-039, FR-040, 8.3 | Live |
 | [QuestionPapersBySubject](../src/content/pages/question-papers-subject/QuestionPapersBySubject.html) | FR-031, FR-032, FR-033 | Live |
 | [QuestionPaperDetails](../src/content/pages/question-paper-details/QuestionPaperDetails.html) | FR-034, FR-035, FR-036, FR-039 | Live: details, guides, opening in the page (FR-034) and download where allowed (FR-035) |
