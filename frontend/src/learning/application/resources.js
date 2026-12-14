@@ -5,6 +5,16 @@ import { minutes, money } from '../../shared/format.js';
 /** The address part of each kind, as the API and the details pages use it. */
 export const KINDS = { LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides' };
 export const NOUNS = { LESSON: 'Lesson', ACADEMIC_MATERIAL: 'Material', QUESTION_PAPER: 'Question Paper', PREMIUM_GUIDE: 'Guide' };
+const MATERIAL_TYPES = { NOTES: 'Notes', SUMMARY: 'Summary', FORMULA_SHEET: 'Formula sheet', DIAGRAM: 'Diagram', REVISION_AID: 'Revision aid' };
+const EXAMINATION_TYPES = { PAST_PAPER: 'Past paper', PRACTICE_PAPER: 'Practice paper' };
+
+/** The one line a list shows under a title: a lesson's length, a paper's type and year, a material's kind. */
+function detailOf({ type, duration, examination, year, materialType }) {
+  if (type === 'LESSON') return duration;
+  if (type === 'QUESTION_PAPER') return [examination, year].filter(Boolean).join(' • ');
+  if (type === 'ACADEMIC_MATERIAL') return materialType;
+  return '';
+}
 
 /** @returns describe(resource): what a card or a list line shows of any resource */
 export function createDescriber({ api }) {
@@ -24,7 +34,7 @@ export function createDescriber({ api }) {
     const name = (list, id, field = 'name') => list.find(item => item.id === id)?.[field] ?? '';
     const subject = name(allSubjects, resource.subjectId);
     const level = name(allLevels, resource.educationLevelId, 'code');
-    return {
+    const described = {
       type: resource.type,
       kind: KINDS[resource.type],
       id: resource.id,
@@ -42,7 +52,11 @@ export function createDescriber({ api }) {
       downloadable: Boolean(resource.downloadable),
       status: resource.status,
       questionPaperId: resource.questionPaperId ?? null,
+      examination: EXAMINATION_TYPES[resource.examinationType] ?? '',
+      year: resource.year ?? null,
+      materialType: MATERIAL_TYPES[resource.materialType] ?? '',
     };
+    return { ...described, detail: detailOf(described) };
   };
 }
 

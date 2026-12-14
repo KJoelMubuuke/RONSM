@@ -14,7 +14,7 @@ export const lesson = (changes = {}) => ({
 });
 
 export const paper = (changes = {}) => ({
-  type: 'QUESTION_PAPER', id: 'pap-1', title: 'UCE Mathematics Paper 1 (2023)', status: 'PUBLISHED',
+  type: 'QUESTION_PAPER', id: 'pap-1', title: 'UCE Mathematics Paper 1 (2023)', status: 'PUBLISHED', examinationType: 'PAST_PAPER',
   educationLevelId: 'l-4', subjectId: 's-1', topicId: null, accessLevel: 'FREE', price: null, year: 2023,
   downloadable: true, ...changes,
 });
