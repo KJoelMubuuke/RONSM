@@ -127,3 +127,33 @@ export async function bindPaymentProcessing(view, { checkout, purchase, document
   }
   view.querySelector('[data-action=check]')?.addEventListener('click', answer(() => checkout.check(receipt.id)));
 }
+
+/** Where a payment is shown while it is pending or once it has ended; null once it is refunded. */
+const pageOf = receipt => (receipt.status === 'PENDING' ? address(PAGES.processing, { purchase: receipt.id }) : outcomePage(receipt));
+
+/** Loads the purchase of a page about one payment; a missing one says so, and one with another status goes to its page. */
+async function paymentFor(view, { checkout, purchase, document, navigate }, status) {
+  const receipt = purchase ? await found(() => checkout.receipt(purchase)) : null;
+  if (!receipt) {
+    say(view, document, notAvailable('payment'));
+    return null;
+  }
+  if (receipt.status === status) return receipt;
+  const page = pageOf(receipt);
+  if (page) navigate(page);
+  else say(view, document, `This payment for “${receipt.title}” was refunded.`);
+  return null;
+}
+
+/** Payment Successful (FR-046, FR-067, SRS 12.1): what was bought, the amount and the reference, and the way to it. */
+export async function bindPaymentSuccessful(view, context) {
+  const receipt = await paymentFor(view, context, 'COMPLETED');
+  if (!receipt) return;
+  const slot = slots(view, context.document, 'receipt');
+  write(slot('noun'), `${receipt.noun}:`);
+  write(slot('title'), receipt.title);
+  write(slot('amount'), receipt.amount);
+  write(slot('reference'), receipt.reference);
+  write(slot('open'), `Open ${receipt.noun}`);
+  link(slot('open'), detailsOf(receipt.kind, receipt.resourceId));
+}
