@@ -65,6 +65,31 @@ class ContentAccessServiceTest {
         assertEquals(lesson, access.open(fx.student, lesson).resource());
     }
 
+    /** FR-017: a lesson's transcript is given wherever the lesson itself may be opened. */
+    @Test
+    void aLessonsTranscriptIsGivenToWhoeverMayOpenIt() {
+        ResourceRef lesson = fx.publishedLessonWithTranscript("Ohm's law", AccessLevel.FREE);
+
+        assertTrue(access.transcript(fx.student, lesson).orElseThrow().key().endsWith(".vtt"));
+    }
+
+    /** FR-017, FR-048: a premium lesson's transcript needs the purchase, as the lesson does. */
+    @Test
+    void aPremiumLessonsTranscriptNeedsAnEntitlement() {
+        ResourceRef lesson = fx.publishedLessonWithTranscript("Circuits masterclass", AccessLevel.PREMIUM);
+
+        assertThrows(AccessDeniedException.class, () -> access.transcript(fx.student, lesson));
+        fx.entitle(fx.student, lesson);
+        assertTrue(access.transcript(fx.student, lesson).isPresent());
+    }
+
+    @Test
+    void aLessonWithoutATranscriptHasNone() {
+        ResourceRef lesson = fx.publishedFreeLesson("Ohm's law");
+
+        assertTrue(access.transcript(fx.student, lesson).isEmpty());
+    }
+
     /** FR-047 + assumption A-18: previously purchased resources stay available after they are archived. */
     @Test
     void purchasedContentStaysAvailableAfterArchiving() {
