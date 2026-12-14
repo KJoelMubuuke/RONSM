@@ -22,3 +22,41 @@ test('FR-068, SRS 14.1: every transaction, with the student who made it, newest 
     ['p-3', 'A deleted account', '', 'Initiated'],
   ]);
 });
+
+test('FR-050, FR-072: one transaction, with what the platform knows of its payment', async () => {
+  const reconciliations = {
+    INITIATED: 'Not paid yet: the provider has given no reference.',
+    PENDING: 'Waiting for the provider to confirm the payment.',
+    COMPLETED: 'Verified by the server with the provider; access was granted.',
+    FAILED: 'Not confirmed by the provider, or paid a different amount: nothing was granted.',
+    CANCELLED: 'Cancelled before payment: nothing was granted.',
+    REFUNDED: 'Refunded: the access it paid for was removed.',
+  };
+  for (const [status, reconciliation] of Object.entries(reconciliations)) {
+    const { api, calls } = fakeApi({ transaction: purchase({ status, buyer: amina }) });
+
+    const transaction = await createTransactions({ api }).one('p-1');
+
+    assert.deepEqual(calls, [['transaction', 'p-1']]);
+    assert.equal(transaction.reconciliation, reconciliation, status);
+    assert.equal(transaction.student, 'Amina (amina@school.ug)');
+  }
+});
+
+test('FR-072, A-26: a refund made with the provider is recorded, and the transaction is read again', async () => {
+  const { api, calls } = fakeApi({ refund: null, transaction: purchase({ status: 'REFUNDED', buyer: amina }) });
+
+  const refunded = await createTransactions({ api }).refund({ id: 'p-1' });
+
+  assert.deepEqual(calls, [['refund', 'p-1'], ['transaction', 'p-1']]);
+  assert.equal(refunded.status, 'REFUNDED');
+});
+
+test('FR-072, SRS 12.2 step 14: an administrator asks the provider again about a pending payment', async () => {
+  const { api, calls } = fakeApi({ check: null, transaction: purchase({ status: 'COMPLETED', buyer: amina }) });
+
+  const checked = await createTransactions({ api }).check({ id: 'p-1' });
+
+  assert.deepEqual(calls, [['check', 'p-1'], ['transaction', 'p-1']]);
+  assert.equal(checked.status, 'COMPLETED');
+});
