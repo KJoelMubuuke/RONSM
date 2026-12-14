@@ -5,7 +5,7 @@ import { http } from '../../shared/ui/browser.js';
 import { showMessage } from '../../shared/ui/forms.js';
 import { createLearningApi } from '../infrastructure/learning-api.js';
 import { createLibrary } from '../application/library.js';
-import { bindFavouriteLessons } from './library-screens.js';
+import { bindFavouriteLessons, bindMyLibrary } from './library-screens.js';
 
 const api = createLearningApi(http);
 const library = createLibrary({ api });
@@ -14,6 +14,8 @@ const find = selector => document.querySelector(selector);
 async function start() {
   const favourites = find('[data-view=favourites]');
   if (favourites) await bindFavouriteLessons(favourites, { library, document });
+  const shelves = find('[data-view=library]');
+  if (shelves) await bindMyLibrary(shelves, { library, document });
 }
 
 start().catch(error => {
