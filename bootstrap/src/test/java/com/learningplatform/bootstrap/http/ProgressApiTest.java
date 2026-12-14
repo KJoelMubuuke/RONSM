@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * What a student opened and how far they got, over HTTP (SRS 6.7): the viewing history (FR-059, FR-060) and where
- * a lesson resumes (FR-014). Opening a resource through Content records it (ResourceAccessed). Every test signs in a
- * new student, so their history holds only what the test opened.
+ * What a student opened and how far they got, over HTTP (SRS 6.7): the viewing history (FR-059, FR-060), where a
+ * lesson resumes (FR-014) and which lessons are completed (FR-061). Opening a resource through Content records it
+ * (ResourceAccessed). Every test signs in a new student, so their history holds only what the test opened.
  */
 class ProgressApiTest extends ContentApiTest {
 
@@ -128,6 +128,47 @@ class ProgressApiTest extends ContentApiTest {
         assertEquals(404, savePosition(paper, 60, studentToken));
     }
 
+    int complete(String lesson, String token) {
+        return http.post(lessonPath(lesson) + "/complete", null, token).status();
+    }
+
+    @Test
+    void aStudentCompletesALessonAndTheHistoryShowsIt() { // FR-061
+        String lesson = published(lesson(unique("Differentiation"), "FREE"), "lessons");
+        open("lessons", lesson);
+
+        assertEquals(204, complete(lesson, studentToken));
+
+        Http.Reply progress = http.get(lessonPath(lesson) + "/progress", studentToken);
+        assertEquals(true, progress.json().get("completed"));
+        assertNotNull(progress.json().get("completedAt"));
+        assertEquals(true, http.get(HISTORY, studentToken).list().getFirst().get("completed"));
+    }
+
+    @Test
+    void aCompletedLessonStaysCompletedFromItsFirstCompletion() { // A-31
+        String lesson = published(lesson(unique("Integration"), "FREE"), "lessons");
+        open("lessons", lesson);
+        complete(lesson, studentToken);
+        Object first = http.get(lessonPath(lesson) + "/progress", studentToken).json().get("completedAt");
+
+        assertEquals(204, savePosition(lesson, 120, studentToken));
+        assertEquals(204, complete(lesson, studentToken));
+
+        Http.Reply progress = http.get(lessonPath(lesson) + "/progress", studentToken);
+        assertEquals(true, progress.json().get("completed"));
+        assertEquals(first, progress.json().get("completedAt"));
+        assertEquals(120, ((Number) progress.json().get("positionSeconds")).intValue());
+    }
+
+    @Test
+    void onlyAnOpenedLessonCanBeCompleted() { // A-28
+        String lesson = published(lesson(unique("Probability"), "FREE"), "lessons");
+
+        assertEquals(409, complete(lesson, studentToken));
+        assertEquals(404, complete("5b0c9a2e-0000-4000-8000-000000000000", studentToken));
+    }
+
     @Test
     void historyAndProgressAreAStudentsOwn() {
         assertEquals(401, http.get(HISTORY, null).status());
@@ -136,5 +177,6 @@ class ProgressApiTest extends ContentApiTest {
         assertEquals(401, savePosition(lesson, 60, null));
         assertEquals(403, savePosition(lesson, 60, adminToken));
         assertEquals(403, http.get(lessonPath(lesson) + "/progress", adminToken).status());
+        assertEquals(403, complete(lesson, adminToken));
     }
 }
