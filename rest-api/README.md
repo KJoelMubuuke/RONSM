@@ -60,6 +60,7 @@ Every content route needs a signed-in user (assumption A-35). A resource lives a
 | `GET /api/content/question-papers/{id}/guides` | signed in | | 200, the published guides for the paper | FR-039 |
 | `POST /api/content/{kind}/{id}/open` | signed in | | 200 delivery; 403 for premium without a purchase | FR-013, FR-024, FR-034, FR-048 |
 | `POST /api/content/{kind}/{id}/download` | signed in | | 200 delivery; 403 for lessons (streamed only) | FR-025, FR-035, SRS 13 |
+| `GET /api/content/lessons/{id}/transcript` | signed in | | 200 `{storageKey, url}`; 404 when the lesson has none; 403 premium not bought | FR-017, A-37 |
 | `GET /api/content/premium-guides/{id}/preview` | signed in | | 200 `{storageKey}`; 404 when there is none | FR-043 |
 | `POST /api/content/lessons` | creator, administrator | `{details, accessLevel, videoKey, durationSeconds, transcriptKey?}` | 201 resource (a draft) and `Location` | FR-018, FR-017 |
 | `POST /api/content/materials` | creator, administrator | `{details, accessLevel, materialType, file}` | 201 | FR-021 to FR-023, FR-027 |
@@ -88,7 +89,8 @@ The JSON shapes in these requests and answers:
   signed URL once file storage is built.
 - **A resource**: `{type, id, title, description, status, educationLevelId, subjectId, topicId, accessLevel, price,
   source, publishedAt, updatedAt, featured, downloadable, durationSeconds, materialType, examinationType, year,
-  questionPaperId, previewAvailable}`. A field that does not apply to the kind is `null`.
+  questionPaperId, previewAvailable, sizeBytes, transcriptAvailable}`. `sizeBytes` is a document's file size
+  (SRS 13.3). A field that does not apply to the kind is `null`.
 - **A delivery**: `{type, id, storageKey, downloadAllowed}`.
 - **A step the status does not allow**: 409. For example, publishing a draft, or publishing before the rights are
   confirmed.
