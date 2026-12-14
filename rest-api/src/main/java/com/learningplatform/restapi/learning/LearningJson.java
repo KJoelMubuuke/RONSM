@@ -8,12 +8,24 @@ import com.learningplatform.sharedkernel.ResourceRef;
 
 import java.time.Duration;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 
 /** Learning as JSON. Times are ISO-8601 UTC text and viewing positions are whole seconds. */
 final class LearningJson {
 
     private LearningJson() {
+    }
+
+    /** FR-062: the five most recently opened resources (A-30), the saved ones and the purchased ones. */
+    public record Dashboard(List<Recent> recent, List<ContentJson.Resource> saved, List<ContentJson.Resource> purchased) {
+
+        static Dashboard of(com.learningplatform.learning.application.Dashboard dashboard, ContentQueryService catalog) {
+            return new Dashboard(
+                    dashboard.recent().stream().flatMap(item -> Recent.of(item, catalog).stream()).toList(),
+                    dashboard.saved().stream().map(ContentJson.Resource::from).toList(),
+                    dashboard.purchased().stream().map(ContentJson.Resource::from).toList());
+        }
     }
 
     /** FR-014, FR-061: where the student stopped in a lesson and whether they completed it. */
