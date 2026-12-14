@@ -4,6 +4,9 @@ import com.learningplatform.accounts.application.AuthenticationService;
 import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.port.PasswordHasher;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
+import com.learningplatform.commerce.application.PurchaseService;
+import com.learningplatform.commerce.application.TransactionAdminService;
+import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
 import com.learningplatform.content.application.ContentAccessService;
 import com.learningplatform.content.application.ContentAuthoringService;
 import com.learningplatform.content.application.ContentQueryService;
@@ -13,6 +16,7 @@ import com.learningplatform.content.infrastructure.S3FileStorage;
 import com.learningplatform.content.infrastructure.UnconfiguredFileStorage;
 import com.learningplatform.content.application.PublicationService;
 import com.learningplatform.curriculum.application.CurriculumService;
+import com.learningplatform.restapi.commerce.PaymentOptions;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
@@ -82,6 +86,31 @@ class PlatformConfiguration {
     @Bean
     ContentQueryService contentQueryService(Platform platform) {
         return platform.catalog();
+    }
+
+    @Bean
+    PurchaseService purchaseService(Platform platform) {
+        return platform.purchases();
+    }
+
+    @Bean
+    TransactionAdminService transactionAdminService(Platform platform) {
+        return platform.transactions();
+    }
+
+    /** The test provider's payments (A-38); see {@link TestPaymentProvider}. */
+    @Bean
+    FakePaymentGateway testPayments(Platform platform) {
+        return platform.paymentGateway();
+    }
+
+    /**
+     * FR-065, A-38: PLATFORM_PAYMENTS_MODE=test offers mobile money through the test provider; unset, nothing can be
+     * paid until a real provider is chosen (SRS 20 item 57). Any other value stops the start-up.
+     */
+    @Bean
+    PaymentOptions paymentOptions(Environment environment) {
+        return PaymentOptions.forMode(environment.getProperty("platform.payments.mode", ""));
     }
 
     /**
