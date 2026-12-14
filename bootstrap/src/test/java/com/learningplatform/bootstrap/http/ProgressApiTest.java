@@ -10,9 +10,9 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * What a student opened and how far they got, over HTTP (SRS 6.7): the viewing history (FR-059, FR-060). Opening a
- * resource through Content records it (ResourceAccessed). Every test signs in a new student, so their history holds
- * only what the test opened.
+ * What a student opened and how far they got, over HTTP (SRS 6.7): the viewing history (FR-059, FR-060) and where
+ * a lesson resumes (FR-014). Opening a resource through Content records it (ResourceAccessed). Every test signs in a
+ * new student, so their history holds only what the test opened.
  */
 class ProgressApiTest extends ContentApiTest {
 
@@ -66,9 +66,75 @@ class ProgressApiTest extends ContentApiTest {
         assertEquals(List.of(), resourceIds(http.get(HISTORY, studentToken)));
     }
 
+    String lessonPath(String lesson) {
+        return "/api/learning/lessons/" + lesson;
+    }
+
+    int savePosition(String lesson, Object seconds, String token) {
+        return http.put(lessonPath(lesson) + "/position", Map.of("positionSeconds", seconds), token).status();
+    }
+
     @Test
-    void theHistoryIsAStudentsOwn() {
+    void aStudentResumesALessonWhereTheyStopped() { // FR-014
+        String lesson = published(lesson(unique("Simultaneous equations"), "FREE"), "lessons");
+        open("lessons", lesson);
+
+        assertEquals(204, savePosition(lesson, 860, studentToken));
+
+        Http.Reply progress = http.get(lessonPath(lesson) + "/progress", studentToken);
+        assertEquals(200, progress.status(), String.valueOf(progress.body()));
+        assertEquals(lesson, progress.text("lessonId"));
+        assertEquals(860, ((Number) progress.json().get("positionSeconds")).intValue());
+        assertEquals(false, progress.json().get("completed"));
+        assertNull(progress.json().get("completedAt"));
+        assertEquals(860, ((Number) http.get(HISTORY, studentToken).list().getFirst().get("resumeAtSeconds")).intValue());
+    }
+
+    @Test
+    void anOpenedLessonWithNothingSavedStartsAtTheBeginning() { // FR-014
+        String lesson = published(lesson(unique("Indices"), "FREE"), "lessons");
+        open("lessons", lesson);
+
+        Http.Reply progress = http.get(lessonPath(lesson) + "/progress", studentToken);
+
+        assertEquals(200, progress.status(), String.valueOf(progress.body()));
+        assertEquals(0, ((Number) progress.json().get("positionSeconds")).intValue());
+        assertEquals(false, progress.json().get("completed"));
+    }
+
+    @Test
+    void aPositionIsKeptOnlyForALessonTheStudentOpened() { // A-28
+        String lesson = published(lesson(unique("Logarithms"), "FREE"), "lessons");
+
+        assertEquals(409, savePosition(lesson, 60, studentToken));
+    }
+
+    @Test
+    void aPositionMustBeWithinTheLesson() { // FR-014
+        String lesson = published(lesson(unique("Matrices"), "FREE"), "lessons");
+        open("lessons", lesson);
+
+        assertEquals(400, savePosition(lesson, 2521, studentToken));
+        assertEquals(400, savePosition(lesson, -1, studentToken));
+        assertEquals(400, http.put(lessonPath(lesson) + "/position", Map.of(), studentToken).status());
+        assertEquals(204, savePosition(lesson, 2520, studentToken));
+    }
+
+    @Test
+    void anUnknownLessonIsNotFound() {
+        String paper = published(paper(unique("UCE Physics 2021")), "question-papers");
+
+        assertEquals(404, savePosition("5b0c9a2e-0000-4000-8000-000000000000", 60, studentToken));
+        assertEquals(404, savePosition(paper, 60, studentToken));
+    }
+
+    @Test
+    void historyAndProgressAreAStudentsOwn() {
         assertEquals(401, http.get(HISTORY, null).status());
         assertEquals(403, http.get(HISTORY, adminToken).status());
+        String lesson = published(lesson(unique("Statistics"), "FREE"), "lessons");
+        assertEquals(401, savePosition(lesson, 60, null));
+        assertEquals(403, savePosition(lesson, 60, adminToken));
+        assertEquals(403, http.get(lessonPath(lesson) + "/progress", adminToken).status());
     }
 }
