@@ -72,7 +72,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [StudentDashboard](../src/learning/pages/student-dashboard/StudentDashboard.html) | FR-057, FR-058, FR-060, FR-062, 8.1 | Design |
 | [VideoLessonPlayer](../src/learning/pages/video-lesson-player/VideoLessonPlayer.html) | FR-013, FR-014, FR-015 | Design |
 | [FavouriteLessons](../src/learning/pages/favourite-lessons/FavouriteLessons.html) | FR-016, FR-014, FR-061, FR-063 | Live: the saved lessons with how far each got, leading to the player; the heart removes one |
-| [LearningProgress](../src/learning/pages/learning-progress/LearningProgress.html) | FR-059, FR-061 | Design |
+| [LearningProgress](../src/learning/pages/learning-progress/LearningProgress.html) | FR-059, FR-060, FR-061, FR-014, FR-063 | Live: lessons opened and completed, saved count, each lesson with how far it got (Resume, Watch, Watch Again) and the other resources opened |
 | [MyLibrary](../src/learning/pages/my-library/MyLibrary.html) | FR-046, FR-047, FR-063, FR-026, 13.2 | Live: purchases (each guide with its paper, Open and Offline Copy) and saved materials (Open, Remove), counted in the tabs |
 | [MyDownloads](../src/learning/pages/my-downloads/MyDownloads.html) | 7.6, 13.3 | Design |
 | [DownloadDetails](../src/learning/pages/download-details/DownloadDetails.html) | 7.6, 13.1, 13.2 | Design |
