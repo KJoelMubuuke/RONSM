@@ -3,7 +3,7 @@
 // for review.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper } from '../../src/content/ui/authoring-screens.js';
+import { bindAddGuide, bindAddLesson, bindAddMaterial, bindAddPaper, bindEditForm } from '../../src/content/ui/authoring-screens.js';
 import { el, fakeDocument } from '../dom.js';
 import { apiError } from '../fakes.js';
 
@@ -187,4 +187,132 @@ test('when answers arrive out of order, the list shows the answer to the latest 
   await Promise.all([byClass, bySubject]);
 
   assert.deepEqual(options(field('questionPaperId')), ['No linked paper', 'Physics Paper 1 (2024)']);
+});
+
+// ---- Editing (FR-049, FR-051, SRS 14.2, 16.2) ----
+
+const storedLesson = (changes = {}) => ({
+  kind: 'lessons', id: 'l-1', type: 'LESSON', title: 'Refraction', status: 'PUBLISHED', statusLabel: 'Published', paper: null,
+  fields: { title: 'Refraction', description: 'Light bends', educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', origin: 'TEACHER_CREATED', attribution: 'RONSM teachers', price: '' },
+  ...changes,
+});
+const storedGuide = (changes = {}) => storedLesson({
+  kind: 'premium-guides', id: 'g-1', type: 'PREMIUM_GUIDE', title: 'Paper 1 guide', paper: 'Physics Paper 1 (2024)',
+  fields: { ...storedLesson().fields, title: 'Paper 1 guide', topicId: '', price: '15000' }, ...changes,
+});
+
+/** An edit page; review.item answers with each of 'items' in turn, then keeps the last. */
+function editScreen(items, { save = async (item, fields) => ({ title: fields.title.trim(), submitted: fields.then === 'submit' }), guide = false } = {}) {
+  const saved = [];
+  const answers = [...items];
+  const review = {
+    item: async () => {
+      const next = answers.length > 1 ? answers.shift() : answers[0];
+      if (next instanceof Error) throw next;
+      return next;
+    },
+  };
+  const authoring = { saveEdits: async (item, fields) => { saved.push([item, fields]); return save(item, fields); } };
+  const select = name => el('select', { name });
+  const input = name => el('input', { name });
+  const form = el('form', { 'data-form': 'edit' },
+    input('title'), el('textarea', { name: 'description' }), select('educationLevelId'), select('subjectId'), select('topicId'),
+    ...(guide ? [input('price')] : []), select('origin'), input('attribution'),
+    el('div', { 'data-part': 'then' }, select('then')), el('button', { type: 'submit' }));
+  const view = el('div', {}, el('span', { 'data-edit': 'title' }), el('span', { 'data-edit': 'status' }), el('span', { 'data-edit': 'paper' }), el('p', { 'data-edit': 'note', hidden: '' }), form);
+  const document = fakeDocument(view);
+  const ready = bindEditForm(view, { review, authoring, catalogue, kind: guide ? 'premium-guides' : 'lessons', id: guide ? 'g-1' : 'l-1', document });
+  return {
+    view, form, ready, saved,
+    field: name => form.querySelector(`[name=${name}]`),
+    shown: name => view.querySelector(`[data-edit=${name}]`),
+    part: name => view.querySelector(`[data-part=${name}]`),
+    alert: () => form.querySelector('[role=alert]'),
+  };
+}
+
+test('FR-051: the form starts from the item as stored: its details, class, subject, topic, origin and attribution', async () => {
+  const { ready, field, shown } = editScreen([storedLesson()]);
+  await ready;
+
+  const values = ['title', 'description', 'educationLevelId', 'subjectId', 'topicId', 'origin', 'attribution'].map(name => field(name).value);
+  assert.deepEqual(values, ['Refraction', 'Light bends', 'l-4', 's-2', 't-2', 'TEACHER_CREATED', 'RONSM teachers']);
+  assert.deepEqual(options(field('topicId')), ['Choose a topic', 'Light'], 'a lesson needs a topic');
+  assert.equal(shown('title').text, 'Refraction');
+  assert.equal(shown('status').text, 'Published');
+});
+
+test('FR-039, FR-049: a guide shows the paper it solves, and its price to change', async () => {
+  const { ready, field, shown } = editScreen([storedGuide()], { guide: true });
+  await ready;
+
+  assert.equal(field('price').value, '15000');
+  assert.equal(shown('paper').text, 'Physics Paper 1 (2024)');
+  assert.equal(options(field('topicId'))[0], 'No topic');
+});
+
+test('SRS 14.2: only a draft offers to be submitted for review after saving', async () => {
+  const published = editScreen([storedLesson()]);
+  await published.ready;
+  assert.equal(published.part('then').hidden, true);
+  assert.equal(published.field('then').disabled, true);
+
+  const draft = editScreen([storedLesson({ status: 'DRAFT', statusLabel: 'Draft' })]);
+  await draft.ready;
+  assert.equal(draft.part('then').hidden, false);
+  assert.equal(draft.field('then').disabled, false);
+});
+
+test('archived content is read-only', async () => {
+  const { ready, form, shown } = editScreen([storedLesson({ status: 'ARCHIVED', statusLabel: 'Archived' })]);
+  await ready;
+
+  assert.equal(form.hidden, true);
+  assert.equal(shown('note').hidden, false);
+  assert.equal(shown('note').text, 'Archived content is read-only.');
+});
+
+test('FR-051: saving sends the fields, then shows the item as it now is', async () => {
+  const { ready, form, field, saved, shown, alert } = editScreen([storedLesson(), storedLesson({ title: 'Refraction of light' })]);
+  await ready;
+  field('title').value = 'Refraction of light';
+
+  await form.fire('submit');
+
+  assert.equal(saved[0][0].id, 'l-1');
+  assert.equal(saved[0][1].title, 'Refraction of light');
+  assert.equal(saved[0][1].topicId, 't-2');
+  assert.equal(alert().text, '“Refraction of light” was saved.');
+  assert.equal(shown('title').text, 'Refraction of light');
+});
+
+test('SRS 14.2: a draft saved and submitted for review says so, and offers no second submission', async () => {
+  const { ready, form, field, part, shown, alert } = editScreen([storedLesson({ status: 'DRAFT', statusLabel: 'Draft' }), storedLesson({ status: 'SUBMITTED_FOR_REVIEW', statusLabel: 'Submitted for review' })]);
+  await ready;
+  field('then').value = 'submit';
+
+  await form.fire('submit');
+
+  assert.equal(alert().text, '“Refraction” was saved and submitted for review.');
+  assert.equal(shown('status').text, 'Submitted for review');
+  assert.equal(part('then').hidden, true);
+});
+
+test('a refusal is shown in the form', async () => {
+  const { ready, form, alert } = editScreen([storedLesson()], { save: async () => { throw apiError(409, 'Cannot edit: archived resources are read-only'); } });
+  await ready;
+
+  await form.fire('submit');
+
+  assert.equal(alert().text, 'Cannot edit: archived resources are read-only');
+});
+
+test('an unknown item is not available, and a refusal to read it is shown', async () => {
+  const unknown = editScreen([apiError(404, 'No resource')]);
+  await unknown.ready;
+  assert.ok(unknown.view.text.startsWith('This item is not available'), unknown.view.text);
+
+  const refused = editScreen([apiError(403, 'Only administrators manage content')]);
+  await refused.ready;
+  assert.equal(refused.view.text, 'Only administrators manage content');
 });
