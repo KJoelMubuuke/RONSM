@@ -54,6 +54,15 @@ class ContentAccessController {
                 .orElseThrow(() -> new NotFoundException("No preview for " + guide));
     }
 
+    /** FR-017, A-37: a lesson's WebVTT transcript, for whoever may open the lesson; 404 when it has none. */
+    @GetMapping("/lessons/{id}/transcript")
+    ContentJson.Preview transcript(Actor actor, @PathVariable String id) {
+        ResourceRef lesson = ResourcePaths.ref("lessons", id);
+        return access.transcript(actor, lesson)
+                .map(location -> new ContentJson.Preview(location.key(), files.viewingLink(location).toString()))
+                .orElseThrow(() -> new NotFoundException("No transcript for " + lesson));
+    }
+
     private static ContentJson.Delivery json(ContentDelivery delivery, String url) {
         return new ContentJson.Delivery(delivery.resource().type().name(), delivery.resource().id().toString(),
                 delivery.location().key(), delivery.downloadAllowed(), url);
