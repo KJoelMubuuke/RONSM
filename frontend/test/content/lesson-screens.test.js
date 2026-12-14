@@ -136,7 +136,8 @@ function lessonScreen(catalogue, id = 'a') {
   const slot = name => el('span', { 'data-lesson': name });
   const breadcrumb = el('nav', {}, el('a', {}, 'Lessons'), slot('crumb'));
   const view = el('div', { 'data-view': 'lesson' }, el('a', { 'data-lesson': 'meta' }), slot('access'), slot('duration'),
-    el('h1', { 'data-lesson': 'title' }), el('a', { 'data-lesson': 'topic' }), el('p', { 'data-lesson': 'description' }), slot('price'));
+    el('h1', { 'data-lesson': 'title' }), el('a', { 'data-lesson': 'topic' }), el('p', { 'data-lesson': 'description' }), slot('price'),
+    el('span', { 'data-part': 'buy', hidden: '' }, el('a', { 'data-lesson': 'buy' })));
   const document = fakeDocument(breadcrumb, view);
   const ready = bindLessonDetails(view, { catalogue, id, document });
   const shown = name => document.querySelector(`[data-lesson=${name}]`);
@@ -167,6 +168,16 @@ test('FR-020: a premium lesson page shows the price', async () => {
   assert.equal(shown('access').text, 'PREMIUM');
   assert.equal(shown('price').text, 'Price: UGX 10,000');
   assert.equal(shown('price').hidden, false);
+});
+
+test('FR-044, SRS 12.1: a premium lesson page leads to buying it; a free one does not', async () => {
+  const premium = lessonScreen(fakeCatalogue({ lesson: card('a', { access: 'PREMIUM', price: 'UGX 10,000' }) }).catalogue);
+  const free = lessonScreen(fakeCatalogue({ lesson: card('a') }).catalogue);
+  await Promise.all([premium.ready, free.ready]);
+
+  assert.equal(premium.view.querySelector('[data-part=buy]').hidden, false);
+  assert.equal(premium.shown('buy').getAttribute('href'), '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html?kind=lessons&id=a');
+  assert.ok(free.view.querySelector('[data-part=buy]').hidden);
 });
 
 test('a lesson that cannot be found says so, instead of an empty page', async () => {

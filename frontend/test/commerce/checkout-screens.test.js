@@ -1,0 +1,122 @@
+// The student's payment screens (SRS 12): confirming a purchase, following the payment, its outcome, and the history.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { bindPurchaseConfirmation } from '../../src/commerce/ui/checkout-screens.js';
+import { el, fakeDocument, recordingNavigate } from '../dom.js';
+import { apiError, fakeApi } from '../fakes.js';
+import { receipt } from './fixtures.js';
+
+const PROCESSING = '/commerce/pages/payment-processing/PaymentProcessing.html';
+const item = (changes = {}) => ({
+  kind: 'premium-guides', id: 'g-1', title: 'Worked answers', place: 'Mathematics • S4 • Individual Guide',
+  price: 'UGX 15,000', premium: true, ...changes,
+});
+const testMode = { testMode: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money (test: no money moves)' }] };
+
+/** The checkout use cases, answering as given; every call is recorded. */
+const fakeCheckout = (answers = {}) => fakeApi({
+  item: item(), options: testMode, earlier: { owned: null, pending: null }, buy: receipt(), ...answers,
+});
+
+/** As on the page: the item, the ways to pay, an earlier purchase's note, Cancel and Proceed. */
+function confirmationScreen(checkout, query = { kind: 'premium-guides', id: 'g-1' }) {
+  const slot = (tag, name) => el(tag, { 'data-checkout': name });
+  const form = el('form', { 'data-form': 'checkout', method: 'post' },
+    el('div', { 'data-list': 'methods' }),
+    el('div', { 'data-part': 'earlier', hidden: '' }, slot('p', 'earlier'), slot('a', 'earlier-link')),
+    slot('a', 'cancel'),
+    el('button', { type: 'submit', 'data-checkout': 'proceed' }, 'Proceed to Payment'));
+  const view = el('section', { 'data-view': 'checkout' }, slot('p', 'title'), slot('p', 'place'), slot('span', 'price'), form);
+  const document = fakeDocument(view);
+  const { navigate, visited } = recordingNavigate();
+  const ready = bindPurchaseConfirmation(view, { checkout, ...query, document, navigate });
+  const shown = name => view.querySelector(`[data-checkout=${name}]`);
+  return { view, form, ready, visited, shown, part: name => view.querySelector(`[data-part=${name}]`) };
+}
+
+test('FR-042, FR-064, FR-065: the page shows the item, its place and price, and the ways to pay, the first one chosen', async () => {
+  const { api: checkout, calls } = fakeCheckout();
+  const { ready, shown, form } = confirmationScreen(checkout);
+  await ready;
+
+  assert.deepEqual(calls.map(([name]) => name).sort(), ['earlier', 'item', 'options']);
+  assert.equal(shown('title').text, 'Worked answers');
+  assert.equal(shown('place').text, 'Mathematics • S4 • Individual Guide');
+  assert.equal(shown('price').text, 'UGX 15,000');
+  assert.equal(shown('proceed').text, 'Proceed to Payment • UGX 15,000');
+  const [choice] = form.querySelectorAll('input[name=method]');
+  assert.equal(choice.getAttribute('type'), 'radio');
+  assert.equal(choice.value, 'MOBILE_MONEY');
+  assert.equal(choice.checked, true);
+  assert.equal(form.querySelector('[data-list=methods]').text, 'Mobile Money (test: no money moves)');
+  assert.equal(shown('cancel').getAttribute('href'), '/commerce/pages/payment-cancelled/PaymentCancelled.html?kind=premium-guides&id=g-1');
+  assert.ok(shown('proceed').hidden === false && shown('proceed').disabled === false);
+});
+
+test('SRS 12.1: proceeding buys with the chosen way to pay and goes to the payment\'s page', async () => {
+  const { api: checkout, calls } = fakeCheckout();
+  const { ready, form, visited } = confirmationScreen(checkout);
+  await ready;
+
+  await form.fire('submit');
+
+  assert.deepEqual(calls.at(-1), ['buy', item(), 'MOBILE_MONEY', { testMode: true }]);
+  assert.deepEqual(visited, [`${PROCESSING}?purchase=p-1`]);
+});
+
+test('SRS 12.2: a refusal is shown on the page and the student stays on it', async () => {
+  const { api: checkout } = fakeCheckout({ buy: apiError(409, 'An earlier payment is still pending') });
+  const { ready, form, visited } = confirmationScreen(checkout);
+  await ready;
+
+  await form.fire('submit');
+
+  assert.equal(form.querySelector('[role=alert]').text, 'An earlier payment is still pending');
+  assert.deepEqual(visited, []);
+});
+
+test('FR-065: when no way to pay is switched on, the page says so and cannot proceed', async () => {
+  const { api: checkout } = fakeCheckout({ options: { testMode: false, methods: [] } });
+  const { ready, form, shown } = confirmationScreen(checkout);
+  await ready;
+
+  assert.equal(form.querySelector('[data-list=methods]').text, 'Payments are not available yet. Please try again later.');
+  assert.equal(shown('proceed').disabled, true);
+});
+
+test('FR-047: what the student already bought is not sold again; the page leads to it', async () => {
+  const { api: checkout } = fakeCheckout({ earlier: { owned: receipt({ status: 'COMPLETED', completed: '01 Dec 2026' }), pending: null } });
+  const { ready, shown, part } = confirmationScreen(checkout);
+  await ready;
+
+  assert.equal(part('earlier').hidden, false);
+  assert.equal(shown('earlier').text, 'You bought “Worked answers” on 01 Dec 2026.');
+  assert.equal(shown('earlier-link').text, 'Open it');
+  assert.equal(shown('earlier-link').getAttribute('href'), '/content/pages/premium-guide-details/PremiumGuideDetails.html?id=g-1');
+  assert.equal(shown('proceed').hidden, true);
+});
+
+test('SRS 12.2 step 14: while an earlier payment is pending, the student follows it instead of paying twice', async () => {
+  const { api: checkout } = fakeCheckout({ earlier: { owned: null, pending: receipt({ id: 'p-2' }) } });
+  const { ready, shown, part } = confirmationScreen(checkout);
+  await ready;
+
+  assert.equal(part('earlier').hidden, false);
+  assert.equal(shown('earlier').text, 'A payment for “Worked answers” is still being confirmed.');
+  assert.equal(shown('earlier-link').text, 'See its status');
+  assert.equal(shown('earlier-link').getAttribute('href'), `${PROCESSING}?purchase=p-2`);
+  assert.equal(shown('proceed').hidden, true);
+});
+
+test('a free item, a missing one, or a link without its kind and id is not for sale', async () => {
+  const free = confirmationScreen(fakeCheckout({ item: item({ premium: false, price: null }) }).api);
+  const missing = confirmationScreen(fakeCheckout({ item: apiError(404) }).api);
+  const { api: checkout, calls } = fakeCheckout();
+  const incomplete = confirmationScreen(checkout, {});
+  await Promise.all([free.ready, missing.ready, incomplete.ready]);
+
+  assert.equal(free.view.text, '“Worked answers” is free, so there is nothing to buy.');
+  assert.equal(missing.view.text, 'This item is not available. It may have been removed, or the link is incomplete.');
+  assert.equal(incomplete.view.text, 'This item is not available. It may have been removed, or the link is incomplete.');
+  assert.deepEqual(calls, []);
+});

@@ -1,0 +1,79 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createCheckout } from '../../src/commerce/application/checkout.js';
+import { fakeApi } from '../fakes.js';
+import { guide, levels, purchase, subjects } from './fixtures.js';
+
+test('FR-042, FR-064: before paying, the student sees what they buy, where it sits and its price', async () => {
+  const { api, calls } = fakeApi({ describe: guide(), levels, subjects });
+
+  const item = await createCheckout({ api }).item('premium-guides', 'g-1');
+
+  assert.deepEqual(item, {
+    kind: 'premium-guides', id: 'g-1', title: 'Worked answers', place: 'Mathematics • S4 • Individual Guide',
+    price: 'UGX 15,000', premium: true,
+  });
+  assert.deepEqual(calls[0], ['describe', 'premium-guides', 'g-1']);
+});
+
+test('FR-020, FR-028: a free resource is not for sale', async () => {
+  const { api } = fakeApi({ describe: guide({ type: 'LESSON', accessLevel: 'FREE', price: null }), levels, subjects });
+
+  const item = await createCheckout({ api }).item('lessons', 'g-1');
+
+  assert.equal(item.premium, false);
+  assert.equal(item.price, null);
+  assert.equal(item.place, 'Mathematics • S4 • Individual Lesson');
+});
+
+test('FR-065, A-38: the ways to pay that are switched on; in test mode they say that no money moves', async () => {
+  const inTest = createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY'], testMode: true } }).api });
+  const off = createCheckout({ api: fakeApi({ options: { methods: [], testMode: false } }).api });
+
+  assert.deepEqual(await inTest.options(), { testMode: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money (test: no money moves)' }] });
+  assert.deepEqual(await off.options(), { testMode: false, methods: [] });
+});
+
+test('FR-047, SRS 12.2 step 14: the student\'s earlier purchase of this resource, completed or still pending, is found', async () => {
+  const history = [
+    purchase({ id: 'p-3', resourceId: 'g-2', status: 'COMPLETED', transactionReference: 'TEST-3', completedAt: '2026-12-02T10:00:00Z' }),
+    purchase({ id: 'p-2', status: 'PENDING', transactionReference: 'TEST-2' }),
+    purchase({ id: 'p-4', status: 'REFUNDED', transactionReference: 'TEST-4', completedAt: '2026-11-02T10:00:00Z' }),
+    purchase({ id: 'p-1', status: 'COMPLETED', transactionReference: 'TEST-1', completedAt: '2026-12-01T10:00:00Z' }),
+  ];
+
+  const earlier = await createCheckout({ api: fakeApi({ history }).api }).earlier('premium-guides', 'g-1');
+  const none = await createCheckout({ api: fakeApi({ history: [] }).api }).earlier('premium-guides', 'g-1');
+
+  assert.equal(earlier.owned.id, 'p-1');
+  assert.equal(earlier.owned.completed, '01 Dec 2026');
+  assert.equal(earlier.pending.id, 'p-2');
+  assert.deepEqual(none, { owned: null, pending: null });
+});
+
+test('SRS 12.1 steps 4 to 7: buying records the price shown, then pays through the test provider, and is pending until it answers', async () => {
+  const { api, calls } = fakeApi({
+    start: purchase(),
+    startTestPayment: { reference: 'TEST-9' },
+    pay: purchase({ status: 'PENDING', transactionReference: 'TEST-9' }),
+  });
+
+  const receipt = await createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'MOBILE_MONEY', { testMode: true });
+
+  assert.deepEqual(calls, [
+    ['start', 'premium-guides', 'g-1', 'MOBILE_MONEY'],
+    ['startTestPayment', { amount: 15000, currency: 'UGX' }],
+    ['pay', 'p-1', 'TEST-9'],
+  ]);
+  assert.equal(receipt.id, 'p-1');
+  assert.equal(receipt.status, 'PENDING');
+  assert.equal(receipt.reference, 'TEST-9');
+});
+
+test('FR-065: without a way to pay that works, nothing is started', async () => {
+  const { api, calls } = fakeApi();
+
+  await assert.rejects(createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'MOBILE_MONEY', { testMode: false }),
+    /Payments are not available yet/);
+  assert.deepEqual(calls, []);
+});
