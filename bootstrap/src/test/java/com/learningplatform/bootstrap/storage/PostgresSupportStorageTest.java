@@ -4,7 +4,7 @@ import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.UserId;
 import com.learningplatform.support.api.SupportRequestId;
-import com.learningplatform.support.domain.SupportCategory;
+import com.learningplatform.support.api.SupportCategory;
 import com.learningplatform.support.domain.SupportRequest;
 import com.learningplatform.support.infrastructure.JdbcSupportRequestRepository;
 import org.junit.jupiter.api.BeforeEach;

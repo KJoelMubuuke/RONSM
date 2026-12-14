@@ -22,7 +22,7 @@ import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.Role;
 import com.learningplatform.support.api.SupportRequestId;
 import com.learningplatform.support.application.NewSupportRequest;
-import com.learningplatform.support.domain.SupportCategory;
+import com.learningplatform.support.api.SupportCategory;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;

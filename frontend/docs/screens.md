@@ -96,9 +96,9 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [HelpAndSupport](../src/support/pages/help-support/HelpAndSupport.html) | FR-052, FR-071 | Design |
-| [SupportRequests](../src/support/pages/admin-support/SupportRequests.html) | FR-071, FR-072, 14.1 | Design |
-| [FeedbackManagement](../src/support/pages/admin-feedback/FeedbackManagement.html) | FR-052, 14.1 | Design |
+| [HelpAndSupport](../src/support/pages/help-support/HelpAndSupport.html) | FR-052, FR-071 | Live: send a request, see your requests and their answers |
+| [SupportRequests](../src/support/pages/admin-support/SupportRequests.html) | FR-071, FR-072, 14.1 | Live: open payment and general requests, resolved with a note |
+| [FeedbackManagement](../src/support/pages/admin-feedback/FeedbackManagement.html) | FR-052, 14.1 | Live: open feedback and guide errors, resolved with a note |
 
 ## Notifications (SRS 6.9)
 

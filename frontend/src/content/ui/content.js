@@ -21,6 +21,7 @@ import {
 } from './document-screens.js';
 import { bindFileActions } from './file-actions.js';
 import { bindSaveButton } from './save-button.js';
+import { bindReportLink } from './report-link.js';
 import { createSaving } from '../application/saving.js';
 import { createTranscripts } from '../application/transcripts.js';
 import { bindDownloadableMaterials, bindLessonTranscript } from './offline-screens.js';
@@ -112,6 +113,7 @@ async function start() {
     await bind(view, { catalogue, id: query.id, document });
     bindFileActions(view, { reading, kind, id: query.id, document, navigate, save });
     await bindSaveButton(view, { saving, kind, id: query.id });
+    if (kind === 'premium-guides') bindReportLink(view, { id: query.id });
   }
   const transcript = find('[data-view=transcript]');
   if (transcript) await bindLessonTranscript(transcript, { transcripts, id: query.id, document });

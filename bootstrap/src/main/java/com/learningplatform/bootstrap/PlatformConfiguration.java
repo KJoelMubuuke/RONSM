@@ -17,6 +17,7 @@ import com.learningplatform.content.infrastructure.UnconfiguredFileStorage;
 import com.learningplatform.content.application.PublicationService;
 import com.learningplatform.curriculum.application.CurriculumService;
 import com.learningplatform.learning.application.DashboardService;
+import com.learningplatform.support.application.SupportService;
 import com.learningplatform.learning.application.LibraryService;
 import com.learningplatform.learning.application.ProgressService;
 import com.learningplatform.restapi.commerce.PaymentOptions;
@@ -117,6 +118,12 @@ class PlatformConfiguration {
     @Bean
     DashboardService dashboardService(Platform platform) {
         return platform.dashboard();
+    }
+
+    /** FR-052, FR-071, FR-072. */
+    @Bean
+    SupportService supportService(Platform platform) {
+        return platform.support();
     }
 
     /** The test provider's payments (A-38); see {@link TestPaymentProvider}. */

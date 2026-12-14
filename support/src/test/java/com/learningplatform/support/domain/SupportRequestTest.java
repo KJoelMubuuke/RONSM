@@ -1,5 +1,6 @@
 package com.learningplatform.support.domain;
 
+import com.learningplatform.support.api.SupportCategory;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.UserId;

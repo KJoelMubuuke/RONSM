@@ -17,7 +17,7 @@ import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.Role;
 import com.learningplatform.sharedkernel.UserId;
 import com.learningplatform.support.api.SupportRequestId;
-import com.learningplatform.support.domain.SupportCategory;
+import com.learningplatform.support.api.SupportCategory;
 import com.learningplatform.support.domain.SupportStatus;
 import com.learningplatform.support.infrastructure.InMemorySupportRequestRepository;
 import org.junit.jupiter.api.Test;
