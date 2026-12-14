@@ -100,9 +100,11 @@ export async function bindStudentDashboard(view, { home, document }) {
   if (choose) choose.hidden = Boolean(level);
   link(slot('choose'), SETUP);
 
+  // FR-060, FR-014: the words go in the button's label, when it has one, so its icon stays.
   const next = overview.continueWith;
-  write(slot('continue'), next ? 'Continue Learning' : 'Browse Lessons');
-  link(slot('continue'), next ? playerOf(next) : LESSONS);
+  const button = slot('continue');
+  write(button?.querySelector('[data-part=label]') ?? button, next ? 'Continue Learning' : 'Browse Lessons');
+  link(button, next ? playerOf(next) : LESSONS);
 
   write(slot('opened'), String(overview.counts.opened));
   write(slot('completed'), `${overview.counts.completed} / ${overview.counts.opened}`);
