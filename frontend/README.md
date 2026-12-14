@@ -32,7 +32,7 @@ npm test          # node --test: 528 tests, a few seconds, no browser needed
 
 [docs/screens.md](docs/screens.md) lists all 70 screens, each with its SRS references and state.
 
-- **Live** (they call the API): 64 of the 70.
+- **Live** (they call the API): 65 of the 70.
   - Accounts: sign-in, registration, forgotten password, My Account, Edit Profile, Change Password,
     Administrator Profile, User Management (every user, deletion requests and roles) and User Details.
   - Curriculum: subjects and topics.
@@ -47,7 +47,7 @@ npm test          # node --test: 528 tests, a few seconds, no browser needed
   - Support: Help and Support, Support Requests and Feedback Management.
 
   Every screen's top bar shows the signed-in user.
-- **Design**: the other 6 screens (Notifications and the platform screens). They show the
+- **Design**: the other 5 screens (the platform screens). They show the
   approved layout with a "Preview" notice. Their tables are empty rather than filled with sample rows. Each
   becomes live when its module gets endpoints.
 

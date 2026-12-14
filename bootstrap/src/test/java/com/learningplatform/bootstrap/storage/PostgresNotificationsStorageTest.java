@@ -2,7 +2,7 @@ package com.learningplatform.bootstrap.storage;
 
 import com.learningplatform.notifications.domain.Notification;
 import com.learningplatform.notifications.domain.NotificationCategory;
-import com.learningplatform.notifications.domain.NotificationId;
+import com.learningplatform.notifications.api.NotificationId;
 import com.learningplatform.notifications.domain.NotificationPreferences;
 import com.learningplatform.notifications.infrastructure.JdbcNotificationRepository;
 import com.learningplatform.notifications.infrastructure.JdbcPreferenceRepository;

@@ -2,7 +2,7 @@ package com.learningplatform.notifications.infrastructure;
 
 import com.learningplatform.notifications.application.port.NotificationRepository;
 import com.learningplatform.notifications.domain.Notification;
-import com.learningplatform.notifications.domain.NotificationId;
+import com.learningplatform.notifications.api.NotificationId;
 import com.learningplatform.sharedkernel.UserId;
 
 import java.util.List;

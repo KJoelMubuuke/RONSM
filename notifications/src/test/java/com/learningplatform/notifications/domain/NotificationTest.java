@@ -1,5 +1,6 @@
 package com.learningplatform.notifications.domain;
 
+import com.learningplatform.notifications.api.NotificationId;
 import com.learningplatform.sharedkernel.UserId;
 import org.junit.jupiter.api.Test;
 

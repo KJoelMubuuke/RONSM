@@ -5,7 +5,7 @@ import com.learningplatform.notifications.application.port.PreferenceRepository;
 import com.learningplatform.notifications.application.port.PushSender;
 import com.learningplatform.notifications.domain.Notification;
 import com.learningplatform.notifications.domain.NotificationCategory;
-import com.learningplatform.notifications.domain.NotificationId;
+import com.learningplatform.notifications.api.NotificationId;
 import com.learningplatform.notifications.domain.NotificationPreferences;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.UserId;

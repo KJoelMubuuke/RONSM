@@ -104,7 +104,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 
 | Screen | SRS | State |
 |---|---|---|
-| [Notifications](../src/notifications/pages/notifications/Notifications.html) | 6.9 | Design |
+| [Notifications](../src/notifications/pages/notifications/Notifications.html) | 6.9 | Live: the inbox, newest first, each unread one marked read from here, and the opt-in for alerts about new content (off until the user turns it on) |
 
 ## Platform administration (SRS 14.1)
 

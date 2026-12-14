@@ -2,7 +2,7 @@ package com.learningplatform.notifications.application;
 
 import com.learningplatform.notifications.domain.Notification;
 import com.learningplatform.notifications.domain.NotificationCategory;
-import com.learningplatform.notifications.domain.NotificationId;
+import com.learningplatform.notifications.api.NotificationId;
 import com.learningplatform.sharedkernel.ResourceRef;
 
 import java.time.Instant;
