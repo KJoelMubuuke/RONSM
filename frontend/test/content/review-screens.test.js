@@ -10,6 +10,8 @@ import { apiError } from '../fakes.js';
 
 const APPROVAL = '/content/pages/admin-approval-details/ContentApprovalDetails.html';
 const CHANGES = '/content/pages/admin-request-changes/ContentRejection.html';
+const EDIT_LESSON = '/content/pages/admin-edit-lesson/EditLesson.html';
+const EDIT_GUIDE = '/content/pages/admin-edit-guide/EditPremiumGuide.html';
 
 const item = (changes = {}) => ({
   id: 'g', kind: 'premium-guides', type: 'PREMIUM_GUIDE', typeLabel: 'Premium guide', title: 'Paper 1 worked guide', description: 'Solutions',
@@ -387,10 +389,10 @@ test('SRS 6.10, 14.1: each lesson shows its length, class and subject, access an
 
   assert.deepEqual(asked, [['manage', 'LESSON', { own: false }]]);
   const [draft, published, submitted] = rows();
-  assert.deepEqual(cellsOf(draft), ['Refraction25 min', 'S4 Physics', 'FREE', 'Draft', 'View']);
-  assert.deepEqual(draft.querySelectorAll('a').map(a => a.getAttribute('href')), [`${APPROVAL}?kind=lessons&id=l`, `${APPROVAL}?kind=lessons&id=l`]);
+  assert.deepEqual(cellsOf(draft), ['Refraction25 min', 'S4 Physics', 'FREE', 'Draft', 'ViewEdit']);
+  assert.deepEqual(draft.querySelectorAll('a').map(a => a.getAttribute('href')), [`${APPROVAL}?kind=lessons&id=l`, `${APPROVAL}?kind=lessons&id=l`, `${EDIT_LESSON}?kind=lessons&id=l`]);
   assert.equal(cellsOf(published)[3], 'PublishedFeatured');
-  assert.equal(cellsOf(submitted).at(-1), 'Review', 'what waits for review or publishing is reviewed');
+  assert.equal(cellsOf(submitted).at(-1), 'ReviewEdit', 'what waits for review or publishing is reviewed');
 });
 
 test('each kind shows its own columns: a material its type, a paper its examination and year, a guide its paper and price', async () => {
@@ -404,7 +406,8 @@ test('each kind shows its own columns: a material its type, a paper its examinat
 
   const guides = managementScreen(fakeReview({ manage: [item(), item({ id: 'h', title: 'Unlinked guide', paper: null, price: null })] }).review, 'PREMIUM_GUIDE');
   await guides.ready;
-  assert.deepEqual(cellsOf(guides.rows()[0]), ['Paper 1 worked guide', 'Physics Paper 1 (2024)', 'UGX 15,000', 'Submitted for review', 'Review']);
+  assert.deepEqual(cellsOf(guides.rows()[0]), ['Paper 1 worked guide', 'Physics Paper 1 (2024)', 'UGX 15,000', 'Submitted for review', 'ReviewEdit']);
+  assert.equal(guides.rows()[0].querySelectorAll('a').at(-1).getAttribute('href'), `${EDIT_GUIDE}?kind=premium-guides&id=g`);
   assert.deepEqual(cellsOf(guides.rows()[1]).slice(1, 3), ['No linked paper', 'No price yet']);
 });
 
@@ -426,4 +429,14 @@ test('an empty list says so, naming the kind, and a refusal is shown in it', asy
   const refused = managementScreen(fakeReview({ manage: apiError(403, 'Only administrators manage content') }).review, 'LESSON');
   await refused.ready;
   assert.equal(refused.list.text, 'Only administrators manage content');
+});
+
+test('FR-051: lessons and guides can be edited, but not once archived; materials and papers have no edit screen', async () => {
+  const lessons = managementScreen(fakeReview({ manage: [lesson({ status: 'ARCHIVED', statusLabel: 'Archived' })] }).review, 'LESSON');
+  await lessons.ready;
+  assert.equal(cellsOf(lessons.rows()[0]).at(-1), 'View');
+
+  const material = managementScreen(fakeReview({ manage: [lesson({ id: 'm', kind: 'materials', type: 'ACADEMIC_MATERIAL', duration: undefined, materialType: 'Notes' })] }).review, 'ACADEMIC_MATERIAL');
+  await material.ready;
+  assert.equal(cellsOf(material.rows()[0]).at(-1), 'Review');
 });

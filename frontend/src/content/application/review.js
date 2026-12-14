@@ -35,6 +35,18 @@ export function createReview({ api, catalogue }) {
     };
   }
 
+  /** FR-051: what an edit form starts from, as the API holds it; the attribution is the resource's source (SRS 16.1). */
+  const fieldsOf = ({ resource, origin }) => ({
+    title: resource.title,
+    description: resource.description ?? '',
+    educationLevelId: resource.educationLevelId,
+    subjectId: resource.subjectId,
+    topicId: resource.topicId ?? '',
+    origin,
+    attribution: resource.source ?? '',
+    price: resource.price ? String(resource.price.amount) : '',
+  });
+
   /** FR-039: the title of the paper a guide solves; null when it solves none, or the paper is gone. */
   async function paperTitle(paperId) {
     if (!paperId) return null;
@@ -77,6 +89,7 @@ export function createReview({ api, catalogue }) {
         origin: ORIGINS[managed.origin] ?? managed.origin,
         rightsConfirmed: managed.rightsConfirmed,
         paper: await paperTitle(managed.resource.questionPaperId),
+        fields: fieldsOf(managed),
       };
     },
 

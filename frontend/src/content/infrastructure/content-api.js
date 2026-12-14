@@ -35,6 +35,8 @@ export function createContentApi(http) {
     setPrice: (kind, id, price) => http.put(`/api/content/${kind}/${encode(id)}/price`, price),
     /** SRS 14.2 */
     submit: (kind, id) => http.post(`/api/content/${kind}/${encode(id)}/submit`),
+    /** FR-051, SRS 16.2: its creator edits a draft; an administrator corrects anything not archived */
+    updateDetails: (kind, id, details) => http.put(`/api/content/${kind}/${encode(id)}/details`, details),
     /** SRS 14.1: what waits for review, oldest first */
     reviewQueue: () => http.get('/api/content/review-queue'),
     /** SRS 6.10: every resource in any status, by type and status; administrators only */

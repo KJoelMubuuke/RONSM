@@ -17,6 +17,7 @@ const requests = [
   ['create', ['materials', { title: 'Sheet' }], ['post', '/api/content/materials', { title: 'Sheet' }]],
   ['setPrice', ['materials', 'm/1', { amount: 3000, currency: 'UGX' }], ['put', '/api/content/materials/m%2F1/price', { amount: 3000, currency: 'UGX' }]],
   ['submit', ['materials', 'm/1'], ['post', '/api/content/materials/m%2F1/submit']],
+  ['updateDetails', ['lessons', 'l/1', { title: 'Refraction' }], ['put', '/api/content/lessons/l%2F1/details', { title: 'Refraction' }]],
   ['reviewQueue', [], ['get', '/api/content/review-queue']],
   ['managed', [{ status: 'APPROVED', type: '' }], ['get', '/api/content/manage?status=APPROVED']],
   ['managedOne', ['premium-guides', 'g/1'], ['get', '/api/content/manage/premium-guides/g%2F1']],
