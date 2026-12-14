@@ -6,6 +6,7 @@ import com.learningplatform.restapi.content.ResourcePaths;
 import com.learningplatform.sharedkernel.Actor;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -41,5 +42,12 @@ class LibraryController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void save(Actor actor, @PathVariable String kind, @PathVariable String id) {
         library.save(actor, ResourcePaths.ref(kind, id));
+    }
+
+    /** Removing something that was not saved changes nothing. */
+    @DeleteMapping("/saved/{kind}/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void unsave(Actor actor, @PathVariable String kind, @PathVariable String id) {
+        library.unsave(actor, ResourcePaths.ref(kind, id));
     }
 }
