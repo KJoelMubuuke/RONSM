@@ -40,3 +40,11 @@ export const watchLabel = progress => {
   if (progress.completed) return 'Watch Again';
   return progress.resumeAt > 0 ? 'Continue Watching' : 'Watch Lesson';
 };
+
+/** FR-014: a place in a lesson as the player shows it, 14:20 or 1:02:03. */
+export function clock(seconds) {
+  const whole = Math.max(0, Math.floor(seconds));
+  const [hours, minutes, rest] = [Math.floor(whole / 3600), Math.floor((whole % 3600) / 60), whole % 60];
+  const two = number => String(number).padStart(2, '0');
+  return hours ? `${hours}:${two(minutes)}:${two(rest)}` : `${minutes}:${two(rest)}`;
+}
