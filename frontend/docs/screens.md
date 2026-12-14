@@ -86,7 +86,7 @@ show the design's sample titles. Each becomes live when its module gets REST end
 | [PaymentSuccessful](../src/commerce/pages/payment-successful/PaymentSuccessful.html) | FR-046, FR-066, FR-067, SRS 12.1 | Live: what was bought, the amount paid and the reference, with the way to open it. A payment that is not completed goes to its own page |
 | [PaymentFailed](../src/commerce/pages/payment-failed/PaymentFailed.html) | FR-069, FR-071, SRS 12.2 | Live: says that nothing was granted, gives the reference to report if money left the student's account, and offers a retry, which settles the earlier attempts first (A-25) |
 | [PaymentCancelled](../src/commerce/pages/payment-cancelled/PaymentCancelled.html) | FR-069, SRS 12.3 | Live: nothing was granted; leads back to the item's page |
-| [PurchaseHistory](../src/commerce/pages/purchase-history/PurchaseHistory.html) | FR-050, FR-068 | Design |
+| [PurchaseHistory](../src/commerce/pages/purchase-history/PurchaseHistory.html) | FR-050, FR-068 | Live: the student's purchases, newest first, with the day, the item (leading to it), the amount, the reference and the status. A pending payment leads to where it is followed |
 | [PricingManagement](../src/commerce/pages/admin-pricing/PricingManagement.html) | FR-049, 14.1 | Design |
 | [TransactionManagement](../src/commerce/pages/admin-transactions/TransactionManagement.html) | FR-068, FR-069, 14.1 | Design |
 | [TransactionDetails](../src/commerce/pages/admin-transaction-details/TransactionDetails.html) | FR-050, FR-072 | Design |

@@ -85,6 +85,11 @@ export function createCheckout({ api }) {
       return receiptOf(await api.pay(started.id, reference));
     },
 
+    /** FR-068: the student's purchases, newest first. */
+    async history() {
+      return (await api.history()).map(receiptOf);
+    },
+
     /** FR-050, FR-067: one of the student's purchases. */
     async receipt(id) {
       return receiptOf(await api.purchase(id));

@@ -2,6 +2,7 @@
 // payment, its outcome, and the purchase history. Everything from the API is written as text.
 import { onSubmit, showMessage } from '../../shared/ui/forms.js';
 import { address, element, found, link, notAvailable, say, slots, write } from '../../shared/ui/elements.js';
+import { cell, emptyRow, linkTo, statusPill } from './commerce-elements.js';
 
 export const PAGES = Object.freeze({
   confirmation: '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html',
@@ -179,4 +180,31 @@ export function bindPaymentCancelled(view, { kind, id, document }) {
   const item = id && detailsOf(kind, id);
   write(back, item ? `Return to ${NOUNS[kind]} Details` : 'Browse Premium Guides');
   link(back, item || '/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html');
+}
+
+/** One purchase in the history: a pending one leads to where it is followed. */
+function historyRow(document, receipt) {
+  const row = element(document, 'tr');
+  const page = detailsOf(receipt.kind, receipt.resourceId);
+  let status = statusPill(document, receipt);
+  if (receipt.status === 'PENDING') {
+    const follow = linkTo(document, address(PAGES.processing, { purchase: receipt.id }), undefined, '');
+    follow.append(status);
+    status = follow;
+  }
+  row.append(
+    cell(document, receipt.started, 'p-gutter-md font-body text-body-md text-text-muted whitespace-nowrap'),
+    cell(document, page ? linkTo(document, page, receipt.title) : receipt.title),
+    cell(document, receipt.amount, 'p-gutter-md font-body text-body-md text-on-surface tabular-nums whitespace-nowrap'),
+    cell(document, receipt.reference || '—', 'p-gutter-md font-mono text-mono-sm text-text-muted break-all'),
+    cell(document, status));
+  return row;
+}
+
+/** Purchase History (FR-050, FR-068): the student's purchases, newest first. */
+export async function bindPurchaseHistory(list, { checkout, document }) {
+  const history = await checkout.history();
+  list.replaceChildren(...(history.length
+    ? history.map(receipt => historyRow(document, receipt))
+    : [emptyRow(document, 5, 'You have not bought anything yet.')]));
 }

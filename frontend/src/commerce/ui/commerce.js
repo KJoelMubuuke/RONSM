@@ -7,6 +7,7 @@ import { createCommerceApi } from '../infrastructure/commerce-api.js';
 import { createCheckout } from '../application/checkout.js';
 import {
   bindPaymentCancelled, bindPaymentFailed, bindPaymentProcessing, bindPaymentSuccessful, bindPurchaseConfirmation,
+  bindPurchaseHistory,
 } from './checkout-screens.js';
 
 const api = createCommerceApi(http);
@@ -25,6 +26,8 @@ async function start() {
   if (failed) await bindPaymentFailed(failed, { checkout, purchase: query.purchase, document, navigate });
   const cancelled = find('[data-view=cancelled]');
   if (cancelled) bindPaymentCancelled(cancelled, { kind: query.kind, id: query.id, document });
+  const purchases = find('[data-list=purchases]');
+  if (purchases) await bindPurchaseHistory(purchases, { checkout, document });
 }
 
 start().catch(error => {
