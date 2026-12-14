@@ -122,6 +122,27 @@ completedAt, buyer}`. `status` is one of SRS 12.3's: `INITIATED`, `PENDING`, `CO
 `REFUNDED`. `buyer` is `{id, contact, displayName}` for administrators and `null` otherwise. Outside test mode the
 test provider answers 404.
 
+### Learning
+
+What a student saved, bought, opened and completed (SRS 6.7), and what the home screen recommends (SRS 8.1).
+Opening a resource with `POST /api/content/{kind}/{id}/open` is what records it in the history (FR-059).
+
+| Request | Who | Body | Answer | SRS |
+|---|---|---|---|---|
+| `GET /api/learning/saved` | student | | 200, saved resources, the most recently saved first; withdrawn ones left out | FR-063, A-29 |
+| `PUT /api/learning/saved/{kind}/{id}` | student | | 204; saving again changes nothing; 404 unless published | FR-016, FR-026, FR-063 |
+| `DELETE /api/learning/saved/{kind}/{id}` | student | | 204, whether or not it was saved | FR-063 |
+| `GET /api/learning/purchased` | student | | 200, resources bought and not refunded, archived ones included | FR-046, FR-047, A-18, A-20 |
+| `GET /api/learning/history` | student | | 200, every resource opened, once each, the latest first | FR-059, FR-060 |
+| `GET /api/learning/lessons/{id}/progress` | student | | 200 `{lessonId, positionSeconds, completed, completedAt}`; 0 until a position is saved | FR-014, FR-061 |
+| `PUT /api/learning/lessons/{id}/position` | student | `{positionSeconds}` | 204; 409 for a lesson not opened yet; 400 past its end | FR-014, A-28 |
+| `POST /api/learning/lessons/{id}/complete` | student | | 204; the first completion time is kept; 409 for a lesson not opened yet | FR-061, A-28, A-31 |
+| `GET /api/learning/dashboard` | student | | 200 `{recent, saved, purchased}`; `recent` holds the five latest history lines | FR-062, A-30 |
+| `GET /api/learning/recommended?type=&limit=10` | signed in | | 200, published resources at your class in your preferred subjects, newest first; none until a class is chosen | FR-058, SRS 8.1 |
+
+Saved, purchased and recommended resources have the catalogue's shape. A history line is `{resource,
+lastAccessedAt, resumeAtSeconds, completed}`: `resumeAtSeconds` is `null` until a lesson's position is saved.
+
 ## Errors
 
 Every error is an RFC 9457 problem detail, `{type, title, status, detail, instance}`, sent as
@@ -155,14 +176,16 @@ Each request is one database transaction: if it fails part-way, none of its chan
 - `commerce/`: `PurchaseController` (the student's purchases and the payment options), `TransactionController` (the
   administrator's transactions and refunds), `PurchaseJson`, and `PaymentOptions` (which ways to pay are on).
   The test provider is `bootstrap/TestPaymentProvider`, because it drives the fake gateway adapter.
+- `learning/`: `LibraryController` (saved and purchased), `ProgressController` (history, lesson position and
+  completion), `DashboardController` (the dashboard and recommendations) and their `LearningJson` shapes.
 
 Every controller is `@Transactional` (`ArchitectureTest.everyControllerRunsEachRequestInOneTransaction`).
 
 ## Facts
 
-- **Depends on:** shared-kernel, curriculum, accounts, content, commerce, Spring Web MVC, Spring transactions
+- **Depends on:** shared-kernel, curriculum, accounts, content, commerce, learning, Spring Web MVC, Spring transactions
 - **Rule:** uses only other modules' `api` and `application` packages, never `domain`, ports or adapters
   (`ArchitectureTest.theRestApiCallsUseCasesOnly`)
-- **SRS:** 6.1 to 6.6, 6.8, 6.10, 7.3, 9, 12, 13, 14.1, 14.2, 15, 16.1
+- **SRS:** 6.1 to 6.8, 6.10, 7.3, 8.1, 9, 12, 13, 14.1, 14.2, 15, 16.1
 - **Tests:** the HTTP tests live in `bootstrap/src/test/java/com/learningplatform/bootstrap/http`, because
   they start the whole system. Run them with `mvn -pl bootstrap -am test`.
