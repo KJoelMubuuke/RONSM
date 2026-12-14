@@ -34,7 +34,7 @@ there are no cycles.
 ```mermaid
 graph TD
     bootstrap --> restapi & notifications & learning & support & commerce & accounts & content & entitlements & curriculum & sharedkernel
-    restapi --> accounts & curriculum & content & commerce & learning & sharedkernel
+    restapi --> accounts & curriculum & content & commerce & learning & support & sharedkernel
     notifications --> accounts & commerce & content & entitlements & sharedkernel
     learning --> content & entitlements & sharedkernel
     support --> content & sharedkernel
@@ -231,9 +231,9 @@ Instability `I = Ce / (Ca + Ce)`, where:
 | accounts | 3 | 2 | 0.40 |
 | commerce | 3 | 3 | 0.50 |
 | learning | 2 | 3 | 0.60 |
-| support | 1 | 2 | 0.67 |
+| support | 2 | 2 | 0.50 |
 | notifications | 1 | 5 | 0.83 |
-| rest-api | 1 | 6 | 0.86 |
+| rest-api | 1 | 7 | 0.88 |
 | bootstrap | 0 | 10 | 1.00 |
 
 `rest-api` grows less stable as it gains endpoints for more modules, which is right for an adapter: it
