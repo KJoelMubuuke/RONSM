@@ -166,6 +166,7 @@ code existed; green is the run after.
 | The hidden attribute hides on every screen | written after the live check found the Request Changes form still showing: the new test fails, no style added | 276 tests, 0 failures |
 | Published Content and Archived Content: feature, stop featuring and archive (SRS 4.3, 6.10, FR-047, FR-057) | 3 adapter tests fail (two requests and the exact-methods rule), 4 use-case tests fail, and the screens' test file fails to load | 292 tests, 0 failures |
 | The four management lists; content creators see their own work (SRS 4.2, 6.10, 14.1, FR-039) | 2 adapter tests fail (the request and the exact-methods rule), 4 use-case tests fail, and the screens' test file fails to load | 301 tests, 0 failures |
+| Edit Recorded Lesson and Edit Premium Guide, and Edit in the management lists (FR-039, FR-049, FR-051, SRS 14.2, 16.2) | 2 adapter tests fail, 5 use-case tests fail, 2 list tests fail, and the Add screens' test file fails to load | 316 tests, 0 failures |
 
 Until 12 December 2026 the test command also counted the two helper files, `test/dom.js` and `test/fakes.js`,
 as passing tests once each existed, so each green figure up to 152 is at most two too high. From the
