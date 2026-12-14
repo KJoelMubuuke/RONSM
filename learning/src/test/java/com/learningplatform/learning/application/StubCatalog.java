@@ -52,7 +52,7 @@ final class StubCatalog implements ContentCatalog {
         resources.put(ref, new ResourceSummary(ref, title, "", status, EducationLevelId.generate(), SubjectId.generate(),
                 Optional.empty(), accessLevel, price, "Original", Optional.of(PUBLISHED_AT), PUBLISHED_AT, false,
                 ref.type() != ResourceType.LESSON, Optional.ofNullable(duration), Optional.empty(), Optional.empty(),
-                Optional.empty(), Optional.empty(), false));
+                Optional.empty(), Optional.empty(), false, Optional.empty(), false));
     }
 
     @Override

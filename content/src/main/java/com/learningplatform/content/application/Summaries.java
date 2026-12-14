@@ -42,6 +42,18 @@ final class Summaries {
                 Optional.ofNullable(paper).map(QuestionPaper::examinationType),
                 Optional.ofNullable(paper).flatMap(QuestionPaper::year),
                 Optional.ofNullable(guide).flatMap(PremiumGuide::questionPaper).map(QuestionPaperId::toRef),
-                guide != null && guide.previewLocation().isPresent());
+                guide != null && guide.previewLocation().isPresent(),
+                documentSize(resource),
+                lesson != null && lesson.media().transcript().isPresent());
+    }
+
+    /** SRS 13.3: the size of a material's, paper's or guide's file; a lesson is streamed and has none. */
+    private static Optional<Long> documentSize(Resource resource) {
+        return switch (resource) {
+            case AcademicMaterial material -> Optional.of(material.file().sizeBytes());
+            case QuestionPaper paper -> Optional.of(paper.file().sizeBytes());
+            case PremiumGuide guide -> Optional.of(guide.file().sizeBytes());
+            default -> Optional.empty();
+        };
     }
 }

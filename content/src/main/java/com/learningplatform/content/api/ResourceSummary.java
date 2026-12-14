@@ -36,7 +36,9 @@ public record ResourceSummary(
         Optional<ExaminationType> examinationType,
         Optional<Year> year,
         Optional<ResourceRef> questionPaper,
-        boolean previewAvailable) {
+        boolean previewAvailable,
+        Optional<Long> sizeBytes,
+        boolean transcriptAvailable) {
 
     public boolean isPublished() {
         return status == PublicationStatus.PUBLISHED;
