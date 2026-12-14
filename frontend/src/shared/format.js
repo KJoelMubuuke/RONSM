@@ -14,3 +14,10 @@ export function day(instant) {
 export function minutes(seconds) {
   return seconds ? `${Math.max(1, Math.round(seconds / 60))} min` : '';
 }
+
+/** SRS 13.3: a file's size, '850 KB' or '2.4 MB'; at least 1 KB, and empty when unknown. */
+export function size(bytes) {
+  if (!bytes) return '';
+  const kilobytes = bytes / 1024;
+  return kilobytes < 1024 ? `${Math.max(1, Math.round(kilobytes))} KB` : `${(kilobytes / 1024).toFixed(1)} MB`;
+}
