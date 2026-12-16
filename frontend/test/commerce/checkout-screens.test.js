@@ -31,6 +31,8 @@ function confirmationScreen(checkout, query = { kind: 'premium-guides', id: 'g-1
   const slot = (tag, name) => el(tag, { 'data-checkout': name });
   const form = el('form', { 'data-form': 'checkout', method: 'post' },
     el('div', { 'data-list': 'methods' }),
+    el('div', { 'data-part': 'mobile-money', hidden: '' }, el('input', { name: 'phoneNumber' }),
+      el('select', { name: 'network' }, el('option', { value: 'MTN' }), el('option', { value: 'AIRTEL' }))),
     el('div', { 'data-part': 'earlier', hidden: '' }, slot('p', 'earlier'), slot('a', 'earlier-link')),
     slot('a', 'cancel'),
     el('button', { type: 'submit', 'data-checkout': 'proceed' }));
@@ -68,7 +70,7 @@ test('SRS 12.1: proceeding buys with the chosen way to pay and goes to the payme
 
   await form.fire('submit');
 
-  assert.deepEqual(calls.at(-1), ['buy', item(), 'MOBILE_MONEY', { testMode: true }]);
+  assert.deepEqual(calls.at(-1), ['buy', item(), 'MOBILE_MONEY', testMode, { phoneNumber: '', network: '' }]);
   assert.deepEqual(visited, [`${PROCESSING}?purchase=p-1`]);
 });
 
@@ -130,15 +132,15 @@ test('a free item, a missing one, or a link without its kind and id is not for s
 });
 
 /** As on the page: the status, the item, the reference, the test provider's two answers and Check again. */
-function processingScreen(checkout, purchase = 'p-1') {
+function processingScreen(checkout, purchase = 'p-1', extra = {}) {
   const slot = name => el('p', { 'data-payment': name });
-  const view = el('section', { 'data-view': 'processing' }, slot('status'), slot('item'), slot('reference'),
+  const view = el('section', { 'data-view': 'processing' }, slot('status'), slot('item'), slot('reference'), slot('instructions'),
     el('div', { 'data-part': 'simulate', hidden: '' },
       el('button', { type: 'button', 'data-outcome': 'SUCCEEDED' }), el('button', { type: 'button', 'data-outcome': 'FAILED' })),
     el('div', { 'data-part': 'check', hidden: '' }, el('button', { type: 'button', 'data-action': 'check' })));
   const document = fakeDocument(view);
   const { navigate, visited } = recordingNavigate();
-  const ready = bindPaymentProcessing(view, { checkout, purchase, document, navigate });
+  const ready = bindPaymentProcessing(view, { checkout, purchase, document, navigate, ...extra });
   const shown = name => view.querySelector(`[data-payment=${name}]`);
   return { view, ready, visited, shown, part: name => view.querySelector(`[data-part=${name}]`) };
 }
@@ -334,4 +336,52 @@ test('a student who has bought nothing is told so', async () => {
 
   assert.equal(list.text, 'You have not bought anything yet.');
   assert.equal(list.querySelector('td').getAttribute('colspan'), '5');
+});
+
+const flutterwave = { testMode: false, provider: 'flutterwave', mobileMoney: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] };
+
+test('A-43: with mobile money the page asks for the number, guesses the network, and opens Flutterwave\'s page', async () => {
+  const { api: checkout, calls } = fakeCheckout({ options: flutterwave, networkOf: number => (number.startsWith('070') ? 'AIRTEL' : null),
+    buy: { id: 'p-1', redirect: 'https://checkout.example/1' } });
+  const { ready, form, visited } = confirmationScreen(checkout);
+  await ready;
+  const phone = form.querySelector('[name=phoneNumber]');
+  const network = form.querySelector('[name=network]');
+  assert.equal(form.querySelector('[data-part=mobile-money]').hidden, false);
+  assert.equal(phone.required, true);
+
+  phone.value = '0701234567';
+  await phone.fire('input');
+  assert.equal(network.value, 'AIRTEL');
+  await form.fire('submit');
+
+  assert.deepEqual(calls.at(-1), ['buy', item(), 'MOBILE_MONEY', flutterwave, { phoneNumber: '0701234567', network: 'AIRTEL' }]);
+  assert.deepEqual(visited, ['https://checkout.example/1']);
+});
+
+test('A-43: when the PIN prompt goes straight to the phone, the student waits on Payment Processing', async () => {
+  const { api: checkout } = fakeCheckout({ options: flutterwave, networkOf: () => 'MTN', buy: { id: 'p-1', redirect: null } });
+  const { ready, form, visited } = confirmationScreen(checkout);
+  await ready;
+  form.querySelector('[name=phoneNumber]').value = '0771234567';
+
+  await form.fire('submit');
+
+  assert.deepEqual(visited, [`${PROCESSING}?purchase=p-1`]);
+});
+
+test('A-43: Payment Processing asks the provider again by itself while the student confirms on their phone', async () => {
+  let answers = 0;
+  const { api: checkout, calls } = fakeCheckout({ options: flutterwave,
+    check: () => receipt({ status: ++answers < 2 ? 'PENDING' : 'COMPLETED' }) });
+  const ticks = [];
+  const { ready, visited, view } = processingScreen(checkout, 'p-1', { every: (tick) => { ticks.push(tick); return 1; } });
+  await ready;
+  assert.match(view.querySelector('[data-payment=instructions]').text, /Mobile Money PIN/);
+
+  await ticks[0]();
+  assert.deepEqual(visited, []);
+  await ticks[0]();
+  assert.deepEqual(calls.filter(([name]) => name === 'check').length, 2);
+  assert.deepEqual(visited, [`${SUCCESSFUL}?purchase=p-1`]);
 });

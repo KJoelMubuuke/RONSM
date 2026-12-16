@@ -27,11 +27,11 @@ test('FR-020, FR-028: a free resource is not for sale', async () => {
 });
 
 test('FR-065, A-38: the ways to pay that are switched on; in test mode they say that no money moves', async () => {
-  const inTest = createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY'], testMode: true } }).api });
-  const off = createCheckout({ api: fakeApi({ options: { methods: [], testMode: false } }).api });
+  const inTest = createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY'], testMode: true, provider: 'test' } }).api });
+  const off = createCheckout({ api: fakeApi({ options: { methods: [], testMode: false, provider: 'none' } }).api });
 
-  assert.deepEqual(await inTest.options(), { testMode: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money (test: no money moves)' }] });
-  assert.deepEqual(await off.options(), { testMode: false, methods: [] });
+  assert.deepEqual(await inTest.options(), { testMode: true, provider: 'test', mobileMoney: false, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money (test: no money moves)' }] });
+  assert.deepEqual(await off.options(), { testMode: false, provider: 'none', mobileMoney: false, methods: [] });
 });
 
 test('FR-047, SRS 12.2 step 14: the student\'s earlier purchase of this resource, completed or still pending, is found', async () => {
@@ -115,4 +115,27 @@ test('FR-068: the history is the student\'s purchases as receipts, newest first 
   const history = await createCheckout({ api }).history();
 
   assert.deepEqual(history.map(item => [item.id, item.statusLabel, item.reference]), [['p-2', 'Pending', 'TEST-2'], ['p-1', 'Initiated', '']]);
+});
+
+test('A-43: with Flutterwave the page asks for the number and network; MTN or Airtel is guessed from the number', async () => {
+  const live = createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY'], testMode: false, provider: 'flutterwave' } }).api });
+  assert.deepEqual(await live.options(), { testMode: false, provider: 'flutterwave', mobileMoney: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] });
+  const checkout = createCheckout({ api: fakeApi().api });
+  assert.equal(checkout.networkOf('0772 123456'), 'MTN');
+  assert.equal(checkout.networkOf('+256 701 234567'), 'AIRTEL');
+  assert.equal(checkout.networkOf('0751234567'), 'AIRTEL');
+  assert.equal(checkout.networkOf('0391234567'), null);
+});
+
+test('A-43: buying with Flutterwave records the price, starts the mobile money charge and gives Flutterwave\'s page', async () => {
+  const { api, calls } = fakeApi({ start: purchase(), chargeMobileMoney: { purchaseId: 'p-1', redirect: 'https://checkout.example/1' } });
+
+  const started = await createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'MOBILE_MONEY',
+    { testMode: false, provider: 'flutterwave' }, { phoneNumber: '0771234567', network: 'MTN' });
+
+  assert.deepEqual(calls, [
+    ['start', 'premium-guides', 'g-1', 'MOBILE_MONEY'],
+    ['chargeMobileMoney', { purchaseId: 'p-1', phoneNumber: '0771234567', network: 'MTN' }],
+  ]);
+  assert.deepEqual(started, { id: 'p-1', redirect: 'https://checkout.example/1' });
 });
