@@ -54,11 +54,16 @@ export function createCheckout({ api }) {
       };
     },
 
-    /** FR-065: the ways to pay that are switched on; in test mode they say that no money moves (A-38). */
+    /**
+     * FR-065: the ways to pay that are switched on; in test mode they say that no money moves (A-38). With Flutterwave
+     * (A-43) the student gives a mobile money number and network.
+     */
     async options() {
-      const { methods, testMode } = await api.options();
+      const { methods, testMode, provider = testMode ? 'test' : 'none' } = await api.options();
       return {
         testMode,
+        provider,
+        mobileMoney: provider === 'flutterwave',
         methods: methods.map(value => ({ value, label: `${METHODS[value] ?? value}${testMode ? ' (test: no money moves)' : ''}` })),
       };
     },
@@ -78,11 +83,24 @@ export function createCheckout({ api }) {
      * SRS 12.1 steps 4 to 7: records the price shown, then pays through the test provider, whose reference the
      * purchase keeps. The payment stays pending until the provider says how it ended.
      */
-    async buy({ kind, id }, method, { testMode }) {
+    async buy({ kind, id }, method, { testMode, provider }, payer = {}) {
+      if (provider === 'flutterwave') {
+        const purchase = await api.start(kind, id, method);
+        const charged = await api.chargeMobileMoney({ purchaseId: purchase.id, phoneNumber: payer.phoneNumber, network: payer.network });
+        return { id: purchase.id, redirect: charged.redirect ?? null };
+      }
       if (!testMode) throw new Error('Payments are not available yet. Please try again later.');
       const started = await api.start(kind, id, method);
       const { reference } = await api.startTestPayment(started.price);
       return receiptOf(await api.pay(started.id, reference));
+    },
+
+    /** A-43: MTN or Airtel, guessed from the start of a Ugandan number; null when the number does not say. */
+    networkOf(number) {
+      const digits = String(number ?? '').replace(/[\s()+-]/g, '').replace(/^256/, '0');
+      if (/^07[678]/.test(digits)) return 'MTN';
+      if (/^07[045]/.test(digits)) return 'AIRTEL';
+      return null;
     },
 
     /** FR-068: the student's purchases, newest first. */
