@@ -1,175 +1,206 @@
-# Academic Learning Platform
+# RONSM Academic Learning Platform
 
-The backend and web screens of a mobile learning platform for secondary-school students. Students watch recorded
-lessons, read academic materials and download **free examination question papers**. They can buy
-**premium worked-solution guides** for those papers. Teachers upload content, and administrators review,
-publish and price it.
+[![Tests](https://github.com/KJoelMubuuke/RONSM/actions/workflows/tests.yml/badge.svg)](https://github.com/KJoelMubuuke/RONSM/actions/workflows/tests.yml)
+![Java 21](https://img.shields.io/badge/Java-21-orange)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
 
-It implements the domain and use cases of the project's Software Requirements Specification (SRS),
-sections 6.1–6.10 and 12. See [docs/traceability.md](docs/traceability.md) for each requirement.
+A learning platform for secondary-school students (S1–S6). Students watch recorded lessons, read academic
+materials, download free examination question papers and buy premium worked-solution guides. Content creators
+upload material, and administrators review, publish, price and manage it.
 
-- **Plain Java 21 + Maven**, organised as a **modular monolith** following **DDD**, **Clean Architecture**,
-  **SOLID** and the **component principles**.
-- **Built test-first (TDD).** 533 tests: the business rules run in seconds, 90 HTTP tests start the real
-  server, and the storage tests run against a real PostgreSQL. See [docs/TDD.md](docs/TDD.md).
-- **REST API on Spring Boot 4.1**, in two outer modules only (`rest-api`, `bootstrap`). The business modules
-  stay plain Java.
-- **PostgreSQL**, one schema per module, created and updated by Flyway at start-up. Data survives a restart
-  (SRS 7.3). The business rules only see interfaces (ports), so they run in memory in their own tests.
-- **One transaction per HTTP request**: a request that fails part-way keeps none of its changes.
-- **Web screens** in [frontend/](frontend/README.md): the 70 screens of the approved Stitch design, one folder per
-  module, built test-first with the same layers (581 tests, `node --test`). All 70 are live.
+| | |
+|---|---|
+| **Web app** | https://frontend-gold-six-83.vercel.app |
+| **API health** | https://ronsm-api.onrender.com/api/health |
 
-## Quick start
+## Contents
 
-Requirements: JDK 21, Maven 3.8 or later, and Docker (the storage and HTTP tests start PostgreSQL in a container).
+- [Features](#features)
+- [Technology](#technology)
+- [Architecture](#architecture)
+- [Project structure](#project-structure)
+- [Getting started](#getting-started)
+- [Configuration](#configuration)
+- [Testing](#testing)
+- [Deployment](#deployment)
+- [Documentation](#documentation)
+- [Current limitations](#current-limitations)
 
-```bash
-mvn test                     # build every module and run all tests
-mvn -pl commerce -am test    # one module (plus what it depends on)
+## Features
+
+**Students**
+- Register, sign in, choose a class, and manage their profile and password
+- Browse lessons, materials, question papers and premium guides by class, subject and topic
+- Watch recorded lessons with resume and transcripts, and follow their learning progress
+- Download free question papers; preview and buy premium guides
+- Keep copies for offline use, save items for later, and see a personal dashboard
+- Ask for help, report errors in guides, and receive notifications
+
+**Content creators**
+- Upload lessons, materials, question papers and premium guides, and submit them for review
+- Follow the status of their own submissions
+
+**Administrators**
+- Review, approve, publish, feature, price and archive content
+- Manage users and roles, transactions and refunds, and support requests
+- Read the audit log and sales reports, and change platform settings
+
+The web app has 70 screens, all connected to the API.
+
+## Technology
+
+| Layer | Technology |
+|---|---|
+| Backend | Java 21, Maven, Spring Boot 4.1 (web layer only) |
+| Database | PostgreSQL, one schema per module, migrations with Flyway |
+| File storage | Cloudflare R2 (S3-compatible), with time-limited signed links |
+| Frontend | HTML, Tailwind CSS and plain JavaScript modules, with no build step |
+| Testing | JUnit, Testcontainers (PostgreSQL), and `node --test` for the frontend |
+| CI | GitHub Actions |
+| Hosting | Render (API, Docker), Vercel (web app), Neon (PostgreSQL) |
+
+## Architecture
+
+The backend is a **modular monolith** built with Domain-Driven Design and Clean Architecture.
+
+- Each business area is a Maven module with the same layers: `api`, `domain`, `application` and `infrastructure`.
+- Modules talk to each other only through their `api` packages.
+- The business modules are plain Java. Spring Boot lives only in the two outer modules, `rest-api` and `bootstrap`.
+- Business rules depend on interfaces (ports), so they run in memory in tests and on PostgreSQL in production.
+- Each HTTP request runs in one database transaction.
+- Architecture tests fail the build if a module reaches into another module's internals, or if the domain
+  depends on infrastructure.
+
+The frontend mirrors the same modules and layers (`application`, `infrastructure`, `ui`).
+
+See [docs/architecture.md](docs/architecture.md) for the module diagram, dependency metrics and design decisions.
+
+## Project structure
+
+```
+shared-kernel   shared types: IDs, roles, money, events, audit and errors
+curriculum      education levels, subjects and topics
+entitlements    who may open which premium resource
+accounts        registration, sign-in, sessions, profiles, roles and password reset
+content         lessons, materials, papers and guides; review, publication and search
+commerce        purchases, payment verification, history, refunds and sales reports
+learning        history, resume position, progress, saved items and the dashboard
+support         help requests, guide-error reports and feedback
+notifications   inbox, preferences and announcements
+rest-api        HTTP endpoints
+bootstrap       wiring, application start-up, and end-to-end and architecture tests
+frontend        the web app (not a Maven module)
 ```
 
-GitHub Actions runs every backend and frontend test on each push and pull request
-([.github/workflows/tests.yml](.github/workflows/tests.yml)), so a full run does not need your computer.
-When the backend tests pass, the run also keeps the runnable API jar for 7 days, so you can run the API
-without building it yourself: `gh run download <run id> --name api-jar`.
+Inside each module:
 
-## Run the API
-
-### 1. Create the database (once)
-
-The API expects a PostgreSQL database called `ronsm`, owned by a user `ronsm`, on localhost:5432.
-Pick one of the two ways below.
-
-With PostgreSQL installed on this machine (it asks for the new user's password):
-
-```bash
-sudo -u postgres createuser --pwprompt ronsm
-sudo -u postgres createdb --owner ronsm ronsm
+```
+com.learningplatform.<module>
+├── api              the only package other modules may use
+├── domain           entities and value objects
+├── application      use cases
+│   └── port         interfaces the use cases need
+└── infrastructure   in-memory and PostgreSQL implementations
 ```
 
-Or with Docker (the data is kept in the `ronsm-data` volume):
+## Getting started
+
+**You need:** JDK 21, Maven 3.8+, Node.js 18+, and Docker (for the database and the storage tests).
+
+### 1. Start a database
 
 ```bash
-docker run -d --name ronsm-db --restart unless-stopped \
-  -e POSTGRES_USER=ronsm -e POSTGRES_DB=ronsm -e POSTGRES_PASSWORD='choose-a-database-password' \
+docker run -d --name ronsm-db \
+  -e POSTGRES_USER=ronsm -e POSTGRES_DB=ronsm -e POSTGRES_PASSWORD='choose-a-password' \
   -p 127.0.0.1:5432:5432 -v ronsm-data:/var/lib/postgresql/data postgres:16-alpine
 ```
 
-You don't create any tables. The API creates and updates them itself at every start.
+The API creates and updates its tables itself at start-up.
 
 ### 2. Start the API
 
 ```bash
 mvn -DskipTests package
-SPRING_DATASOURCE_PASSWORD='the-database-password' \
+SPRING_DATASOURCE_PASSWORD='choose-a-password' \
 PLATFORM_SETUP_ADMINISTRATOR_CONTACT=admin@example.com \
-PLATFORM_SETUP_ADMINISTRATOR_PASSWORD='choose-a-strong-password' \
+PLATFORM_SETUP_ADMINISTRATOR_PASSWORD='a-strong-password' \
 java -jar bootstrap/target/bootstrap-0.1.0-SNAPSHOT.jar
 ```
 
-The API listens on http://localhost:8080 (change it with `--server.port=9090`). On the first start it creates
-that administrator and seeds the curriculum (S1–S6, four subjects). Later starts find them already there and
-keep everything.
+The API runs on http://localhost:8080. On the first start it creates the administrator and seeds the
+curriculum (S1–S6, four subjects).
 
-To try payments without moving money, also set `PLATFORM_PAYMENTS_MODE=test`: the test provider then stands in
-for a real one (assumption A-38). Leave it unset where real students buy, until a provider is chosen.
-
-Passwords are only ever read from environment variables, never from a committed file. For a database
-elsewhere, also set `SPRING_DATASOURCE_URL` (for example `jdbc:postgresql://db.example.com:5432/ronsm`) and
-`SPRING_DATASOURCE_USERNAME`.
-
-Try it:
+### 3. Start the web app
 
 ```bash
-curl -X POST localhost:8080/api/auth/register -H 'Content-Type: application/json' \
-     -d '{"contact":"amina@example.com","password":"amina-pass-1"}'
-curl -X POST localhost:8080/api/auth/sign-in -H 'Content-Type: application/json' \
-     -d '{"contact":"amina@example.com","password":"amina-pass-1"}'     # returns a token
-curl localhost:8080/api/me -H 'Authorization: Bearer <token>'
+cd frontend
+npm start        # http://localhost:3000
 ```
 
-Every endpoint and error status is listed in [rest-api/README.md](rest-api/README.md).
+The development server serves the screens and forwards `/api` requests to the API.
 
-## Project structure
+## Configuration
 
-One Maven module per business area (bounded context):
+All settings are environment variables. Secrets are never stored in the repository.
 
-```
-shared-kernel   IDs, Role/Actor, Money, events, audit and error types shared by all modules
-curriculum      education levels, subjects, topics
-entitlements    who may open which premium resource
-accounts        registration, sign-in, sessions, password reset, profile, roles
-content         lessons, materials, question papers, premium guides, review and publication, search
-commerce        purchases, payment verification, transaction history, refunds, sales reports
-learning        viewing history, resume position, completion, saved items, dashboard
-support         guide-error reports, payment problems, feedback
-notifications   inbox, push, promotional opt-in, announcements
-rest-api        HTTP endpoints: JSON in, one use-case call, JSON out (accounts, curriculum, content and payments so far)
-bootstrap       wires everything together (Platform) and starts the server; end-to-end, HTTP and architecture tests
-frontend        the web screens (not a Maven module): see frontend/README.md
-```
+| Variable | Required | Purpose |
+|---|---|---|
+| `SPRING_DATASOURCE_URL` | in production | Database address. A JDBC URL, or a `postgresql://user:password@host/db` string as Neon shows it |
+| `SPRING_DATASOURCE_USERNAME` | in production | Database user (taken from the URL when it contains one) |
+| `SPRING_DATASOURCE_PASSWORD` | yes | Database password (taken from the URL when it contains one) |
+| `PLATFORM_SETUP_ADMINISTRATOR_CONTACT` | first start | Email of the first administrator |
+| `PLATFORM_SETUP_ADMINISTRATOR_PASSWORD` | first start | Password of the first administrator (at least 8 characters) |
+| `PLATFORM_STORAGE_ENDPOINT` | for files | S3 endpoint, for example `https://<account-id>.r2.cloudflarestorage.com` |
+| `PLATFORM_STORAGE_BUCKET` | for files | Bucket name |
+| `PLATFORM_STORAGE_ACCESS_KEY` | for files | Storage access key ID |
+| `PLATFORM_STORAGE_SECRET_KEY` | for files | Storage secret key |
+| `PLATFORM_STORAGE_REGION` | no | Storage region (default `auto`) |
+| `PLATFORM_PAYMENTS_MODE` | no | `test` turns on the test payment provider, in which no money moves |
 
-Each module folder has its own `README.md` saying what it does and which SRS sections it covers.
-Inside every module the packages are the same:
+Without the storage variables the API still runs, but uploading and opening files answers `503`.
 
-```
-com.learningplatform.<module>
-├── api              the only package other modules may use
-├── domain           business rules: entities and value objects
-├── application      use cases (services)
-│   └── port         interfaces the use cases need (repositories, gateways)
-└── infrastructure   implementations of the ports (in memory and PostgreSQL)
+## Testing
+
+```bash
+mvn test                      # every backend module
+mvn -pl commerce -am test     # one module and what it depends on
+cd frontend && npm test       # the web app
 ```
 
-Tests check these rules automatically. A module that imports another module's internals, or a domain class
-that imports infrastructure, fails the build.
+The backend suite covers business rules (in memory), PostgreSQL storage (Testcontainers), HTTP endpoints
+against the running server, and the architecture rules. GitHub Actions runs every test on each push and pull
+request, and keeps the built API jar as an artifact.
 
-## Where to start reading
+## Deployment
 
-1. **[docs/architecture.md](docs/architecture.md)**: modules, layers, how modules communicate, the
-   dependency principles with real numbers, and a debugging guide.
-2. **A journey test**, for example
-   [PremiumGuideJourneyTest](bootstrap/src/test/java/com/learningplatform/bootstrap/PremiumGuideJourneyTest.java).
-   It runs SRS 12.1 (a student buys a guide) through the real wiring. Put a breakpoint in it and step in.
-3. **One module from the inside out**, for example `commerce`:
-   - `domain/PaymentStatus` (the status rules)
-   - `domain/Purchase`
-   - `application/PurchaseService` (the use cases)
-   - `infrastructure/FakePaymentGateway`
-   - their tests
+| Part | Host | Configuration |
+|---|---|---|
+| API | Render (Docker) | [render.yaml](render.yaml) and [Dockerfile](Dockerfile); health check at `/api/health` |
+| Web app | Vercel | [frontend/vercel.json](frontend/vercel.json); `/api` is forwarded to the API |
+| Database | Neon PostgreSQL | address set with `SPRING_DATASOURCE_URL` |
+| Files | Cloudflare R2 | the `PLATFORM_STORAGE_*` variables; CORS allows the web app's origin |
 
-Using the platform from code (in memory, as the journey tests do; `Platform.create(clock, hasher,
-Storage.postgres(dataSource))` gives the same platform on PostgreSQL):
-
-```java
-Platform platform = Platform.inMemory(Clock.systemUTC());
-
-platform.authentication().registerFirstAdministrator("admin@school.ug", "a-strong-password");
-Actor admin = platform.authentication().authenticate(
-        platform.authentication().signIn("admin@school.ug", "a-strong-password").token());
-SeededCurriculum curriculum = CurriculumSeed.ugandaSecondary(platform.curriculum(), admin);
-// ... upload content with platform.authoring(), publish with platform.publication(), and so on.
-```
+Every merge into `main` deploys the API and the web app automatically.
 
 ## Documentation
 
-| File | What it holds |
+| Document | Contents |
 |---|---|
-| [docs/architecture.md](docs/architecture.md) | Structure, the reasons for it, storage and transactions, and how to extend it (REST, real payments) |
-| [docs/TDD.md](docs/TDD.md) | How the code was test-driven, the red and green log per module, and a catalogue of every test by module |
-| [docs/traceability.md](docs/traceability.md) | FR-001 … FR-072: where each is implemented and which test checks it |
-| [frontend/README.md](frontend/README.md) | The web screens: how to run and test them, which ones call the API, how they are built |
-| [frontend/docs/screens.md](frontend/docs/screens.md) | Every screen with its SRS references and whether it is live |
-| [docs/assumptions.md](docs/assumptions.md) | Every decision the SRS left open (A-01 … A-38), each with its reason and test |
+| [rest-api/README.md](rest-api/README.md) | Every endpoint, with who may call it, request, response and status codes |
+| [docs/architecture.md](docs/architecture.md) | Modules, layers, dependencies, storage and transactions |
+| [docs/traceability.md](docs/traceability.md) | Each SRS requirement (FR-001 to FR-072) mapped to code and tests |
+| [docs/assumptions.md](docs/assumptions.md) | Decisions the SRS leaves open, each with its reason and test |
+| [docs/TDD.md](docs/TDD.md) | The test-driven approach and a catalogue of the tests |
+| [frontend/README.md](frontend/README.md) | How the web app is built, run and tested |
+| [frontend/docs/screens.md](frontend/docs/screens.md) | All 70 screens with their SRS references |
 
-## Not built yet
+Each module also has its own `README.md`.
 
-These are outside this stage by design. Each has an interface ready:
+## Current limitations
 
-- REST endpoints for learning, support, notifications and the platform screens, and the screens that use them (they show the design until then)
-- a real payment provider (`PaymentGateway`); the test provider stands in for it (A-38)
-- file and video storage (`StorageReference`)
-- Firebase push (`PushSender`)
-
-The open business decisions are listed at the end of [docs/assumptions.md](docs/assumptions.md).
+- **Payments:** no real payment provider is connected yet. The test provider (`PLATFORM_PAYMENTS_MODE=test`)
+  stands in for an approved mobile-money gateway behind the `PaymentGateway` interface.
+- **Push notifications:** notifications appear in the in-app inbox; sending them to phones is behind the
+  `PushSender` interface and not connected to a push service yet.
+- **Mobile app:** the web app comes first; a mobile app can use the same REST API.
