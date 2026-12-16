@@ -73,9 +73,22 @@ export async function bindPurchaseConfirmation(view, { checkout, kind, id, docum
     return;
   }
 
-  onSubmit(view.querySelector('form[data-form=checkout]'), async ({ method }) => {
-    const purchase = await checkout.buy(item, method, { testMode: options.testMode });
-    navigate(address(PAGES.processing, { purchase: purchase.id }));
+  const form = view.querySelector('form[data-form=checkout]');
+  const mobileMoney = form.querySelector('[data-part=mobile-money]');
+  if (mobileMoney && options.mobileMoney) {
+    mobileMoney.hidden = false;
+    const phone = form.querySelector('[name=phoneNumber]');
+    const network = form.querySelector('[name=network]');
+    phone.required = true;
+    phone.addEventListener('input', async () => {
+      const guessed = await checkout.networkOf(phone.value);
+      if (guessed) network.value = guessed;
+    });
+  }
+
+  onSubmit(form, async ({ method, phoneNumber = '', network = '' }) => {
+    const started = await checkout.buy(item, method, options, { phoneNumber, network });
+    navigate(started.redirect ?? address(PAGES.processing, { purchase: started.id }));
   }, document);
 }
 
@@ -95,14 +108,14 @@ function outcomePage(receipt) {
  * the test provider answers (A-38); with a real provider they ask again (SRS 12.2 step 14). A payment that has ended
  * goes to its outcome's page.
  */
-export async function bindPaymentProcessing(view, { checkout, purchase, document, navigate }) {
+export async function bindPaymentProcessing(view, { checkout, purchase, document, navigate, every = (tick, ms) => setInterval(tick, ms) }) {
   const receipt = purchase ? await found(() => checkout.receipt(purchase)) : null;
   if (!receipt) return say(view, document, notAvailable('payment'));
   const ended = outcomePage(receipt);
   if (ended) return navigate(ended);
   if (receipt.status === 'REFUNDED') return say(view, document, `This payment for “${receipt.title}” was refunded.`);
 
-  const { testMode } = await checkout.options();
+  const { testMode, mobileMoney } = await checkout.options();
   const slot = slots(view, document, 'payment');
   write(slot('status'), 'Status: Pending Verification');
   write(slot('item'), `${receipt.title} • ${receipt.amount}`);
@@ -128,6 +141,23 @@ export async function bindPaymentProcessing(view, { checkout, purchase, document
     button.addEventListener('click', answer(() => checkout.simulate(receipt, button.dataset.outcome)));
   }
   view.querySelector('[data-action=check]')?.addEventListener('click', answer(() => checkout.check(receipt.id)));
+
+  if (mobileMoney) { // A-43: the student confirms on their phone; this page asks Flutterwave every few seconds
+    write(slot('instructions'), 'Check your phone and enter your Mobile Money PIN to approve the payment. This page updates by itself.');
+    let asked = 0;
+    let timer = null;
+    const tick = async () => {
+      if (++asked > 40) return clearInterval(timer); // about 3 minutes; after that the student can still check by hand
+      try {
+        const next = outcomePage(await checkout.check(receipt.id));
+        if (next) {
+          clearInterval(timer);
+          navigate(next);
+        }
+      } catch { /* a failed check is tried again on the next tick */ }
+    };
+    timer = every(tick, 5000);
+  }
 }
 
 /** Where a payment is shown while it is pending or once it has ended; null once it is refunded. */

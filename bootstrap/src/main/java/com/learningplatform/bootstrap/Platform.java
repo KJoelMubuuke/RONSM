@@ -66,6 +66,7 @@ public record Platform(
         PurchaseService purchases,
         TransactionAdminService transactions,
         FakePaymentGateway paymentGateway,
+        PaymentProviders paymentProviders,
         // Learning (SRS 6.7)
         ProgressService progress,
         LibraryService library,
@@ -109,7 +110,8 @@ public record Platform(
 
         PurchaseRepository purchaseRecords = storage.purchases();
         FakePaymentGateway paymentGateway = new FakePaymentGateway();
-        PurchaseService purchases = new PurchaseService(purchaseRecords, paymentGateway, catalog, entitlements,
+        PaymentProviders paymentProviders = new PaymentProviders(paymentGateway);
+        PurchaseService purchases = new PurchaseService(purchaseRecords, paymentProviders, catalog, entitlements,
                 entitlements, events, clock);
         TransactionAdminService transactions = new TransactionAdminService(purchaseRecords, entitlements, audit, clock);
 
@@ -137,7 +139,7 @@ public record Platform(
         events.subscribe(PurchaseCompleted.class, handlers::onPurchaseCompleted);
 
         return new Platform(events, audit, authentication, profiles, messages, curriculum, authoring, publication,
-                contentAccess, catalog, entitlements, purchases, transactions, paymentGateway, progress, library,
+                contentAccess, catalog, entitlements, purchases, transactions, paymentGateway, paymentProviders, progress, library,
                 dashboard, usage, support, notifications, push);
     }
 }

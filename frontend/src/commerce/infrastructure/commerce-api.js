@@ -19,6 +19,8 @@ export function createCommerceApi(http) {
     check: id => http.post(`/api/purchases/${encode(id)}/check`),
     /** SRS 12.3: the student gives up before paying */
     cancel: id => http.post(`/api/purchases/${encode(id)}/cancel`),
+    /** A-43: starts the purchase's mobile money payment; answers Flutterwave's page, or no page when the phone is asked */
+    chargeMobileMoney: body => http.post('/api/mobile-money/charges', body),
     /** A-38: the test provider begins a payment of this amount and gives its reference */
     startTestPayment: amount => http.post('/api/test-payments', { amount }),
     /** A-38: SUCCEEDED, FAILED or CANCELLED */

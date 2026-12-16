@@ -43,6 +43,16 @@ class PaymentModeTest {
     }
 
     @Test
+    void theFlutterwaveModeOffersMobileMoneyForRealMoney() { // A-43
+        PaymentOptions options = PaymentOptions.forMode("flutterwave");
+
+        assertEquals(List.of(PaymentMethod.MOBILE_MONEY), options.methods());
+        assertFalse(options.testMode());
+        assertEquals("flutterwave", options.provider());
+        assertEquals("test", PaymentOptions.forMode("test").provider());
+    }
+
+    @Test
     void anUnknownModeStopsTheStart() {
         assertThrows(IllegalArgumentException.class, () -> PaymentOptions.forMode("live"));
     }

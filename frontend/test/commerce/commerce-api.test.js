@@ -14,6 +14,8 @@ const requests = [
   ['pay', ['p/1', 'TEST-1'], ['post', '/api/purchases/p%2F1/payment', { transactionReference: 'TEST-1' }]],
   ['check', ['p/1'], ['post', '/api/purchases/p%2F1/check']],
   ['cancel', ['p/1'], ['post', '/api/purchases/p%2F1/cancel']],
+  ['chargeMobileMoney', [{ purchaseId: 'p-1', phoneNumber: '0771234567', network: 'MTN' }],
+    ['post', '/api/mobile-money/charges', { purchaseId: 'p-1', phoneNumber: '0771234567', network: 'MTN' }]],
   ['startTestPayment', [{ amount: 5000, currency: 'UGX' }], ['post', '/api/test-payments', { amount: { amount: 5000, currency: 'UGX' } }]],
   ['settleTestPayment', ['TEST-1/2', 'SUCCEEDED'], ['post', '/api/test-payments/TEST-1%2F2', { outcome: 'SUCCEEDED' }]],
   ['transactions', [], ['get', '/api/admin/transactions']],
