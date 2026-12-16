@@ -38,3 +38,6 @@ services:
         sync: false
       - key: PLATFORM_STORAGE_SECRET_KEY
         sync: false
+      # where Flutterwave sends students back after a mobile money payment (A-43)
+      - key: PLATFORM_WEB_URL
+        value: https://frontend-gold-six-83.vercel.app

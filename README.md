@@ -156,7 +156,9 @@ All settings are environment variables. Secrets are never stored in the reposito
 | `PLATFORM_STORAGE_ACCESS_KEY` | for files | Storage access key ID |
 | `PLATFORM_STORAGE_SECRET_KEY` | for files | Storage secret key |
 | `PLATFORM_STORAGE_REGION` | no | Storage region (default `auto`) |
-| `PLATFORM_PAYMENTS_MODE` | no | `test` turns on the test payment provider, in which no money moves |
+| `PLATFORM_PAYMENTS_MODE` | no | `test` turns on the test payment provider, in which no money moves; `flutterwave` takes real MTN and Airtel Mobile Money |
+| `PLATFORM_FLUTTERWAVE_SECRET_KEY` | with `flutterwave` | Flutterwave secret key (`FLWSECK_TEST-…` for testing, `FLWSECK-…` live) |
+| `PLATFORM_WEB_URL` | with `flutterwave` | The web app's address, where Flutterwave sends the student back |
 
 Without the storage variables the API still runs, but uploading and opening files answers `503`.
 
@@ -199,8 +201,9 @@ Each module also has its own `README.md`.
 
 ## Current limitations
 
-- **Payments:** no real payment provider is connected yet. The test provider (`PLATFORM_PAYMENTS_MODE=test`)
-  stands in for an approved mobile-money gateway behind the `PaymentGateway` interface.
+- **Payments:** MTN and Airtel Mobile Money through Flutterwave (`PLATFORM_PAYMENTS_MODE=flutterwave`). Live
+  payments start once the Flutterwave account is approved; until then its test keys, or the built-in test provider
+  (`PLATFORM_PAYMENTS_MODE=test`), are used.
 - **Push notifications:** notifications appear in the in-app inbox; sending them to phones is behind the
   `PushSender` interface and not connected to a push service yet.
 - **Mobile app:** the web app comes first; a mobile app can use the same REST API.
