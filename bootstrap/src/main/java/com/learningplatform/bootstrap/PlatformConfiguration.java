@@ -149,6 +149,24 @@ class PlatformConfiguration {
     }
 
     /**
+     * A-43: with PLATFORM_PAYMENTS_MODE=flutterwave, mobile money goes through Flutterwave with
+     * PLATFORM_FLUTTERWAVE_SECRET_KEY, and Flutterwave sends students back to PLATFORM_WEB_URL. Either one missing
+     * stops the start-up, so a site never offers a payment it cannot take.
+     */
+    @Bean
+    PaymentProviders paymentProviders(Platform platform, PaymentOptions options, Environment environment, Clock clock) {
+        if ("flutterwave".equals(options.provider())) {
+            String secretKey = environment.getProperty("platform.flutterwave.secret.key", "").strip();
+            if (secretKey.isEmpty() || environment.getProperty("platform.web.url", "").isBlank()) {
+                throw new IllegalStateException(
+                        "PLATFORM_PAYMENTS_MODE=flutterwave needs PLATFORM_FLUTTERWAVE_SECRET_KEY and PLATFORM_WEB_URL");
+            }
+            platform.paymentProviders().useFlutterwave(FlutterwaveGateway.connect(secretKey, clock));
+        }
+        return platform.paymentProviders();
+    }
+
+    /**
      * SRS 9.3, A-37: files in Cloudflare R2, or another S3-compatible store, when PLATFORM_STORAGE_ENDPOINT,
      * PLATFORM_STORAGE_BUCKET, PLATFORM_STORAGE_ACCESS_KEY and PLATFORM_STORAGE_SECRET_KEY are set
      * (PLATFORM_STORAGE_REGION is "auto", R2's, unless set). Until then the rest works, and uploading or opening a
