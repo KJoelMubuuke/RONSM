@@ -216,6 +216,18 @@
         <legend class="font-title text-title-sm text-on-surface mb-gutter-sm">Payment Method</legend>
         <div data-list="methods" class="flex flex-col gap-gutter-sm"></div>
       </fieldset>
+      <div data-part="mobile-money" hidden class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+        <label class="flex flex-col gap-1 font-label text-label-md text-on-surface">Mobile Money number
+          <input type="tel" name="phoneNumber" inputmode="tel" autocomplete="tel" placeholder="0771 234 567" class="min-h-[44px] rounded border-outline-subtle font-body text-body-md text-on-surface">
+        </label>
+        <label class="flex flex-col gap-1 font-label text-label-md text-on-surface">Network
+          <select name="network" class="min-h-[44px] rounded border-outline-subtle font-body text-body-md text-on-surface">
+            <option value="MTN">MTN Mobile Money</option>
+            <option value="AIRTEL">Airtel Money</option>
+          </select>
+        </label>
+        <p class="sm:col-span-2 font-body text-body-sm text-text-muted">After you proceed, your phone asks for your Mobile Money PIN to approve the payment.</p>
+      </div>
       <div data-part="earlier" hidden class="p-gutter-md rounded bg-surface-blue-tint border border-outline-subtle flex flex-wrap items-center justify-between gap-gutter-sm">
         <p class="font-body text-body-md text-on-surface" data-checkout="earlier"></p>
         <a href="../../../commerce/pages/purchase-history/PurchaseHistory.html" data-checkout="earlier-link" class="font-label text-label-lg text-primary hover:underline">See it</a>
