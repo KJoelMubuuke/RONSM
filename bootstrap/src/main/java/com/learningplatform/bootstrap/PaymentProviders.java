@@ -13,19 +13,19 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The payment providers the platform knows, behind the one {@link PaymentGateway} the purchases ask (A-38, A-43).
- * Each payment is asked of the provider that started it, told by the start of its reference: a Mobile Money
- * provider's own {@link MobileMoneyProvider#prefix() prefix}, or the test provider for every other reference.
+ * The payment providers the platform knows, behind the one {@link PaymentGateway} the purchases ask (A-38, A-43, A-44).
+ * Each payment is asked of the provider that started it, told by the start of its reference: a provider's own
+ * {@link PaymentProvider#prefix() prefix}, or the test provider for every other reference.
  * <p>
- * It knows providers only through {@link MobileMoneyProvider}, so a new provider is added without changing this
- * class. The provider switched on with {@link #use} takes the new Mobile Money payments.
+ * It knows providers only through their interfaces, so a new provider is added without changing this class. The
+ * provider switched on with {@link #use} takes the new payments of whatever it supports: Mobile Money, cards or both.
  */
 public final class PaymentProviders implements PaymentGateway {
 
     private final FakePaymentGateway test;
     private final Set<String> knownPrefixes;
-    private final List<MobileMoneyProvider> connected = new CopyOnWriteArrayList<>();
-    private volatile MobileMoneyProvider inUse;
+    private final List<PaymentProvider> connected = new CopyOnWriteArrayList<>();
+    private volatile PaymentProvider inUse;
 
     /**
      * @param knownPrefixes the reference prefixes of every real provider the platform can use, switched on or not, so a
@@ -36,20 +36,25 @@ public final class PaymentProviders implements PaymentGateway {
         this.knownPrefixes = Set.copyOf(knownPrefixes);
     }
 
-    /** Connects this provider; from now on it takes the new Mobile Money payments. */
-    void use(MobileMoneyProvider provider) {
+    /** Connects this provider; from now on it takes the new payments of whatever it supports. */
+    void use(PaymentProvider provider) {
         connected.add(Objects.requireNonNull(provider));
         inUse = provider;
     }
 
-    /** The provider that takes new Mobile Money payments, if one is switched on. */
+    /** The provider that takes new Mobile Money payments, if the one switched on takes them. */
     Optional<MobileMoneyProvider> mobileMoney() {
-        return Optional.ofNullable(inUse);
+        return inUse instanceof MobileMoneyProvider mobileMoney ? Optional.of(mobileMoney) : Optional.empty();
+    }
+
+    /** The provider that takes new card payments, if the one switched on takes them. */
+    Optional<CardProvider> card() {
+        return inUse instanceof CardProvider card ? Optional.of(card) : Optional.empty();
     }
 
     @Override
     public Optional<PaymentCheck> check(PaymentMethod method, String reference) {
-        for (MobileMoneyProvider provider : connected) {
+        for (PaymentProvider provider : connected) {
             if (reference.startsWith(provider.prefix())) {
                 return provider.check(method, reference);
             }

@@ -7,5 +7,7 @@ package com.learningplatform.commerce.api;
 public enum PaymentMethod {
     APP_STORE,
     GOOGLE_PLAY,
-    MOBILE_MONEY
+    MOBILE_MONEY,
+    /** Visa or Mastercard, typed on the payment provider's own page (A-44). */
+    CARD
 }
