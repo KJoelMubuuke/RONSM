@@ -91,4 +91,47 @@ class PaymentProvidersTest {
         assertEquals(Outcome.SUCCEEDED, providers.check(PaymentMethod.MOBILE_MONEY, "TEST-1").orElseThrow().outcome());
         assertEquals(1, test.checks("TEST-1"));
     }
+
+    /** A provider that takes cards only. */
+    private static final class Cards implements CardProvider {
+
+        @Override
+        public String prefix() {
+            return "CARDS-";
+        }
+
+        @Override
+        public String newReference(String purchaseId) {
+            return "CARDS-" + purchaseId;
+        }
+
+        @Override
+        public String startCheckout(Checkout checkout) {
+            return "https://pay.example/" + checkout.reference();
+        }
+
+        @Override
+        public Optional<PaymentCheck> check(PaymentMethod method, String reference) {
+            return Optional.of(new PaymentCheck(Outcome.FAILED, PRICE));
+        }
+    }
+
+    @Test
+    void aCardProviderTakesCardPaymentsAndNoMobileMoney() { // interface segregation: each provider has what it supports
+        PaymentProviders providers = new PaymentProviders(test, Set.of());
+        Cards cards = new Cards();
+        providers.use(cards);
+
+        assertSame(cards, providers.card().orElseThrow());
+        assertTrue(providers.mobileMoney().isEmpty());
+        assertEquals(Outcome.FAILED, providers.check(PaymentMethod.CARD, "CARDS-1").orElseThrow().outcome());
+    }
+
+    @Test
+    void aMobileMoneyProviderTakesNoCards() {
+        PaymentProviders providers = new PaymentProviders(test, Set.of());
+        providers.use(new Acme());
+
+        assertTrue(providers.card().isEmpty());
+    }
 }
