@@ -140,12 +140,13 @@ class PlatformConfiguration {
     }
 
     /**
-     * FR-065, A-38: PLATFORM_PAYMENTS_MODE=test offers mobile money through the test provider; unset, nothing can be
-     * paid until a real provider is chosen (SRS 20 item 57). Any other value stops the start-up.
+     * FR-065, A-38, A-43: PLATFORM_PAYMENTS_MODE=test offers mobile money through the test provider, and the name of a
+     * provider of the {@link MobileMoneyCatalogue} offers it for real money; unset, nothing can be paid until a provider
+     * is chosen (SRS 20 item 57). Any other value stops the start-up.
      */
     @Bean
     PaymentOptions paymentOptions(Environment environment) {
-        return PaymentOptions.forMode(environment.getProperty("platform.payments.mode", ""));
+        return PaymentOptions.forMode(environment.getProperty("platform.payments.mode", ""), MobileMoneyCatalogue.modes());
     }
 
     /**
