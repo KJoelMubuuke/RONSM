@@ -21,14 +21,15 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * Paying a purchase with MTN or Airtel Mobile Money through Flutterwave (SRS 12.1 steps 5 to 7, A-43).
- * {@code POST /api/mobile-money/charges} starts the charge for the purchase's recorded price and records Flutterwave's
- * reference on the purchase, which is then pending. It answers the Flutterwave page the student opens to confirm, or no
- * page when the PIN prompt goes straight to their phone. Flutterwave sends the student back to Payment Processing,
- * where the platform asks Flutterwave how the payment ended before granting anything (FR-045).
+ * Paying a purchase with MTN or Airtel Mobile Money through the provider that is switched on (SRS 12.1 steps 5 to 7,
+ * A-43). {@code POST /api/mobile-money/charges} starts the charge for the purchase's recorded price and records the
+ * provider's reference on the purchase, which is then pending. It answers the provider's page the student opens to
+ * confirm, or no page when the PIN prompt goes straight to their phone. The provider sends the student back to Payment
+ * Processing, where the platform asks it how the payment ended before granting anything (FR-045).
  * <p>
- * It answers 404 unless PLATFORM_PAYMENTS_MODE is {@code flutterwave}. Flutterwave needs an email for its receipt:
- * the student's contact when it is one, otherwise the first administrator's (A-43).
+ * It knows the provider only as a {@link MobileMoneyProvider}, so it works unchanged with any of them. It answers 404
+ * while no provider is switched on. Providers need an email for their receipt: the student's contact when it is one,
+ * otherwise the first administrator's (A-43).
  */
 @RestController
 @Transactional
@@ -55,16 +56,16 @@ class MobileMoneyCheckout {
     @PostMapping("/api/mobile-money/charges")
     @ResponseStatus(HttpStatus.CREATED)
     Started pay(Actor actor, @RequestBody Pay body) {
-        FlutterwaveGateway flutterwave = providers.flutterwave().orElseThrow(() ->
-                new NotFoundException("Mobile money is off: PLATFORM_PAYMENTS_MODE is not flutterwave"));
+        MobileMoneyProvider provider = providers.mobileMoney().orElseThrow(() ->
+                new NotFoundException("Mobile money is off: PLATFORM_PAYMENTS_MODE names no Mobile Money provider"));
         PurchaseId id = purchaseId(body.purchaseId());
         PurchaseView purchase = purchases.purchase(actor, id);
         if (purchase.status() != PaymentStatus.INITIATED) {
             throw new ConflictException("This purchase is already being paid, or has ended");
         }
         ProfileView me = profiles.profileOf(actor);
-        String reference = flutterwave.newReference(id.value().toString());
-        Optional<String> page = flutterwave.start(new FlutterwaveGateway.Charge(reference, purchase.price(),
+        String reference = provider.newReference(id.value().toString());
+        Optional<String> page = provider.start(new MobileMoneyProvider.Charge(reference, purchase.price(),
                 emailFor(me), body.phoneNumber(), body.network(), me.displayName().orElse(me.contact()),
                 webUrl() + "/commerce/pages/payment-processing/PaymentProcessing.html?purchase=" + id.value()));
         purchases.submitPayment(actor, id, reference);
@@ -85,7 +86,7 @@ class MobileMoneyCheckout {
     private String webUrl() {
         String url = environment.getProperty("platform.web.url", "").strip();
         if (url.isEmpty()) {
-            throw new IllegalStateException("Set PLATFORM_WEB_URL, the web app's address, so Flutterwave can send the student back");
+            throw new IllegalStateException("Set PLATFORM_WEB_URL, the web app's address, so the payment provider can send the student back");
         }
         return url.endsWith("/") ? url.substring(0, url.length() - 1) : url;
     }

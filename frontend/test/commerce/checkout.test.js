@@ -127,11 +127,25 @@ test('A-43: with Flutterwave the page asks for the number and network; MTN or Ai
   assert.equal(checkout.networkOf('0391234567'), null);
 });
 
+test('A-43: any real provider, not only Flutterwave, gets the mobile money checkout; test and none do not', async () => {
+  const optionsFor = async (provider, testMode = false, methods = ['MOBILE_MONEY']) =>
+    (await createCheckout({ api: fakeApi({ options: { methods, testMode, provider } }).api }).options()).mobileMoney;
+
+  assert.equal(await optionsFor('acme'), true);
+  assert.equal(await optionsFor('test', true), false);
+  assert.equal(await optionsFor('none', false, []), false);
+
+  const { api, calls } = fakeApi({ start: purchase(), chargeMobileMoney: { purchaseId: 'p-1', redirect: null } });
+  await createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'MOBILE_MONEY',
+    { testMode: false, provider: 'acme', mobileMoney: true }, { phoneNumber: '0701234567', network: 'AIRTEL' });
+  assert.deepEqual(calls.at(-1), ['chargeMobileMoney', { purchaseId: 'p-1', phoneNumber: '0701234567', network: 'AIRTEL' }]);
+});
+
 test('A-43: buying with Flutterwave records the price, starts the mobile money charge and gives Flutterwave\'s page', async () => {
   const { api, calls } = fakeApi({ start: purchase(), chargeMobileMoney: { purchaseId: 'p-1', redirect: 'https://checkout.example/1' } });
 
   const started = await createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'MOBILE_MONEY',
-    { testMode: false, provider: 'flutterwave' }, { phoneNumber: '0771234567', network: 'MTN' });
+    { testMode: false, provider: 'flutterwave', mobileMoney: true }, { phoneNumber: '0771234567', network: 'MTN' });
 
   assert.deepEqual(calls, [
     ['start', 'premium-guides', 'g-1', 'MOBILE_MONEY'],

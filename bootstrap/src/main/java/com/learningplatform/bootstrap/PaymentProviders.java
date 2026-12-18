@@ -6,38 +6,57 @@ import com.learningplatform.commerce.application.port.PaymentCheck.Outcome;
 import com.learningplatform.commerce.application.port.PaymentGateway;
 import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * The payment providers the platform knows, behind the one {@link PaymentGateway} the purchases ask (A-38, A-43). Each
- * payment is asked of the provider that started it, told by its reference: Flutterwave's start with
- * {@value FlutterwaveGateway#PREFIX}, the test provider's with TEST-. Flutterwave joins at start-up when
- * PLATFORM_PAYMENTS_MODE is {@code flutterwave}.
+ * The payment providers the platform knows, behind the one {@link PaymentGateway} the purchases ask (A-38, A-43).
+ * Each payment is asked of the provider that started it, told by the start of its reference: a Mobile Money
+ * provider's own {@link MobileMoneyProvider#prefix() prefix}, or the test provider for every other reference.
+ * <p>
+ * It knows providers only through {@link MobileMoneyProvider}, so a new provider is added without changing this
+ * class. The provider switched on with {@link #use} takes the new Mobile Money payments.
  */
 public final class PaymentProviders implements PaymentGateway {
 
     private final FakePaymentGateway test;
-    private volatile FlutterwaveGateway flutterwave;
+    private final Set<String> knownPrefixes;
+    private final List<MobileMoneyProvider> connected = new CopyOnWriteArrayList<>();
+    private volatile MobileMoneyProvider inUse;
 
-    PaymentProviders(FakePaymentGateway test) {
+    /**
+     * @param knownPrefixes the reference prefixes of every real provider the platform can use, switched on or not, so a
+     *                      payment of one that is switched off waits instead of being asked of the test provider
+     */
+    PaymentProviders(FakePaymentGateway test, Set<String> knownPrefixes) {
         this.test = Objects.requireNonNull(test);
+        this.knownPrefixes = Set.copyOf(knownPrefixes);
     }
 
-    void useFlutterwave(FlutterwaveGateway flutterwave) {
-        this.flutterwave = Objects.requireNonNull(flutterwave);
+    /** Connects this provider; from now on it takes the new Mobile Money payments. */
+    void use(MobileMoneyProvider provider) {
+        connected.add(Objects.requireNonNull(provider));
+        inUse = provider;
     }
 
-    Optional<FlutterwaveGateway> flutterwave() {
-        return Optional.ofNullable(flutterwave);
+    /** The provider that takes new Mobile Money payments, if one is switched on. */
+    Optional<MobileMoneyProvider> mobileMoney() {
+        return Optional.ofNullable(inUse);
     }
 
     @Override
     public Optional<PaymentCheck> check(PaymentMethod method, String reference) {
-        if (reference.startsWith(FlutterwaveGateway.PREFIX)) {
-            FlutterwaveGateway current = flutterwave;
-            // real money is never failed because a setting changed: the payment waits until Flutterwave is back
-            return current == null ? Optional.of(new PaymentCheck(Outcome.PENDING, null)) : current.check(method, reference);
+        for (MobileMoneyProvider provider : connected) {
+            if (reference.startsWith(provider.prefix())) {
+                return provider.check(method, reference);
+            }
+        }
+        if (knownPrefixes.stream().anyMatch(reference::startsWith)) {
+            // real money is never failed because a setting changed: the payment waits until its provider is back
+            return Optional.of(new PaymentCheck(Outcome.PENDING, null));
         }
         return test.check(method, reference);
     }

@@ -8,6 +8,7 @@ import com.learningplatform.content.api.PremiumGuideId;
 import com.learningplatform.content.api.QuestionPaperId;
 import com.learningplatform.content.application.NewPremiumGuide;
 import com.learningplatform.content.application.NewQuestionPaper;
+import com.learningplatform.commerce.application.port.PaymentCheck;
 import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
 import com.learningplatform.sharedkernel.ConflictException;
 import com.learningplatform.sharedkernel.Money;
@@ -19,9 +20,12 @@ import org.springframework.mock.env.MockEnvironment;
 import java.time.Year;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import static com.learningplatform.bootstrap.TestPlatform.pdf;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -64,7 +68,7 @@ class MobileMoneyCheckoutTest {
     }
 
     private MobileMoneyCheckout checkout() {
-        fx.platform.paymentProviders().useFlutterwave(flutterwave);
+        fx.platform.paymentProviders().use(flutterwave);
         return checkout(fx.platform.paymentProviders());
     }
 
@@ -97,9 +101,9 @@ class MobileMoneyCheckoutTest {
     }
 
     @Test
-    void withoutFlutterwaveThereIsNoMobileMoneyCheckout() {
+    void withoutAProviderThereIsNoMobileMoneyCheckout() {
         PurchaseId id = fx.platform.purchases().initiatePurchase(fx.student, guide, PaymentMethod.MOBILE_MONEY);
-        MobileMoneyCheckout off = checkout(new PaymentProviders(new FakePaymentGateway()));
+        MobileMoneyCheckout off = checkout(new PaymentProviders(new FakePaymentGateway(), Set.of()));
 
         assertThrows(NotFoundException.class,
                 () -> off.pay(fx.student, new MobileMoneyCheckout.Pay(id.value().toString(), "0771234567", "MTN")));
@@ -107,11 +111,48 @@ class MobileMoneyCheckoutTest {
 
     @Test
     void paymentsStartedWithFlutterwaveAreAskedOfFlutterwaveAndTestOnesOfTheTestProvider() {
-        PaymentProviders providers = new PaymentProviders(new FakePaymentGateway());
+        PaymentProviders providers = new PaymentProviders(new FakePaymentGateway(), Set.of(FlutterwaveGateway.PREFIX));
         assertEquals(PaymentStatus.PENDING.name(), providers.check(PaymentMethod.MOBILE_MONEY, "FLW-x-1").orElseThrow().outcome().name(),
                 "a Flutterwave payment stays pending while Flutterwave is switched off: real money is never failed by a setting");
-        providers.useFlutterwave(flutterwave);
+        providers.use(flutterwave);
         providers.check(PaymentMethod.MOBILE_MONEY, "FLW-x-1");
         assertTrue(sent.getLast().contains("tx_ref=FLW-x-1"));
+    }
+
+    @Test
+    void anyProviderCanTakeTheCheckout() { // open/closed: the checkout knows the interface, not Flutterwave
+        List<MobileMoneyProvider.Charge> charges = new ArrayList<>();
+        fx.platform.paymentProviders().use(new MobileMoneyProvider() {
+            @Override
+            public String prefix() {
+                return "ACME-";
+            }
+
+            @Override
+            public String newReference(String purchaseId) {
+                return "ACME-" + purchaseId;
+            }
+
+            @Override
+            public Optional<String> start(Charge charge) {
+                charges.add(charge);
+                return Optional.empty();
+            }
+
+            @Override
+            public Optional<PaymentCheck> check(PaymentMethod method, String reference) {
+                return Optional.of(new PaymentCheck(PaymentCheck.Outcome.PENDING, PRICE));
+            }
+        });
+        PurchaseId id = fx.platform.purchases().initiatePurchase(fx.student, guide, PaymentMethod.MOBILE_MONEY);
+
+        MobileMoneyCheckout.Started started = checkout(fx.platform.paymentProviders()).pay(fx.student,
+                new MobileMoneyCheckout.Pay(id.value().toString(), "0701234567", "AIRTEL"));
+
+        assertNull(started.redirect(), "the PIN prompt went straight to the phone");
+        assertEquals("ACME-" + id.value(), charges.getFirst().reference());
+        assertEquals(PRICE, charges.getFirst().amount());
+        assertEquals("AIRTEL", charges.getFirst().network());
+        assertEquals(PaymentStatus.PENDING, fx.platform.purchases().purchase(fx.student, id).status());
     }
 }

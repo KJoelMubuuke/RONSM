@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -28,7 +29,7 @@ class PaymentModeTest {
 
     @Test
     void withoutAModeNothingCanBePaid() {
-        PaymentOptions options = PaymentOptions.forMode("");
+        PaymentOptions options = PaymentOptions.forMode("", MobileMoneyCatalogue.modes());
 
         assertEquals(List.of(), options.methods());
         assertFalse(options.testMode());
@@ -36,7 +37,7 @@ class PaymentModeTest {
 
     @Test
     void theTestModeOffersMobileMoneyThroughTheTestProvider() {
-        PaymentOptions options = PaymentOptions.forMode("test");
+        PaymentOptions options = PaymentOptions.forMode("test", MobileMoneyCatalogue.modes());
 
         assertEquals(List.of(PaymentMethod.MOBILE_MONEY), options.methods());
         assertTrue(options.testMode());
@@ -44,22 +45,31 @@ class PaymentModeTest {
 
     @Test
     void theFlutterwaveModeOffersMobileMoneyForRealMoney() { // A-43
-        PaymentOptions options = PaymentOptions.forMode("flutterwave");
+        PaymentOptions options = PaymentOptions.forMode("flutterwave", MobileMoneyCatalogue.modes());
 
         assertEquals(List.of(PaymentMethod.MOBILE_MONEY), options.methods());
         assertFalse(options.testMode());
         assertEquals("flutterwave", options.provider());
-        assertEquals("test", PaymentOptions.forMode("test").provider());
+        assertEquals("test", PaymentOptions.forMode("test", MobileMoneyCatalogue.modes()).provider());
+    }
+
+    @Test
+    void anyProviderOfTheCatalogueIsAModeForRealMoney() { // open/closed: the options name no provider themselves
+        PaymentOptions options = PaymentOptions.forMode("Acme", Set.of("acme"));
+
+        assertEquals(List.of(PaymentMethod.MOBILE_MONEY), options.methods());
+        assertFalse(options.testMode());
+        assertEquals("acme", options.provider());
     }
 
     @Test
     void anUnknownModeStopsTheStart() {
-        assertThrows(IllegalArgumentException.class, () -> PaymentOptions.forMode("live"));
+        assertThrows(IllegalArgumentException.class, () -> PaymentOptions.forMode("live", MobileMoneyCatalogue.modes()));
     }
 
     @Test
     void theTestProviderAnswersOnlyInTestMode() {
-        TestPaymentProvider provider = new TestPaymentProvider(new FakePaymentGateway(), PaymentOptions.forMode(""));
+        TestPaymentProvider provider = new TestPaymentProvider(new FakePaymentGateway(), PaymentOptions.forMode("", MobileMoneyCatalogue.modes()));
         TestPaymentProvider.Start start = new TestPaymentProvider.Start(new TestPaymentProvider.Amount(BigDecimal.valueOf(5000), "UGX"));
 
         assertThrows(NotFoundException.class, () -> provider.start(STUDENT, start));
