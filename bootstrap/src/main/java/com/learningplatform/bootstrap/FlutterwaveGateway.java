@@ -3,7 +3,6 @@ package com.learningplatform.bootstrap;
 import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.application.port.PaymentCheck;
 import com.learningplatform.commerce.application.port.PaymentCheck.Outcome;
-import com.learningplatform.commerce.application.port.PaymentGateway;
 import com.learningplatform.sharedkernel.Money;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -35,7 +34,7 @@ import java.util.Set;
  * References start with {@value #PREFIX} and carry the purchase and the second the charge began, so a payment
  * Flutterwave never registered can be told apart from one it has not registered yet.
  */
-final class FlutterwaveGateway implements PaymentGateway {
+final class FlutterwaveGateway implements MobileMoneyProvider {
 
     static final String PREFIX = "FLW-";
     private static final Set<String> NETWORKS = Set.of("MTN", "AIRTEL");
@@ -48,11 +47,6 @@ final class FlutterwaveGateway implements PaymentGateway {
     }
 
     record Reply(int status, String body) {
-    }
-
-    /** What to collect, from whom, and where Flutterwave sends the student back to. */
-    record Charge(String reference, Money amount, String email, String phoneNumber, String network, String fullName,
-                  String returnUrl) {
     }
 
     private final Transport transport;
@@ -88,12 +82,19 @@ final class FlutterwaveGateway implements PaymentGateway {
         }, clock);
     }
 
-    String newReference(String purchaseId) {
+    @Override
+    public String prefix() {
+        return PREFIX;
+    }
+
+    @Override
+    public String newReference(String purchaseId) {
         return PREFIX + purchaseId + "-" + clock.instant().getEpochSecond();
     }
 
     /** Starts the charge; gives the Flutterwave page the student must open, or empty if the prompt goes to the phone. */
-    Optional<String> start(Charge charge) {
+    @Override
+    public Optional<String> start(Charge charge) {
         String network = charge.network() == null ? "" : charge.network().strip().toUpperCase();
         if (!NETWORKS.contains(network)) {
             throw new IllegalArgumentException("Choose MTN or Airtel for mobile money");
