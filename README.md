@@ -228,8 +228,9 @@ All settings are environment variables. Secrets are never stored in the reposito
 | `PLATFORM_STORAGE_ACCESS_KEY` | for files | Storage access key ID |
 | `PLATFORM_STORAGE_SECRET_KEY` | for files | Storage secret key |
 | `PLATFORM_STORAGE_REGION` | no | Storage region (default `auto`) |
-| `PLATFORM_PAYMENTS_MODE` | no | `test` turns on the test payment provider, in which no money moves; `flutterwave` takes real MTN and Airtel Mobile Money |
+| `PLATFORM_PAYMENTS_MODE` | no | `test` turns on the test payment provider, in which no money moves; `flutterwave` takes real MTN and Airtel Mobile Money; `jjuma` takes real Mobile Money and cards |
 | `PLATFORM_FLUTTERWAVE_SECRET_KEY` | with `flutterwave` | Flutterwave secret key (`FLWSECK_TEST-…` for testing, `FLWSECK-…` live) |
+| `PLATFORM_JJUMA_SECRET_KEY` | with `jjuma` | JJuma secret key (`bp_test_sec_…` for testing, `bp_live_sec_…` live) |
 | `PLATFORM_WEB_URL` | with `flutterwave` | The web app's address, where the payment provider sends the student back |
 
 Without the storage variables the API still runs, but uploading and opening files answers `503`.
@@ -322,7 +323,7 @@ Each module also has its own `README.md`.
 | Area | Status |
 |---|---|
 | Web app (70 screens) and REST API | ✅ Complete and deployed |
-| Payments | Flutterwave Mobile Money and card checkout are built. They are off in production until a payment account is approved; `PLATFORM_PAYMENTS_MODE=test` runs the built-in test provider |
+| Payments | JJuma (Mobile Money and cards) and Flutterwave (Mobile Money) are built. Real payments start once a provider's live keys are set; `PLATFORM_PAYMENTS_MODE=test` runs the built-in test provider |
 | Push notifications | Notifications appear in the in-app inbox. Sending them to phones is behind the `PushSender` interface and not connected to a push service yet |
 | Mobile app | Not started. It will use the same REST API |
 
