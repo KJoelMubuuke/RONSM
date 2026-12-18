@@ -75,16 +75,25 @@ export async function bindPurchaseConfirmation(view, { checkout, kind, id, docum
 
   const form = view.querySelector('form[data-form=checkout]');
   const mobileMoney = form.querySelector('[data-part=mobile-money]');
+  const card = form.querySelector('[data-part=card]');
+  const phone = form.querySelector('[name=phoneNumber]');
   if (mobileMoney && options.mobileMoney) {
-    mobileMoney.hidden = false;
-    const phone = form.querySelector('[name=phoneNumber]');
     const network = form.querySelector('[name=network]');
-    phone.required = true;
     phone.addEventListener('input', async () => {
       const guessed = await checkout.networkOf(phone.value);
       if (guessed) network.value = guessed;
     });
   }
+  // A-43, A-44: the number is asked for Mobile Money only; a card is typed on the provider's own page
+  const showChosen = () => {
+    const chosen = [...form.querySelectorAll('[name=method]')].find(choice => choice.checked)?.value;
+    const payingByMobileMoney = options.mobileMoney && chosen === 'MOBILE_MONEY';
+    if (mobileMoney) mobileMoney.hidden = !payingByMobileMoney;
+    if (phone) phone.required = payingByMobileMoney;
+    if (card) card.hidden = !(options.card && chosen === 'CARD');
+  };
+  form.querySelectorAll('[name=method]').forEach(choice => choice.addEventListener('change', showChosen));
+  showChosen();
 
   onSubmit(form, async ({ method, phoneNumber = '', network = '' }) => {
     const started = await checkout.buy(item, method, options, { phoneNumber, network });
@@ -115,7 +124,7 @@ export async function bindPaymentProcessing(view, { checkout, purchase, document
   if (ended) return navigate(ended);
   if (receipt.status === 'REFUNDED') return say(view, document, `This payment for “${receipt.title}” was refunded.`);
 
-  const { testMode, mobileMoney } = await checkout.options();
+  const { testMode, live } = await checkout.options();
   const slot = slots(view, document, 'payment');
   write(slot('status'), 'Status: Pending Verification');
   write(slot('item'), `${receipt.title} • ${receipt.amount}`);
@@ -142,8 +151,10 @@ export async function bindPaymentProcessing(view, { checkout, purchase, document
   }
   view.querySelector('[data-action=check]')?.addEventListener('click', answer(() => checkout.check(receipt.id)));
 
-  if (mobileMoney) { // A-43: the student confirms on their phone; this page asks the provider every few seconds
-    write(slot('instructions'), 'Check your phone and enter your Mobile Money PIN to approve the payment. This page updates by itself.');
+  if (live) { // A-43, A-44: the provider confirms the payment; this page asks it every few seconds
+    write(slot('instructions'), receipt.paidWith === 'CARD'
+      ? 'We are confirming your card payment with the provider. This page updates by itself.'
+      : 'Check your phone and enter your Mobile Money PIN to approve the payment. This page updates by itself.');
     let asked = 0;
     let timer = null;
     const tick = async () => {

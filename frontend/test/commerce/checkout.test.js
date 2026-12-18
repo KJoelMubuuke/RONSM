@@ -30,8 +30,8 @@ test('FR-065, A-38: the ways to pay that are switched on; in test mode they say 
   const inTest = createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY'], testMode: true, provider: 'test' } }).api });
   const off = createCheckout({ api: fakeApi({ options: { methods: [], testMode: false, provider: 'none' } }).api });
 
-  assert.deepEqual(await inTest.options(), { testMode: true, provider: 'test', mobileMoney: false, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money (test: no money moves)' }] });
-  assert.deepEqual(await off.options(), { testMode: false, provider: 'none', mobileMoney: false, methods: [] });
+  assert.deepEqual(await inTest.options(), { testMode: true, provider: 'test', live: false, mobileMoney: false, card: false, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money (test: no money moves)' }] });
+  assert.deepEqual(await off.options(), { testMode: false, provider: 'none', live: false, mobileMoney: false, card: false, methods: [] });
 });
 
 test('FR-047, SRS 12.2 step 14: the student\'s earlier purchase of this resource, completed or still pending, is found', async () => {
@@ -86,8 +86,8 @@ test('FR-050, FR-067: a receipt has the item, the amount, the way of paying, the
   assert.deepEqual(calls, [['purchase', 'p-1']]);
   assert.deepEqual(receipt, {
     id: 'p-1', kind: 'premium-guides', resourceId: 'g-1', noun: 'Guide', title: 'Worked answers', amount: 'UGX 15,000',
-    method: 'Mobile Money', reference: 'TEST-1', status: 'COMPLETED', statusLabel: 'Completed', started: '14 Dec 2026',
-    completed: '14 Dec 2026',
+    method: 'Mobile Money', paidWith: 'MOBILE_MONEY', reference: 'TEST-1', status: 'COMPLETED', statusLabel: 'Completed',
+    started: '14 Dec 2026', completed: '14 Dec 2026',
   });
 });
 

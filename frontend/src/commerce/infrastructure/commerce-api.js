@@ -21,6 +21,8 @@ export function createCommerceApi(http) {
     cancel: id => http.post(`/api/purchases/${encode(id)}/cancel`),
     /** A-43: starts the purchase's mobile money payment; answers the provider's page, or no page when the phone is asked */
     chargeMobileMoney: body => http.post('/api/mobile-money/charges', body),
+    /** A-44: opens the card provider's page for the purchase and answers its address */
+    startCardCheckout: body => http.post('/api/card/checkouts', body),
     /** A-38: the test provider begins a payment of this amount and gives its reference */
     startTestPayment: amount => http.post('/api/test-payments', { amount }),
     /** A-38: SUCCEEDED, FAILED or CANCELLED */
