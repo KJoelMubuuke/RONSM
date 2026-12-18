@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createCheckout } from '../../src/commerce/application/checkout.js';
+import { createCheckout, receiptOf } from '../../src/commerce/application/checkout.js';
 import { fakeApi } from '../fakes.js';
 import { guide, levels, purchase, subjects } from './fixtures.js';
 
@@ -119,7 +119,7 @@ test('FR-068: the history is the student\'s purchases as receipts, newest first 
 
 test('A-43: with Flutterwave the page asks for the number and network; MTN or Airtel is guessed from the number', async () => {
   const live = createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY'], testMode: false, provider: 'flutterwave' } }).api });
-  assert.deepEqual(await live.options(), { testMode: false, provider: 'flutterwave', mobileMoney: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] });
+  assert.deepEqual(await live.options(), { testMode: false, provider: 'flutterwave', live: true, mobileMoney: true, card: false, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] });
   const checkout = createCheckout({ api: fakeApi().api });
   assert.equal(checkout.networkOf('0772 123456'), 'MTN');
   assert.equal(checkout.networkOf('+256 701 234567'), 'AIRTEL');
@@ -139,6 +139,26 @@ test('A-43: any real provider, not only Flutterwave, gets the mobile money check
   await createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'MOBILE_MONEY',
     { testMode: false, provider: 'acme', mobileMoney: true }, { phoneNumber: '0701234567', network: 'AIRTEL' });
   assert.deepEqual(calls.at(-1), ['chargeMobileMoney', { purchaseId: 'p-1', phoneNumber: '0701234567', network: 'AIRTEL' }]);
+});
+
+test('A-44: a provider that takes cards offers Card, which is bought on the provider\'s card page', async () => {
+  const options = await createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY', 'CARD'], testMode: false, provider: 'acme' } }).api }).options();
+  assert.deepEqual(options, { testMode: false, provider: 'acme', live: true, mobileMoney: true, card: true,
+    methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }, { value: 'CARD', label: 'Card (Visa or Mastercard)' }] });
+  const testOptions = await createCheckout({ api: fakeApi({ options: { methods: ['MOBILE_MONEY', 'CARD'], testMode: true } }).api }).options();
+  assert.equal(testOptions.live, false);
+  assert.equal(testOptions.card, false, 'in test mode the test provider answers for every method');
+
+  const { api, calls } = fakeApi({ start: purchase(), startCardCheckout: { purchaseId: 'p-1', redirect: 'https://pay.example/card/1' } });
+  const started = await createCheckout({ api }).buy({ kind: 'premium-guides', id: 'g-1' }, 'CARD', options, {});
+
+  assert.deepEqual(calls, [['start', 'premium-guides', 'g-1', 'CARD'], ['startCardCheckout', { purchaseId: 'p-1' }]]);
+  assert.deepEqual(started, { id: 'p-1', redirect: 'https://pay.example/card/1' });
+});
+
+test('A-44: the receipt keeps the method\'s code, so Payment Processing can tell a card payment apart', () => {
+  assert.equal(receiptOf(purchase({ method: 'CARD' })).paidWith, 'CARD');
+  assert.equal(receiptOf(purchase({ method: 'CARD' })).method, 'Card (Visa or Mastercard)');
 });
 
 test('A-43: buying with Flutterwave records the price, starts the mobile money charge and gives Flutterwave\'s page', async () => {

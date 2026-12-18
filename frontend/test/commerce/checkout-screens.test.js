@@ -33,6 +33,7 @@ function confirmationScreen(checkout, query = { kind: 'premium-guides', id: 'g-1
     el('div', { 'data-list': 'methods' }),
     el('div', { 'data-part': 'mobile-money', hidden: '' }, el('input', { name: 'phoneNumber' }),
       el('select', { name: 'network' }, el('option', { value: 'MTN' }), el('option', { value: 'AIRTEL' }))),
+    el('div', { 'data-part': 'card', hidden: '' }),
     el('div', { 'data-part': 'earlier', hidden: '' }, slot('p', 'earlier'), slot('a', 'earlier-link')),
     slot('a', 'cancel'),
     el('button', { type: 'submit', 'data-checkout': 'proceed' }));
@@ -338,7 +339,40 @@ test('a student who has bought nothing is told so', async () => {
   assert.equal(list.querySelector('td').getAttribute('colspan'), '5');
 });
 
-const flutterwave = { testMode: false, provider: 'flutterwave', mobileMoney: true, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] };
+const flutterwave = { testMode: false, provider: 'flutterwave', live: true, mobileMoney: true, card: false, methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }] };
+const both = { testMode: false, provider: 'acme', live: true, mobileMoney: true, card: true,
+  methods: [{ value: 'MOBILE_MONEY', label: 'Mobile Money' }, { value: 'CARD', label: 'Card (Visa or Mastercard)' }] };
+
+test('A-44: choosing Card hides the Mobile Money number, says where the card is typed, and opens the card page', async () => {
+  const { api: checkout, calls } = fakeCheckout({ options: both, buy: { id: 'p-1', redirect: 'https://pay.example/card/1' } });
+  const { ready, form, visited, part } = confirmationScreen(checkout);
+  await ready;
+  const [mobileMoney, card] = form.querySelectorAll('[name=method]');
+  assert.equal(part('mobile-money').hidden, false, 'Mobile Money is chosen first');
+  assert.equal(part('card').hidden, true);
+
+  mobileMoney.checked = false;
+  card.checked = true;
+  await card.fire('change');
+
+  assert.equal(part('mobile-money').hidden, true);
+  assert.equal(form.querySelector('[name=phoneNumber]').required, false, 'no number is needed for a card');
+  assert.equal(part('card').hidden, false);
+  await form.fire('submit');
+  assert.equal(calls.at(-1)[2], 'CARD');
+  assert.deepEqual(visited, ['https://pay.example/card/1']);
+});
+
+test('A-44: Payment Processing follows a card payment by itself once the provider sends the student back', async () => {
+  const { api: checkout } = fakeCheckout({ options: both, receipt: receipt({ paidWith: 'CARD', method: 'Card (Visa or Mastercard)' }) });
+  const ticks = [];
+  const { ready, view } = processingScreen(checkout, 'p-1', { every: (tick) => { ticks.push(tick); return 1; } });
+  await ready;
+
+  assert.match(view.querySelector('[data-payment=instructions]').text, /card/i);
+  assert.doesNotMatch(view.querySelector('[data-payment=instructions]').text, /PIN/);
+  assert.equal(ticks.length, 1, 'it asks the provider every few seconds');
+});
 
 test('A-43: with mobile money the page asks for the number, guesses the network, and opens Flutterwave\'s page', async () => {
   const { api: checkout, calls } = fakeCheckout({ options: flutterwave, networkOf: number => (number.startsWith('070') ? 'AIRTEL' : null),
