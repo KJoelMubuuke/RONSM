@@ -55,15 +55,15 @@ export function createCheckout({ api }) {
     },
 
     /**
-     * FR-065: the ways to pay that are switched on; in test mode they say that no money moves (A-38). With Flutterwave
-     * (A-43) the student gives a mobile money number and network.
+     * FR-065: the ways to pay that are switched on; in test mode they say that no money moves (A-38). With a real
+     * Mobile Money provider, whichever it is (A-43), the student gives a mobile money number and network.
      */
     async options() {
       const { methods, testMode, provider = testMode ? 'test' : 'none' } = await api.options();
       return {
         testMode,
         provider,
-        mobileMoney: provider === 'flutterwave',
+        mobileMoney: !testMode && provider !== 'none' && methods.includes('MOBILE_MONEY'),
         methods: methods.map(value => ({ value, label: `${METHODS[value] ?? value}${testMode ? ' (test: no money moves)' : ''}` })),
       };
     },
@@ -80,11 +80,12 @@ export function createCheckout({ api }) {
     },
 
     /**
-     * SRS 12.1 steps 4 to 7: records the price shown, then pays through the test provider, whose reference the
-     * purchase keeps. The payment stays pending until the provider says how it ended.
+     * SRS 12.1 steps 4 to 7: records the price shown, then pays through the real Mobile Money provider, or the test
+     * provider in test mode; the purchase keeps the provider's reference. The payment stays pending until the provider
+     * says how it ended.
      */
-    async buy({ kind, id }, method, { testMode, provider }, payer = {}) {
-      if (provider === 'flutterwave') {
+    async buy({ kind, id }, method, { testMode, mobileMoney }, payer = {}) {
+      if (mobileMoney) {
         const purchase = await api.start(kind, id, method);
         const charged = await api.chargeMobileMoney({ purchaseId: purchase.id, phoneNumber: payer.phoneNumber, network: payer.network });
         return { id: purchase.id, redirect: charged.redirect ?? null };

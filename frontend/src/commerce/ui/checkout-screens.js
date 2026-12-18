@@ -142,7 +142,7 @@ export async function bindPaymentProcessing(view, { checkout, purchase, document
   }
   view.querySelector('[data-action=check]')?.addEventListener('click', answer(() => checkout.check(receipt.id)));
 
-  if (mobileMoney) { // A-43: the student confirms on their phone; this page asks Flutterwave every few seconds
+  if (mobileMoney) { // A-43: the student confirms on their phone; this page asks the provider every few seconds
     write(slot('instructions'), 'Check your phone and enter your Mobile Money PIN to approve the payment. This page updates by itself.');
     let asked = 0;
     let timer = null;
