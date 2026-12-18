@@ -41,6 +41,8 @@ class CardCheckoutTest {
             .withProperty("platform.setup.administrator.contact", "admin@school.ug");
     private final List<CardProvider.Checkout> checkouts = new ArrayList<>();
     private Outcome outcome = Outcome.PENDING;
+    private String ownId; // A-45: some providers name the payment themselves
+    private final List<String> checked = new ArrayList<>();
     private final ResourceRef guide;
 
     /** A card provider the platform has never heard of. */
@@ -56,13 +58,15 @@ class CardCheckoutTest {
         }
 
         @Override
-        public String startCheckout(Checkout checkout) {
+        public Opened startCheckout(Checkout checkout) {
             checkouts.add(checkout);
-            return "https://pay.example/card/" + checkout.reference();
+            return new Opened(ownId == null ? checkout.reference() : ownId,
+                    Optional.of("https://pay.example/card/" + checkout.reference()));
         }
 
         @Override
         public Optional<PaymentCheck> check(PaymentMethod method, String reference) {
+            checked.add(reference);
             return Optional.of(new PaymentCheck(outcome, PRICE));
         }
     };
@@ -107,6 +111,20 @@ class CardCheckoutTest {
 
         outcome = Outcome.SUCCEEDED;
         assertEquals(PaymentStatus.COMPLETED, fx.platform.purchases().refreshStatus(fx.student, id).status());
+    }
+
+    @Test
+    void aProviderThatNamesThePaymentItselfIsAskedAboutItByThatName() { // A-45
+        fx.platform.paymentProviders().use(cards);
+        PurchaseId id = bought(PaymentMethod.CARD);
+        ownId = "CARDS-TXN-77";
+
+        checkout().pay(fx.student, new CardCheckout.Pay(id.value().toString()));
+
+        assertEquals(Optional.of("CARDS-TXN-77"), fx.platform.purchases().purchase(fx.student, id).transactionReference());
+        outcome = Outcome.SUCCEEDED;
+        assertEquals(PaymentStatus.COMPLETED, fx.platform.purchases().refreshStatus(fx.student, id).status());
+        assertEquals("CARDS-TXN-77", checked.getLast());
     }
 
     @Test
