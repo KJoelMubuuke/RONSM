@@ -28,8 +28,8 @@ class FlutterwaveGatewayTest {
         return next;
     }, clock);
 
-    private FlutterwaveGateway.Charge charge(String reference) {
-        return new FlutterwaveGateway.Charge(reference, Money.of(10_000, "UGX"), "amina@example.com", "0771 234-567",
+    private MobileMoneyProvider.Charge charge(String reference) {
+        return new MobileMoneyProvider.Charge(reference, Money.of(10_000, "UGX"), "amina@example.com", "0771 234-567",
                 "mtn", "Amina N", "https://ronsm.example/commerce/pages/payment-processing/PaymentProcessing.html?purchase=p-1");
     }
 
@@ -73,7 +73,7 @@ class FlutterwaveGatewayTest {
         assertEquals("256701234567", FlutterwaveGateway.ugandanNumber("+256 70 123 4567"));
         assertEquals("256751234567", FlutterwaveGateway.ugandanNumber("751234567"));
         assertThrows(IllegalArgumentException.class, () -> FlutterwaveGateway.ugandanNumber("12345"));
-        var charge = new FlutterwaveGateway.Charge("FLW-p-1-1", Money.of(500, "UGX"), "a@b.c", "0771234567", "VODAFONE", "A", "https://x");
+        var charge = new MobileMoneyProvider.Charge("FLW-p-1-1", Money.of(500, "UGX"), "a@b.c", "0771234567", "VODAFONE", "A", "https://x");
         assertThrows(IllegalArgumentException.class, () -> flutterwave.start(charge));
     }
 
