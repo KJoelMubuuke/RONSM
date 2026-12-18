@@ -155,4 +155,12 @@ class MobileMoneyCheckoutTest {
         assertEquals("AIRTEL", charges.getFirst().network());
         assertEquals(PaymentStatus.PENDING, fx.platform.purchases().purchase(fx.student, id).status());
     }
+
+    @Test
+    void aPurchaseMadeForCardIsNotPaidByMobileMoney() {
+        PurchaseId id = fx.platform.purchases().initiatePurchase(fx.student, guide, PaymentMethod.CARD);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> checkout().pay(fx.student, new MobileMoneyCheckout.Pay(id.value().toString(), "0771234567", "MTN")));
+    }
 }

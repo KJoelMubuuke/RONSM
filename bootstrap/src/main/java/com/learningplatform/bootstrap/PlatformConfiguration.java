@@ -140,24 +140,24 @@ class PlatformConfiguration {
     }
 
     /**
-     * FR-065, A-38, A-43: PLATFORM_PAYMENTS_MODE=test offers mobile money through the test provider, and the name of a
-     * provider of the {@link MobileMoneyCatalogue} offers it for real money; unset, nothing can be paid until a provider
-     * is chosen (SRS 20 item 57). Any other value stops the start-up.
+     * FR-065, A-38, A-43, A-44: PLATFORM_PAYMENTS_MODE=test offers Mobile Money and cards through the test provider, and
+     * the name of a provider of the {@link PaymentProviderCatalogue} offers what that provider takes, for real money;
+     * unset, nothing can be paid until a provider is chosen (SRS 20 item 57). Any other value stops the start-up.
      */
     @Bean
     PaymentOptions paymentOptions(Environment environment) {
-        return PaymentOptions.forMode(environment.getProperty("platform.payments.mode", ""), MobileMoneyCatalogue.modes());
+        return PaymentOptions.forMode(environment.getProperty("platform.payments.mode", ""), PaymentProviderCatalogue.methodsByMode());
     }
 
     /**
-     * A-43: when PLATFORM_PAYMENTS_MODE names a provider of the {@link MobileMoneyCatalogue}, Mobile Money goes through
-     * it, and it sends students back to PLATFORM_WEB_URL. A missing setting stops the start-up, so a site never offers a
+     * A-43, A-44: when PLATFORM_PAYMENTS_MODE names a provider of the {@link PaymentProviderCatalogue}, payments go
+     * through it, and it sends students back to PLATFORM_WEB_URL. A missing setting stops the start-up, so a site never offers a
      * payment it cannot take.
      */
     @Bean
     PaymentProviders paymentProviders(Platform platform, PaymentOptions options, Environment environment, Clock clock) {
-        MobileMoneyCatalogue.forMode(options.provider()).ifPresent(entry -> {
-            MobileMoneyCatalogue.required(environment, entry.mode(), "platform.web.url", "PLATFORM_WEB_URL");
+        PaymentProviderCatalogue.forMode(options.provider()).ifPresent(entry -> {
+            PaymentProviderCatalogue.required(environment, entry.mode(), "platform.web.url", "PLATFORM_WEB_URL");
             platform.paymentProviders().use(entry.connector().connect(environment, clock));
         });
         return platform.paymentProviders();

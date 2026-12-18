@@ -110,7 +110,7 @@ public record Platform(
 
         PurchaseRepository purchaseRecords = storage.purchases();
         FakePaymentGateway paymentGateway = new FakePaymentGateway();
-        PaymentProviders paymentProviders = new PaymentProviders(paymentGateway, MobileMoneyCatalogue.prefixes());
+        PaymentProviders paymentProviders = new PaymentProviders(paymentGateway, PaymentProviderCatalogue.prefixes());
         PurchaseService purchases = new PurchaseService(purchaseRecords, paymentProviders, catalog, entitlements,
                 entitlements, events, clock);
         TransactionAdminService transactions = new TransactionAdminService(purchaseRecords, entitlements, audit, clock);

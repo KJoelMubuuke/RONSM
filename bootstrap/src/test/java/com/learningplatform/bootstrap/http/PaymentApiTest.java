@@ -74,7 +74,7 @@ class PaymentApiTest extends ContentApiTest {
         Http.Reply options = http.get("/api/payments/options", studentToken);
 
         assertEquals(200, options.status());
-        assertEquals(List.of(MOBILE_MONEY), options.json().get("methods"));
+        assertEquals(List.of(MOBILE_MONEY, "CARD"), options.json().get("methods")); // A-44
         assertEquals(true, options.json().get("testMode"));
     }
 

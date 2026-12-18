@@ -6,7 +6,7 @@ import { day, money } from '../../shared/format.js';
 /** Where each kind of resource lives in the API (content's paths). */
 const KINDS = { LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides' };
 const NOUNS = { LESSON: 'Lesson', ACADEMIC_MATERIAL: 'Material', QUESTION_PAPER: 'Question Paper', PREMIUM_GUIDE: 'Guide' };
-const METHODS = { MOBILE_MONEY: 'Mobile Money', GOOGLE_PLAY: 'Google Play', APP_STORE: 'App Store' };
+const METHODS = { MOBILE_MONEY: 'Mobile Money', CARD: 'Card (Visa or Mastercard)', GOOGLE_PLAY: 'Google Play', APP_STORE: 'App Store' };
 /** SRS 12.3 */
 export const STATUSES = {
   INITIATED: 'Initiated', PENDING: 'Pending', COMPLETED: 'Completed', FAILED: 'Failed', CANCELLED: 'Cancelled', REFUNDED: 'Refunded',
@@ -22,6 +22,7 @@ export function receiptOf(purchase) {
     title: purchase.title ?? 'A removed item',
     amount: money(purchase.price),
     method: METHODS[purchase.method] ?? purchase.method,
+    paidWith: purchase.method,
     reference: purchase.transactionReference ?? '',
     status: purchase.status,
     statusLabel: STATUSES[purchase.status] ?? purchase.status,
@@ -60,10 +61,13 @@ export function createCheckout({ api }) {
      */
     async options() {
       const { methods, testMode, provider = testMode ? 'test' : 'none' } = await api.options();
+      const live = !testMode && provider !== 'none';
       return {
         testMode,
         provider,
-        mobileMoney: !testMode && provider !== 'none' && methods.includes('MOBILE_MONEY'),
+        live,
+        mobileMoney: live && methods.includes('MOBILE_MONEY'),
+        card: live && methods.includes('CARD'),
         methods: methods.map(value => ({ value, label: `${METHODS[value] ?? value}${testMode ? ' (test: no money moves)' : ''}` })),
       };
     },
@@ -84,8 +88,13 @@ export function createCheckout({ api }) {
      * provider in test mode; the purchase keeps the provider's reference. The payment stays pending until the provider
      * says how it ended.
      */
-    async buy({ kind, id }, method, { testMode, mobileMoney }, payer = {}) {
-      if (mobileMoney) {
+    async buy({ kind, id }, method, { testMode, mobileMoney, card }, payer = {}) {
+      if (card && method === 'CARD') { // A-44: the card is typed on the provider's page, never on ours
+        const purchase = await api.start(kind, id, method);
+        const opened = await api.startCardCheckout({ purchaseId: purchase.id });
+        return { id: purchase.id, redirect: opened.redirect };
+      }
+      if (mobileMoney && method !== 'CARD') {
         const purchase = await api.start(kind, id, method);
         const charged = await api.chargeMobileMoney({ purchaseId: purchase.id, phoneNumber: payer.phoneNumber, network: payer.network });
         return { id: purchase.id, redirect: charged.redirect ?? null };

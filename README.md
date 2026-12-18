@@ -92,7 +92,7 @@ Highlights:
 | Backend | Java 21, Maven (multi-module), Spring Boot 4.1 (web layer only) |
 | Database | PostgreSQL 16, one schema per module, migrations with Flyway |
 | File storage | Cloudflare R2 (S3-compatible), with time-limited signed links |
-| Payments | MTN and Airtel Mobile Money through Flutterwave, behind a payment-gateway interface |
+| Payments | MTN and Airtel Mobile Money, and Visa or Mastercard on the provider's secure page, behind provider interfaces |
 | Frontend | HTML, Tailwind CSS and plain JavaScript modules, with no build step |
 | Testing | JUnit 6, Testcontainers (PostgreSQL), and `node --test` for the frontend |
 | CI/CD | GitHub Actions; automatic deploys to Render and Vercel on every merge to `main` |
@@ -322,7 +322,7 @@ Each module also has its own `README.md`.
 | Area | Status |
 |---|---|
 | Web app (70 screens) and REST API | ✅ Complete and deployed |
-| Payments | Flutterwave Mobile Money is built. It is off in production until a payment account is approved; `PLATFORM_PAYMENTS_MODE=test` runs the built-in test provider |
+| Payments | Flutterwave Mobile Money and card checkout are built. They are off in production until a payment account is approved; `PLATFORM_PAYMENTS_MODE=test` runs the built-in test provider |
 | Push notifications | Notifications appear in the in-app inbox. Sending them to phones is behind the `PushSender` interface and not connected to a push service yet |
 | Mobile app | Not started. It will use the same REST API |
 
