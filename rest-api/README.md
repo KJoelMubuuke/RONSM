@@ -109,7 +109,7 @@ granted only by that answer (FR-045, SRS 7.3). Until a provider is chosen, the t
 
 | Request | Who | Body | Answer | SRS |
 |---|---|---|---|---|
-| `GET /api/payments/options` | anyone | | 200 `{methods, testMode, provider}`; `provider` is `none`, `test` or `flutterwave`; `methods` is empty until `PLATFORM_PAYMENTS_MODE` is set | FR-065, A-38, A-43 |
+| `GET /api/payments/options` | anyone | | 200 `{methods, testMode, provider}`; `provider` is `none`, `test` or the real provider's name, such as `flutterwave`; `methods` is empty until `PLATFORM_PAYMENTS_MODE` is set | FR-065, A-38, A-43 |
 | `POST /api/purchases` | student | `{kind, id, method}` | 201 purchase, `INITIATED`; 400 for a way to pay that is not offered; 409 for a free resource, one already bought, or a payment for it still pending | FR-044, FR-064, A-24, A-25 |
 | `POST /api/purchases/{id}/payment` | its buyer | `{transactionReference}` | 200 purchase, checked with the provider: `PENDING`, `COMPLETED` or `FAILED` | FR-045, FR-050, FR-066 |
 | `POST /api/purchases/{id}/check` | its buyer, administrator | | 200 purchase, a pending payment checked again | SRS 12.2, FR-072 |

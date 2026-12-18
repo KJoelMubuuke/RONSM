@@ -249,7 +249,7 @@ shared kernel in DDD should be. Keep it small; anything that changes often belon
 | Principle | Where to see it |
 |---|---|
 | **S**ingle Responsibility | The Content services are split by reason to change: `ContentAuthoringService` (uploading), `PublicationService` (review), `ContentAccessService` (who may open what), `ContentQueryService` (search). |
-| **O**pen/Closed | A new resource type extends `Resource` and inherits the whole review lifecycle unchanged. A new payment provider is a new `PaymentGateway` adapter. |
+| **O**pen/Closed | A new resource type extends `Resource` and inherits the whole review lifecycle unchanged. A new Mobile Money provider is one `MobileMoneyProvider` adapter plus one entry in `MobileMoneyCatalogue`; `PaymentProviders`, the checkout, the purchases and the web app stay as they are. |
 | **L**iskov Substitution | Every `Resource` subtype keeps the base workflow's contract. The workflow methods are `final`, so subtypes cannot break them. |
 | **I**nterface Segregation | `EntitlementQueries` vs `EntitlementGrants`; small ports such as `TokenGenerator` and `PushSender`. |
 | **D**ependency Inversion | Use cases depend on ports, which adapters implement. `Platform` is the only place that chooses the adapters. |
@@ -295,7 +295,8 @@ so a log line alone usually explains the failure.
 | To add… | Do this | What does not change |
 |---|---|---|
 | A table or column | Write the storage test first in `bootstrap/src/test/.../storage`, then add `V2__….sql` in the module's `db/migration/<schema>` folder and update its `Jdbc…` adapter. | domain, application, tests of both |
-| A real payment provider | Implement `PaymentGateway` (Google Play, App Store, mobile money). | `PurchaseService` and all of its rules |
+| A Mobile Money provider | Write its adapter test first (a fake `Transport`, as in `FlutterwaveGatewayTest`). Then implement `MobileMoneyProvider` in `bootstrap` (`prefix`, `newReference`, `start`, `check`) and add one entry to `MobileMoneyCatalogue`: its `PLATFORM_PAYMENTS_MODE` name, its reference prefix, and how it connects from its settings. Document its settings in the README. | `PaymentProviders`, `MobileMoneyCheckout`, `PurchaseService`, the web app |
+| Another kind of payment provider | Implement `PaymentGateway` (Google Play, App Store). | `PurchaseService` and all of its rules |
 | REST endpoints for another module | Expose its service as a bean in `PlatformConfiguration`, add a controller under `rest-api/.../restapi/<module>`, and add the module to `rest-api/pom.xml`. Write the HTTP test first in `bootstrap/src/test/.../http`. Errors map by themselves (section 6). | the module itself |
 | Push notifications | Implement `PushSender` with Firebase Cloud Messaging (SRS 9.2). | notifications rules |
 | A new resource type | Extend `Resource`, add a `ResourceType`, extend `Summaries`. | the review workflow and access rules |
