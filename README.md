@@ -1,35 +1,64 @@
+<div align="center">
+
 # RONSM Academic Learning Platform
 
+**Recorded lessons, study materials, free past papers and premium worked solutions for secondary-school students (S1–S6).**
+
 [![Tests](https://github.com/KJoelMubuuke/RONSM/actions/workflows/tests.yml/badge.svg)](https://github.com/KJoelMubuuke/RONSM/actions/workflows/tests.yml)
-![Java 21](https://img.shields.io/badge/Java-21-orange)
-![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-336791)
+![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
+![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
+![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
-A learning platform for secondary-school students (S1–S6). Students watch recorded lessons, read academic
-materials, download free examination question papers and buy premium worked-solution guides. Content creators
-upload material, and administrators review, publish, price and manage it.
+[**Live web app**](https://frontend-gold-six-83.vercel.app) ·
+[API health](https://ronsm-api.onrender.com/api/health) ·
+[API reference](rest-api/README.md) ·
+[Architecture](docs/architecture.md)
 
-| | |
-|---|---|
-| **Web app** | https://frontend-gold-six-83.vercel.app |
-| **API health** | https://ronsm-api.onrender.com/api/health |
+</div>
 
-## Contents
+---
 
+## Table of contents
+
+- [About](#about)
 - [Features](#features)
-- [Technology](#technology)
+- [Tech stack](#tech-stack)
 - [Architecture](#architecture)
 - [Project structure](#project-structure)
 - [Getting started](#getting-started)
 - [Configuration](#configuration)
-- [Testing](#testing)
+- [Running the tests](#running-the-tests)
+- [API quick start](#api-quick-start)
 - [Deployment](#deployment)
 - [Documentation](#documentation)
-- [Current limitations](#current-limitations)
+- [Contributing](#contributing)
+- [Project status](#project-status)
+- [License](#license)
+
+## About
+
+RONSM is a full-stack learning platform built from a Software Requirements Specification (SRS). It has three
+kinds of users:
+
+- **Students** learn from lessons and materials, download free examination papers and buy premium guides.
+- **Content creators** upload material and submit it for review.
+- **Administrators** review, publish, price and manage everything.
+
+Highlights:
+
+- **70 screens**, all connected to a REST API
+- **Every SRS requirement (FR-001 to FR-072) traced to code and tests** in [docs/traceability.md](docs/traceability.md)
+- **Built test-first.** Business rules, PostgreSQL storage, HTTP endpoints, the web app and the architecture itself are all under test.
+- **Modular monolith** with Domain-Driven Design and Clean Architecture, enforced by architecture tests
+- **Payments are verified on the server** with the payment provider before any premium content opens
 
 ## Features
 
-**Students**
+<details open>
+<summary><b>Students</b></summary>
+
 - Register, sign in, choose a class, and manage their profile and password
 - Browse lessons, materials, question papers and premium guides by class, subject and topic
 - Watch recorded lessons with resume and transcripts, and follow their learning progress
@@ -37,78 +66,116 @@ upload material, and administrators review, publish, price and manage it.
 - Keep copies for offline use, save items for later, and see a personal dashboard
 - Ask for help, report errors in guides, and receive notifications
 
-**Content creators**
+</details>
+
+<details>
+<summary><b>Content creators</b></summary>
+
 - Upload lessons, materials, question papers and premium guides, and submit them for review
 - Follow the status of their own submissions
 
-**Administrators**
+</details>
+
+<details>
+<summary><b>Administrators</b></summary>
+
 - Review, approve, publish, feature, price and archive content
 - Manage users and roles, transactions and refunds, and support requests
 - Read the audit log and sales reports, and change platform settings
 
-The web app has 70 screens, all connected to the API.
+</details>
 
-## Technology
+## Tech stack
 
 | Layer | Technology |
 |---|---|
-| Backend | Java 21, Maven, Spring Boot 4.1 (web layer only) |
-| Database | PostgreSQL, one schema per module, migrations with Flyway |
+| Backend | Java 21, Maven (multi-module), Spring Boot 4.1 (web layer only) |
+| Database | PostgreSQL 16, one schema per module, migrations with Flyway |
 | File storage | Cloudflare R2 (S3-compatible), with time-limited signed links |
+| Payments | MTN and Airtel Mobile Money through Flutterwave, behind a payment-gateway interface |
 | Frontend | HTML, Tailwind CSS and plain JavaScript modules, with no build step |
-| Testing | JUnit, Testcontainers (PostgreSQL), and `node --test` for the frontend |
-| CI | GitHub Actions |
+| Testing | JUnit 6, Testcontainers (PostgreSQL), and `node --test` for the frontend |
+| CI/CD | GitHub Actions; automatic deploys to Render and Vercel on every merge to `main` |
 | Hosting | Render (API, Docker), Vercel (web app), Neon (PostgreSQL) |
 
 ## Architecture
 
+### System
+
+```mermaid
+flowchart LR
+    Browser([Browser]) -->|HTTPS| Vercel["Vercel<br/>web app"]
+    Vercel -->|"/api/*"| API["Render<br/>Spring Boot API"]
+    API --> DB[("Neon<br/>PostgreSQL")]
+    API -->|signs links| R2[("Cloudflare R2<br/>files")]
+    Browser -->|"upload / download<br/>with signed links"| R2
+    API -->|"start and verify payments"| Pay["Payment provider<br/>(Flutterwave)"]
+```
+
+### Backend
+
 The backend is a **modular monolith** built with Domain-Driven Design and Clean Architecture.
 
-- Each business area is a Maven module with the same layers: `api`, `domain`, `application` and `infrastructure`.
-- Modules talk to each other only through their `api` packages.
-- The business modules are plain Java. Spring Boot lives only in the two outer modules, `rest-api` and `bootstrap`.
-- Business rules depend on interfaces (ports), so they run in memory in tests and on PostgreSQL in production.
-- Each HTTP request runs in one database transaction.
-- Architecture tests fail the build if a module reaches into another module's internals, or if the domain
-  depends on infrastructure.
+- **One module per business area.** Each is a Maven module with the same layers: `api`, `domain`, `application` and `infrastructure`.
+- **Modules only use each other's `api` packages.** The dependencies form no cycles.
+- **The business modules are plain Java.** Spring Boot lives only in the two outer modules, `rest-api` and `bootstrap`.
+- **Business rules depend on interfaces (ports)**, so the same rules run in memory in tests and on PostgreSQL in production.
+- **Each HTTP request runs in one database transaction.**
+- **Architecture tests fail the build** if a module reaches into another module's internals, or if the domain depends on infrastructure.
 
 The frontend mirrors the same modules and layers (`application`, `infrastructure`, `ui`).
 
-See [docs/architecture.md](docs/architecture.md) for the module diagram, dependency metrics and design decisions.
+See [docs/architecture.md](docs/architecture.md) for the module dependency graph, the dependency metrics and the design decisions.
 
 ## Project structure
 
 ```
-shared-kernel   shared types: IDs, roles, money, events, audit and errors
-curriculum      education levels, subjects and topics
-entitlements    who may open which premium resource
-accounts        registration, sign-in, sessions, profiles, roles and password reset
-content         lessons, materials, papers and guides; review, publication and search
-commerce        purchases, payment verification, history, refunds and sales reports
-learning        history, resume position, progress, saved items and the dashboard
-support         help requests, guide-error reports and feedback
-notifications   inbox, preferences and announcements
-rest-api        HTTP endpoints
-bootstrap       wiring, application start-up, and end-to-end and architecture tests
-frontend        the web app (not a Maven module)
+.
+├── shared-kernel    shared types: IDs, roles, money, events, audit and errors
+├── curriculum       education levels, subjects and topics
+├── entitlements     who may open which premium resource
+├── accounts         registration, sign-in, sessions, profiles, roles and password reset
+├── content          lessons, materials, papers and guides; review, publication and search
+├── commerce         purchases, payment verification, history, refunds and sales reports
+├── learning         history, resume position, progress, saved items and the dashboard
+├── support          help requests, guide-error reports and feedback
+├── notifications    inbox, preferences and announcements
+├── rest-api         HTTP endpoints
+├── bootstrap        wiring, start-up, and end-to-end and architecture tests
+├── frontend         the web app (not a Maven module)
+├── docs             architecture, traceability, assumptions and testing
+├── Dockerfile       API container image
+└── render.yaml      Render blueprint
 ```
 
-Inside each module:
+Every backend module has the same layout:
 
 ```
 com.learningplatform.<module>
 ├── api              the only package other modules may use
-├── domain           entities and value objects
+├── domain           entities and value objects with the business rules
 ├── application      use cases
 │   └── port         interfaces the use cases need
-└── infrastructure   in-memory and PostgreSQL implementations
+└── infrastructure   in-memory and PostgreSQL implementations of the ports
 ```
 
 ## Getting started
 
-**You need:** JDK 21, Maven 3.8+, Node.js 18+, and Docker (for the database and the storage tests).
+### Prerequisites
 
-### 1. Start a database
+- JDK 21
+- Maven 3.8+
+- Node.js 18+
+- Docker (for the local database and the PostgreSQL tests)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/KJoelMubuuke/RONSM.git
+cd RONSM
+```
+
+### 2. Start a database
 
 ```bash
 docker run -d --name ronsm-db \
@@ -116,9 +183,9 @@ docker run -d --name ronsm-db \
   -p 127.0.0.1:5432:5432 -v ronsm-data:/var/lib/postgresql/data postgres:16-alpine
 ```
 
-The API creates and updates its tables itself at start-up.
+The API creates and migrates its tables itself at start-up.
 
-### 2. Start the API
+### 3. Start the API
 
 ```bash
 mvn -DskipTests package
@@ -129,9 +196,9 @@ java -jar bootstrap/target/bootstrap-0.1.0-SNAPSHOT.jar
 ```
 
 The API runs on http://localhost:8080. On the first start it creates the administrator and seeds the
-curriculum (S1–S6, four subjects).
+curriculum: S1–S6 and four subjects.
 
-### 3. Start the web app
+### 4. Start the web app
 
 ```bash
 cd frontend
@@ -139,6 +206,11 @@ npm start        # http://localhost:3000
 ```
 
 The development server serves the screens and forwards `/api` requests to the API.
+
+### 5. Sign in
+
+- **Students:** register on the student login page that `/` opens.
+- **Administrators:** sign in at `/accounts/pages/admin-login/AdminLogin.html` with the administrator account from step 3.
 
 ## Configuration
 
@@ -158,21 +230,58 @@ All settings are environment variables. Secrets are never stored in the reposito
 | `PLATFORM_STORAGE_REGION` | no | Storage region (default `auto`) |
 | `PLATFORM_PAYMENTS_MODE` | no | `test` turns on the test payment provider, in which no money moves; `flutterwave` takes real MTN and Airtel Mobile Money |
 | `PLATFORM_FLUTTERWAVE_SECRET_KEY` | with `flutterwave` | Flutterwave secret key (`FLWSECK_TEST-…` for testing, `FLWSECK-…` live) |
-| `PLATFORM_WEB_URL` | with `flutterwave` | The web app's address, where Flutterwave sends the student back |
+| `PLATFORM_WEB_URL` | with `flutterwave` | The web app's address, where the payment provider sends the student back |
 
 Without the storage variables the API still runs, but uploading and opening files answers `503`.
 
-## Testing
+## Running the tests
 
 ```bash
 mvn test                      # every backend module
-mvn -pl commerce -am test     # one module and what it depends on
+mvn -pl commerce -am test     # one module and the modules it depends on
 cd frontend && npm test       # the web app
 ```
 
-The backend suite covers business rules (in memory), PostgreSQL storage (Testcontainers), HTTP endpoints
-against the running server, and the architecture rules. GitHub Actions runs every test on each push and pull
-request, and keeps the built API jar as an artifact.
+| Suite | What it checks |
+|---|---|
+| Domain and application | Business rules, in memory |
+| Infrastructure | PostgreSQL repositories, against a real database (Testcontainers) |
+| HTTP | Every endpoint, against the running server |
+| End-to-end | Whole journeys, such as buying a premium guide and opening it |
+| Architecture | Module boundaries and the dependency rule |
+| Frontend | Use cases, API adapters and screen bindings, with `node --test` |
+
+GitHub Actions runs every test on each push and pull request, and keeps the built API jar as an artifact.
+The test-driven approach and a catalogue of the tests are in [docs/TDD.md](docs/TDD.md).
+
+## API quick start
+
+Bodies are JSON, and errors are RFC 9457 problem details. After signing in, send the token on every request
+as `Authorization: Bearer <token>`.
+
+```bash
+# Is the API up?
+curl https://ronsm-api.onrender.com/api/health
+
+# Classes (public)
+curl https://ronsm-api.onrender.com/api/curriculum/levels
+
+# Sign in and use the token
+curl -X POST http://localhost:8080/api/auth/sign-in \
+  -H 'Content-Type: application/json' \
+  -d '{"contact":"admin@example.com","password":"a-strong-password"}'
+curl http://localhost:8080/api/auth/session -H 'Authorization: Bearer <token>'
+```
+
+| Status | Meaning |
+|---|---|
+| `400` | A field is missing or invalid; `detail` names it |
+| `401` | No valid session, or wrong credentials |
+| `403` | Signed in, but the role is not allowed |
+| `404` | Not found, or hidden from this user |
+| `409` | Clashes with existing data, or the current state does not allow it |
+
+Every endpoint, with who may call it, its request, its response and its SRS reference, is in [rest-api/README.md](rest-api/README.md).
 
 ## Deployment
 
@@ -199,11 +308,32 @@ Every merge into `main` deploys the API and the web app automatically.
 
 Each module also has its own `README.md`.
 
-## Current limitations
+## Contributing
 
-- **Payments:** MTN and Airtel Mobile Money through Flutterwave (`PLATFORM_PAYMENTS_MODE=flutterwave`). Live
-  payments start once the Flutterwave account is approved; until then its test keys, or the built-in test provider
-  (`PLATFORM_PAYMENTS_MODE=test`), are used.
-- **Push notifications:** notifications appear in the in-app inbox; sending them to phones is behind the
-  `PushSender` interface and not connected to a push service yet.
-- **Mobile app:** the web app comes first; a mobile app can use the same REST API.
+1. **Branch** from `main`.
+2. **Write the failing test first**, commit it, then write the code that makes it pass.
+3. **Keep to the architecture.** Modules use only each other's `api` packages, and the domain stays free of frameworks and I/O. The architecture tests check this.
+4. **Trace your change.** Point to the SRS requirement it implements. Record any decision the SRS leaves open in [docs/assumptions.md](docs/assumptions.md).
+5. **Use commit prefixes:** `test:`, `feat:`, `fix:`, `refactor:`, `docs:`.
+6. **Open a pull request.** It is merged once both CI jobs (backend and frontend) pass.
+
+## Project status
+
+| Area | Status |
+|---|---|
+| Web app (70 screens) and REST API | ✅ Complete and deployed |
+| Payments | Flutterwave Mobile Money is built. It is off in production until a payment account is approved; `PLATFORM_PAYMENTS_MODE=test` runs the built-in test provider |
+| Push notifications | Notifications appear in the in-app inbox. Sending them to phones is behind the `PushSender` interface and not connected to a push service yet |
+| Mobile app | Not started. It will use the same REST API |
+
+## License
+
+This repository does not include a license yet, so all rights are reserved by the author.
+
+---
+
+<div align="center">
+
+Built by [KJoelMubuuke](https://github.com/KJoelMubuuke)
+
+</div>
