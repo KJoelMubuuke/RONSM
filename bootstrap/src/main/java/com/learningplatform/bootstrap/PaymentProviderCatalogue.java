@@ -36,7 +36,10 @@ final class PaymentProviderCatalogue {
     private static final List<Entry> ENTRIES = List.of(
             new Entry("flutterwave", FlutterwaveGateway.PREFIX, List.of(PaymentMethod.MOBILE_MONEY),
                     (environment, clock) -> FlutterwaveGateway.connect(required(environment, "flutterwave",
-                            "platform.flutterwave.secret.key", "PLATFORM_FLUTTERWAVE_SECRET_KEY"), clock)));
+                            "platform.flutterwave.secret.key", "PLATFORM_FLUTTERWAVE_SECRET_KEY"), clock)),
+            new Entry("jjuma", JjumaGateway.PREFIX, List.of(PaymentMethod.MOBILE_MONEY, PaymentMethod.CARD),
+                    (environment, clock) -> JjumaGateway.connect(required(environment, "jjuma",
+                            "platform.jjuma.secret.key", "PLATFORM_JJUMA_SECRET_KEY"), clock)));
 
     private PaymentProviderCatalogue() {
     }

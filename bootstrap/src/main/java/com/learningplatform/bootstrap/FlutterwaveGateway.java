@@ -92,9 +92,9 @@ final class FlutterwaveGateway implements MobileMoneyProvider {
         return PREFIX + purchaseId + "-" + clock.instant().getEpochSecond();
     }
 
-    /** Starts the charge; gives the Flutterwave page the student must open, or empty if the prompt goes to the phone. */
+    /** Starts the charge; gives the Flutterwave page the student must open, or none if the prompt goes to the phone. */
     @Override
-    public Optional<String> start(Charge charge) {
+    public Opened start(Charge charge) {
         String network = charge.network() == null ? "" : charge.network().strip().toUpperCase();
         if (!NETWORKS.contains(network)) {
             throw new IllegalArgumentException("Choose MTN or Airtel for mobile money");
@@ -118,9 +118,9 @@ final class FlutterwaveGateway implements MobileMoneyProvider {
                     + answer.path("message").asString("Flutterwave refused it"));
         }
         JsonNode authorization = answer.path("meta").path("authorization");
-        return "redirect".equals(authorization.path("mode").asString(""))
+        return new Opened(charge.reference(), "redirect".equals(authorization.path("mode").asString(""))
                 ? Optional.of(authorization.path("redirect").asString()).filter(link -> !link.isBlank())
-                : Optional.empty();
+                : Optional.empty());
     }
 
     @Override
@@ -147,16 +147,7 @@ final class FlutterwaveGateway implements MobileMoneyProvider {
 
     /** 0771234567, +256 771 234 567 or 771234567 become 256771234567, as Flutterwave expects. */
     static String ugandanNumber(String given) {
-        String digits = given == null ? "" : given.replaceAll("[\\s()+-]", "");
-        if (digits.matches("0\\d{9}")) {
-            digits = "256" + digits.substring(1);
-        } else if (digits.matches("7\\d{8}")) {
-            digits = "256" + digits;
-        }
-        if (!digits.matches("2567\\d{8}")) {
-            throw new IllegalArgumentException("Enter a Ugandan mobile number such as 0771234567");
-        }
-        return digits;
+        return UgandanNumbers.international(given);
     }
 
     private static Money amountOf(JsonNode data) {

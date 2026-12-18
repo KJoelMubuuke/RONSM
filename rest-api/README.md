@@ -109,7 +109,7 @@ granted only by that answer (FR-045, SRS 7.3). Until a provider is chosen, the t
 
 | Request | Who | Body | Answer | SRS |
 |---|---|---|---|---|
-| `GET /api/payments/options` | anyone | | 200 `{methods, testMode, provider}`; `provider` is `none`, `test` or the real provider's name, such as `flutterwave`; `methods` is empty until `PLATFORM_PAYMENTS_MODE` is set, and lists `CARD` when the provider takes cards | FR-065, A-38, A-43, A-44 |
+| `GET /api/payments/options` | anyone | | 200 `{methods, testMode, provider}`; `provider` is `none`, `test` or the real provider's name, such as `jjuma` or `flutterwave`; `methods` is empty until `PLATFORM_PAYMENTS_MODE` is set, and lists `CARD` when the provider takes cards | FR-065, A-38, A-43, A-44 |
 | `POST /api/purchases` | student | `{kind, id, method}` | 201 purchase, `INITIATED`; 400 for a way to pay that is not offered; 409 for a free resource, one already bought, or a payment for it still pending | FR-044, FR-064, A-24, A-25 |
 | `POST /api/purchases/{id}/payment` | its buyer | `{transactionReference}` | 200 purchase, checked with the provider: `PENDING`, `COMPLETED` or `FAILED` | FR-045, FR-050, FR-066 |
 | `POST /api/purchases/{id}/check` | its buyer, administrator | | 200 purchase, a pending payment checked again | SRS 12.2, FR-072 |
@@ -119,7 +119,7 @@ granted only by that answer (FR-045, SRS 7.3). Until a provider is chosen, the t
 | `GET /api/admin/transactions` | administrator | | 200, every purchase with its `buyer`, newest first | FR-068, SRS 14.1 |
 | `GET /api/admin/transactions/{id}` | administrator | | 200 purchase with its `buyer` | FR-050 |
 | `POST /api/admin/transactions/{id}/refund` | administrator | | 204; the access it paid for is removed; 409 unless completed | FR-072, A-20, A-26 |
-| `POST /api/mobile-money/charges` | the buyer, Flutterwave mode only | `{purchaseId, phoneNumber, network}`; `network` is `MTN` or `AIRTEL` | 201 `{purchaseId, redirect}`: the Flutterwave page to open, or `null` when the PIN prompt goes straight to the phone; the purchase is then pending; 400 for a bad number, 409 if already being paid | SRS 12.1, A-43 |
+| `POST /api/mobile-money/charges` | the buyer, when the provider takes Mobile Money | `{purchaseId, phoneNumber, network}`; `network` is `MTN` or `AIRTEL` | 201 `{purchaseId, redirect}`: the provider's page to open, or `null` when the PIN prompt goes straight to the phone; the purchase is then pending; 400 for a bad number, 409 if already being paid | SRS 12.1, A-43 |
 | `POST /api/card/checkouts` | the buyer, when the provider takes cards | `{purchaseId}` of a purchase made for `CARD` | 201 `{purchaseId, redirect}`: the provider's secure card page to open; the purchase is then pending; 400 if the purchase was made for another method, 404 when the provider takes no cards, 409 if already being paid | SRS 6.8, A-44 |
 | `POST /api/test-payments` | signed in, test mode only | `{amount: {amount, currency}}` | 201 `{reference}`, a pending test payment | A-38 |
 | `POST /api/test-payments/{reference}` | signed in, test mode only | `{outcome}`: `SUCCEEDED`, `FAILED` or `CANCELLED` | 204; 409 once it has ended | A-38 |

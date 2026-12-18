@@ -134,9 +134,9 @@ class MobileMoneyCheckoutTest {
             }
 
             @Override
-            public Optional<String> start(Charge charge) {
+            public Opened start(Charge charge) {
                 charges.add(charge);
-                return Optional.empty();
+                return new Opened(charge.reference(), Optional.empty());
             }
 
             @Override

@@ -54,6 +54,16 @@ class PaymentModeTest {
     }
 
     @Test
+    void theJjumaModeOffersMobileMoneyAndCardsForRealMoney() { // A-45
+        PaymentOptions options = PaymentOptions.forMode("jjuma", PaymentProviderCatalogue.methodsByMode());
+
+        assertEquals(List.of(PaymentMethod.MOBILE_MONEY, PaymentMethod.CARD), options.methods());
+        assertFalse(options.testMode());
+        assertEquals("jjuma", options.provider());
+        assertTrue(PaymentProviderCatalogue.prefixes().contains("JJUMA-"));
+    }
+
+    @Test
     void anyProviderOfTheCatalogueIsAModeForRealMoney() { // open/closed: the options name no provider themselves
         PaymentOptions options = PaymentOptions.forMode("Acme",
                 Map.of("acme", List.of(PaymentMethod.MOBILE_MONEY, PaymentMethod.CARD)));

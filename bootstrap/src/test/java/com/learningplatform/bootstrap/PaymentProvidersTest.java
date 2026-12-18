@@ -42,8 +42,8 @@ class PaymentProvidersTest {
         }
 
         @Override
-        public Optional<String> start(Charge charge) {
-            return Optional.empty();
+        public Opened start(Charge charge) {
+            return new Opened(charge.reference(), Optional.empty());
         }
 
         @Override
@@ -106,8 +106,8 @@ class PaymentProvidersTest {
         }
 
         @Override
-        public String startCheckout(Checkout checkout) {
-            return "https://pay.example/" + checkout.reference();
+        public Opened startCheckout(Checkout checkout) {
+            return new Opened(checkout.reference(), Optional.of("https://pay.example/" + checkout.reference()));
         }
 
         @Override
