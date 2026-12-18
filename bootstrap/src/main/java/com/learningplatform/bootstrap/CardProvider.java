@@ -9,8 +9,8 @@ import com.learningplatform.sharedkernel.Money;
  */
 interface CardProvider extends PaymentProvider {
 
-    /** Opens the provider's card page for this payment and answers its address, where the student is sent. */
-    String startCheckout(Checkout checkout);
+    /** Opens the provider's card page for this payment: answers the reference to keep and the page the student is sent to. */
+    Opened startCheckout(Checkout checkout);
 
     /** One card payment: what to take, who pays, and where the provider sends the student back. */
     record Checkout(String reference, Money amount, String email, String fullName, String returnUrl) {

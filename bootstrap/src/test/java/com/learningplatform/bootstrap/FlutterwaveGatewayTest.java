@@ -44,9 +44,10 @@ class FlutterwaveGatewayTest {
                 {"status":"success","message":"Charge initiated",
                  "meta":{"authorization":{"redirect":"https://checkout.example/verify/1","mode":"redirect"}}}""");
 
-        Optional<String> redirect = flutterwave.start(charge("FLW-p-1-1797415200"));
+        PaymentProvider.Opened opened = flutterwave.start(charge("FLW-p-1-1797415200"));
 
-        assertEquals(Optional.of("https://checkout.example/verify/1"), redirect);
+        assertEquals(Optional.of("https://checkout.example/verify/1"), opened.page());
+        assertEquals("FLW-p-1-1797415200", opened.reference(), "Flutterwave keeps the reference it was given");
         String request = sent.getFirst();
         assertTrue(request.startsWith("POST v3/charges?type=mobile_money_uganda {"), request);
         for (String field : List.of("\"tx_ref\":\"FLW-p-1-1797415200\"", "\"amount\":10000", "\"currency\":\"UGX\"",
@@ -58,7 +59,7 @@ class FlutterwaveGatewayTest {
     @Test
     void aChargeWithoutAPageMeansThePromptGoesStraightToThePhone() {
         next = new FlutterwaveGateway.Reply(200, "{\"status\":\"success\",\"message\":\"Charge initiated\",\"data\":{}}");
-        assertEquals(Optional.empty(), flutterwave.start(charge("FLW-p-1-1797415200")));
+        assertEquals(Optional.empty(), flutterwave.start(charge("FLW-p-1-1797415200")).page());
     }
 
     @Test

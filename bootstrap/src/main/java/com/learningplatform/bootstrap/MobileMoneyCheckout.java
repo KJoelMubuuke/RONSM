@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.Optional;
 
 /**
  * Paying a purchase with MTN or Airtel Mobile Money through the provider that is switched on (SRS 12.1 steps 5 to 7,
@@ -57,10 +56,10 @@ class MobileMoneyCheckout {
         PurchaseView purchase = Checkouts.payable(purchases, actor, body.purchaseId(), PaymentMethod.MOBILE_MONEY);
         ProfileView me = profiles.profileOf(actor);
         String reference = provider.newReference(purchase.id().value().toString());
-        Optional<String> page = provider.start(new MobileMoneyProvider.Charge(reference, purchase.price(),
+        PaymentProvider.Opened opened = provider.start(new MobileMoneyProvider.Charge(reference, purchase.price(),
                 Checkouts.emailFor(me, environment), body.phoneNumber(), body.network(), Checkouts.nameOf(me),
                 Checkouts.returnUrl(environment, purchase.id())));
-        purchases.submitPayment(actor, purchase.id(), reference);
-        return new Started(purchase.id().value().toString(), page.orElse(null));
+        purchases.submitPayment(actor, purchase.id(), opened.reference());
+        return new Started(purchase.id().value().toString(), opened.page().orElse(null));
     }
 }

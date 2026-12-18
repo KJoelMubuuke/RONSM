@@ -55,9 +55,10 @@ class CardCheckout {
         PurchaseView purchase = Checkouts.payable(purchases, actor, body.purchaseId(), PaymentMethod.CARD);
         ProfileView me = profiles.profileOf(actor);
         String reference = provider.newReference(purchase.id().value().toString());
-        String page = provider.startCheckout(new CardProvider.Checkout(reference, purchase.price(),
+        PaymentProvider.Opened opened = provider.startCheckout(new CardProvider.Checkout(reference, purchase.price(),
                 Checkouts.emailFor(me, environment), Checkouts.nameOf(me), Checkouts.returnUrl(environment, purchase.id())));
-        purchases.submitPayment(actor, purchase.id(), reference);
-        return new Started(purchase.id().value().toString(), page);
+        purchases.submitPayment(actor, purchase.id(), opened.reference());
+        return new Started(purchase.id().value().toString(), opened.page().orElseThrow(() ->
+                new IllegalStateException("The card provider opened no page for the payment")));
     }
 }
