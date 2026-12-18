@@ -26,6 +26,10 @@ class DatabaseApiTest extends ApiTest {
         return JdbcClient.create(dataSource);
     }
 
+    private long levels() {
+        return database().sql("select count(*) from curriculum.education_level").query(Long.class).single();
+    }
+
     @Test
     void aUserRegisteredThroughTheApiIsStoredInPostgreSQL() { // FR-001
         String contact = registered();
@@ -38,12 +42,16 @@ class DatabaseApiTest extends ApiTest {
     @Test
     void startingAgainOnTheSameDatabaseSetsNothingUpTwice() throws Exception {
         assertFalse(startUpTasks.isEmpty());
+        long levelsBefore = levels();
 
         for (ApplicationRunner task : startUpTasks) {
             task.run(new DefaultApplicationArguments());
         }
 
-        assertEquals(6, database().sql("select count(*) from curriculum.education_level").query(Long.class).single()); // S1-S6
+        // other tests share this database and may add classes of their own, so count only the seeded S1-S6
+        assertEquals(levelsBefore, levels(), "starting again added classes");
+        assertEquals(6, database().sql("select count(*) from curriculum.education_level where code in ('S1','S2','S3','S4','S5','S6')")
+                .query(Long.class).single());
         signIn(ADMIN); // the first administrator is unchanged
     }
 
