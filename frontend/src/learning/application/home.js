@@ -10,8 +10,9 @@ export function createHome({ api }) {
   const describe = createDescriber({ api });
   const describeAll = list => Promise.all(list.map(describe));
 
-  /** The newest of one kind at the student's class, or at every class when they chose none. */
-  const newest = (type, level) => api.search(level ? { type, educationLevelId: level.id } : { type });
+  /** The newest few of one kind at the student's class, or at every class when they chose none. */
+  const newest = async (type, level, size, filters = {}) =>
+    (await api.page({ type, ...(level && { educationLevelId: level.id }), size, ...filters })).items;
 
   return {
     async overview() {
@@ -20,9 +21,9 @@ export function createHome({ api }) {
       const level = levels.find(item => item.id === profile.educationLevelId) ?? null;
 
       const [papers, guides, lessons, materials] = await Promise.all([
-        newest('QUESTION_PAPER', level).then(found => found.filter(item => item.accessLevel === 'FREE')),
-        newest('PREMIUM_GUIDE', level),
-        newest('LESSON', level),
+        newest('QUESTION_PAPER', level, SHOWN.papers, { accessLevel: 'FREE' }),
+        newest('PREMIUM_GUIDE', level, SHOWN.guides),
+        newest('LESSON', level, SHOWN.lessons),
         api.recommended({ type: 'ACADEMIC_MATERIAL', limit: SHOWN.materials }),
       ]);
 
@@ -39,12 +40,12 @@ export function createHome({ api }) {
         watching,
         continueWith: watching[0] ?? null,
         counts: { opened: lessonsOpened.length, completed: lessonsOpened.filter(line => line.completed).length },
-        papers: await describeAll(papers.slice(0, SHOWN.papers)),
-        guides: await Promise.all(guides.slice(0, SHOWN.guides).map(async item => ({
+        papers: await describeAll(papers),
+        guides: await Promise.all(guides.map(async item => ({
           ...(await describe(item)),
           paper: await paperOf(api, item),
         }))),
-        lessons: await describeAll(lessons.slice(0, SHOWN.lessons)),
+        lessons: await describeAll(lessons),
         materials: await describeAll(materials.slice(0, SHOWN.materials)),
       };
     },

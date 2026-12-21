@@ -19,6 +19,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.Year;
 import java.util.Currency;
+import java.util.List;
 import java.util.Optional;
 
 import static com.learningplatform.restapi.http.Fields.id;
@@ -68,6 +69,10 @@ public final class ContentJson {
                     summary.sizeBytes().orElse(null),
                     summary.transcriptAvailable());
         }
+    }
+
+    /** One page of a catalogue: its resources, how many match on all pages, and which page this is (A-48). */
+    public record Page(List<Resource> items, long total, int page, int size) {
     }
 
     /**

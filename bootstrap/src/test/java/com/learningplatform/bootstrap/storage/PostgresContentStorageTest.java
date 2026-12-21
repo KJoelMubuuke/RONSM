@@ -27,6 +27,8 @@ import com.learningplatform.curriculum.api.TopicId;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
+import com.learningplatform.content.api.ContentQuery;
+import com.learningplatform.content.infrastructure.InMemoryResourceRepository;
 import com.learningplatform.sharedkernel.UserId;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,7 +36,10 @@ import org.junit.jupiter.api.Test;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.Year;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -210,5 +215,63 @@ class PostgresContentStorageTest {
 
         assertThat(resources.findAll()).usingRecursiveFieldByFieldElementComparator()
                 .containsExactlyInAnyOrder(lesson, notes, paper, guide);
+    }
+
+    private static <T extends Resource> T published(T resource, int minute) {
+        resource.submitForReview();
+        resource.approve();
+        resource.confirmDistributionRights(NOW);
+        resource.publish(NOW.plusSeconds(60L * minute));
+        return resource;
+    }
+
+    /** NFR-002, A-48: PostgreSQL chooses, orders and counts exactly as the in-memory store the use cases are tested with. */
+    @Test
+    void everyFilterGivesTheSameAsTheInMemoryStore() {
+        SubjectId maths = SubjectId.generate();
+        ResourceDetails mathsS6 = new ResourceDetails("Vectors 100% (P1)", "Unit VECTORS", Classification.of(EducationLevelId.generate(), maths), ORIGINAL);
+        QuestionPaper paper = published(new QuestionPaper(QuestionPaperId.generate(), detailsWithoutTopic("2024 Physics P1"),
+                ExaminationType.PAST_PAPER, Year.of(2024), pdf("documents/a.pdf"), CREATOR, NOW), 1);
+        QuestionPaper practice = published(new QuestionPaper(QuestionPaperId.generate(), mathsS6,
+                ExaminationType.PRACTICE_PAPER, Year.of(2022), pdf("documents/b.pdf"), CREATOR, NOW), 2);
+        QuestionPaper undated = published(new QuestionPaper(QuestionPaperId.generate(), detailsWithoutTopic("Undated"),
+                ExaminationType.PRACTICE_PAPER, null, pdf("documents/c.pdf"), CREATOR, NOW), 2);
+        Lesson lesson = published(lesson(), 3);
+        lesson.setFeatured(true);
+        AcademicMaterial notes = published(new AcademicMaterial(AcademicMaterialId.generate(), mathsS6, AccessLevel.FREE,
+                MaterialType.NOTES, pdf("documents/d.pdf"), CREATOR, NOW), 4);
+        PremiumGuide guide = new PremiumGuide(PremiumGuideId.generate(), detailsWithoutTopic("2024 P1 solutions"),
+                new QuestionPaperId(paper.ref().id()), pdf("documents/e.pdf"), null, CREATOR, NOW);
+        guide.setPrice(Money.of(2000, "UGX"), NOW);
+        published(guide, 5);
+        Lesson draft = lesson();
+        InMemoryResourceRepository expected = new InMemoryResourceRepository();
+        for (Resource resource : List.of(paper, practice, undated, lesson, notes, guide, draft)) {
+            resources.save(resource);
+            expected.save(resource);
+        }
+
+        ContentQuery all = ContentQuery.everything();
+        for (ContentQuery query : List.of(all, all.ofType(ResourceType.QUESTION_PAPER), all.atLevel(S4), all.inSubject(maths),
+                all.inAnyOf(Set.of(maths, PHYSICS)), all.onTopic(lesson.details().classification().topic().orElseThrow()),
+                all.inYear(Year.of(2024)), all.ofExaminationType(ExaminationType.PRACTICE_PAPER), all.withAccess(AccessLevel.PREMIUM),
+                all.ofMaterialType(MaterialType.NOTES), all.solving(Set.of(new QuestionPaperId(paper.ref().id()))),
+                all.onlyFeatured(), all.matching("vectors"), all.matching("100%"), all.matching("_"), all.matching("it's"),
+                all.ofType(ResourceType.QUESTION_PAPER).atLevel(S4).inSubject(PHYSICS).inYear(Year.of(2024)).matching("PHYSICS"))) {
+            assertThat(refs(resources.findPublished(query, 0, 100))).as(query.toString())
+                    .containsExactlyInAnyOrderElementsOf(refs(expected.findPublished(query, 0, 100)));
+            assertThat(resources.countPublished(query)).as(query.toString()).isEqualTo(expected.countPublished(query));
+        }
+        assertThat(resources.yearsOfPublishedPapers()).containsExactly(Year.of(2024), Year.of(2022));
+
+        List<ResourceRef> inPages = new ArrayList<>();
+        for (int skip = 0; skip < 6; skip += 2) {
+            inPages.addAll(refs(resources.findPublished(all, skip, 2)));
+        }
+        assertThat(inPages).doesNotHaveDuplicates().hasSize(6).startsWith(guide.ref(), notes.ref(), lesson.ref()).endsWith(paper.ref());
+    }
+
+    private static List<ResourceRef> refs(List<Resource> found) {
+        return found.stream().map(Resource::ref).toList();
     }
 }

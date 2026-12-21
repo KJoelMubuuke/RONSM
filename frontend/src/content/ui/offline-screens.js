@@ -1,6 +1,6 @@
 // Screens: Lesson Transcript (FR-017) and Downloadable Materials (FR-025, SRS 13.1, 13.3).
 // Tested in test/content/offline-screens.test.js.
-import { accessBadge, address, element, notAvailable, say, write } from '../../shared/ui/elements.js';
+import { accessBadge, address, element, notAvailable, say, showPages, write } from './content-elements.js';
 
 const PLAYER = '/learning/pages/video-lesson-player/VideoLessonPlayer.html';
 const MATERIAL_DETAILS = '/content/pages/material-details/MaterialDetails.html';
@@ -42,22 +42,19 @@ function linkTo(document, className, text, href) {
 
 /** FR-025, SRS 13.1, 13.3: one row per downloadable material: its page, place, size, access, and Keep Offline. */
 export async function bindDownloadableMaterials(view, { catalogue, document }) {
-  const list = view.querySelector('[data-list=downloadable]');
-  const found = await catalogue.downloadable();
   const cell = (...content) => {
     const td = element(document, 'td', 'p-gutter-md align-top');
     td.append(...content);
     return td;
   };
-  if (found.length === 0) {
-    const empty = element(document, 'td', 'p-gutter-md font-body text-body-md text-text-muted', 'No downloadable materials yet.');
-    empty.setAttribute('colspan', '5');
-    const row = element(document, 'tr');
-    row.append(empty);
-    list.replaceChildren(row);
-    return;
-  }
-  list.replaceChildren(...found.map(material => {
+  const acrossTheTable = (_, ...nodes) => {
+    const across = cell(...nodes);
+    across.setAttribute('colspan', '5');
+    const row = element(document, 'tr', 'border-t border-outline-subtle text-center');
+    row.append(across);
+    return row;
+  };
+  const materialRow = (_, material) => {
     const row = element(document, 'tr', 'border-t border-outline-subtle');
     row.append(
       cell(linkTo(document, 'font-title text-title-sm text-primary hover:underline', material.title, address(MATERIAL_DETAILS, { id: material.id }))),
@@ -67,5 +64,7 @@ export async function bindDownloadableMaterials(view, { catalogue, document }) {
       cell(linkTo(document, 'inline-flex items-center min-h-[44px] px-gutter-md rounded border border-secondary-blue text-secondary-blue hover:bg-surface-blue-tint font-label text-label-lg', 'Keep Offline',
         address(DOWNLOAD_DETAILS, { kind: 'materials', id: material.id }))));
     return row;
-  }));
+  };
+  await showPages(view.querySelector('[data-list=downloadable]'), document, page => catalogue.downloadable(page),
+    { card: materialRow, none: 'No downloadable materials yet.', frame: acrossTheTable });
 }

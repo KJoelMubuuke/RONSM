@@ -15,11 +15,11 @@ const answers = (changes = {}) => ({
     saved: [], purchased: [],
   },
   history: [line(lesson(), { resumeAtSeconds: 1714 }), line(paper()), line(titration, { completed: true }), line(vectors)],
-  search: ({ type }) => ({
-    QUESTION_PAPER: [paper(), paper({ id: 'pap-2', accessLevel: 'PREMIUM' }), paper({ id: 'pap-3' }), paper({ id: 'pap-4' })],
+  page: ({ type, size }) => ({ items: ({
+    QUESTION_PAPER: [paper(), paper({ id: 'pap-3' }), paper({ id: 'pap-4' })],
     PREMIUM_GUIDE: [guide(), guide({ id: 'gui-2', questionPaperId: null }), guide({ id: 'gui-3' })],
     LESSON: [vectors, lesson(), titration, lesson({ id: 'les-4' })],
-  }[type]),
+  }[type]).slice(0, size) }),
   describe: (kind, id) => paper({ id }),
   recommended: [material()],
   ...changes,
@@ -68,9 +68,12 @@ test('free papers, guides and new lessons are the newest at the student\'s class
   assert.deepEqual(home.guides.map(item => [item.id, item.paper]),
     [['gui-1', 'UCE Mathematics Paper 1 (2023)'], ['gui-2', null]].slice(0, SHOWN.guides));
   assert.deepEqual(home.lessons.map(item => item.id), ['les-3', 'les-1', 'les-2', 'les-4'].slice(0, SHOWN.lessons));
-  for (const type of ['QUESTION_PAPER', 'PREMIUM_GUIDE', 'LESSON']) {
-    assert.ok(calls.some(([method, filters]) => method === 'search' && filters.type === type && filters.educationLevelId === 'l-4'), type);
-  }
+  // NFR-002: only what is shown is asked for
+  assert.deepEqual(calls.filter(([method]) => method === 'page').map(([, query]) => query), [
+    { type: 'QUESTION_PAPER', educationLevelId: 'l-4', size: SHOWN.papers, accessLevel: 'FREE' },
+    { type: 'PREMIUM_GUIDE', educationLevelId: 'l-4', size: SHOWN.guides },
+    { type: 'LESSON', educationLevelId: 'l-4', size: SHOWN.lessons },
+  ]);
 });
 
 test('the recommended materials follow the student\'s class and subjects (FR-058, SRS 8.1)', async () => {
@@ -88,5 +91,5 @@ test('a student who chose no class sees every class, and is asked to choose one 
   const home = await createHome({ api }).overview();
 
   assert.equal(home.level, null);
-  assert.ok(calls.filter(([method]) => method === 'search').every(([, filters]) => !filters.educationLevelId));
+  assert.ok(calls.filter(([method]) => method === 'page').every(([, filters]) => !filters.educationLevelId));
 });

@@ -1,8 +1,10 @@
 package com.learningplatform.content.application.port;
 
+import com.learningplatform.content.api.ContentQuery;
 import com.learningplatform.content.domain.Resource;
 import com.learningplatform.sharedkernel.ResourceRef;
 
+import java.time.Year;
 import java.util.List;
 import java.util.Optional;
 
@@ -14,4 +16,12 @@ public interface ResourceRepository {
     Optional<Resource> find(ResourceRef ref);
 
     List<Resource> findAll();
+
+    /** The published resources the query asks for, newest first, always in the same order, so pages never overlap. */
+    List<Resource> findPublished(ContentQuery query, long skip, int limit);
+
+    long countPublished(ContentQuery query);
+
+    /** FR-033: each year that has a published question paper, once, newest first. */
+    List<Year> yearsOfPublishedPapers();
 }

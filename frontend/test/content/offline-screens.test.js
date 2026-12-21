@@ -35,7 +35,7 @@ test('FR-017: a lesson without a transcript says so and offers no file; a link w
 
 function materialsPage(found) {
   const view = el('main', { 'data-view': 'downloadable' }, el('tbody', { 'data-list': 'downloadable' }));
-  return { rows: () => view.querySelector('[data-list=downloadable]').children, bind: () => bindDownloadableMaterials(view, { catalogue: { downloadable: async () => found }, document: fakeDocument(view) }) };
+  return { rows: () => view.querySelector('[data-list=downloadable]').children, bind: () => bindDownloadableMaterials(view, { catalogue: { downloadable: async page => (Array.isArray(found) ? { items: found, total: found.length, more: false } : found(page)) }, document: fakeDocument(view) }) };
 }
 
 test('FR-025, SRS 13.1, 13.3: each downloadable material shows its place, size and access, and can be kept offline', async () => {
@@ -49,6 +49,17 @@ test('FR-025, SRS 13.1, 13.3: each downloadable material shows its place, size a
     ['Formula sheet', '/content/pages/material-details/MaterialDetails.html?id=mat-1'],
     ['Keep Offline', '/learning/pages/download-details/DownloadDetails.html?kind=materials&id=mat-1'],
   ]);
+});
+
+test('NFR-002, A-48: the rest of a long list follows on "Show more"', async () => {
+  const material = id => ({ id, title: `Sheet ${id}`, subject: 'Physics', level: 'S4', size: '1 MB', access: 'FREE' });
+  const page = materialsPage(number => ({ items: [material(`m-${number}`)], total: 2, more: number < 2 }));
+  await page.bind();
+  assert.match(page.rows()[1].text, /Showing 1 of 2/);
+
+  await page.rows()[1].querySelector('button').fire('click');
+
+  assert.deepEqual(page.rows().map(row => row.querySelector('a').text), ['Sheet m-1', 'Sheet m-2']);
 });
 
 test('with none, the list says so', async () => {

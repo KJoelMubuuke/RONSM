@@ -78,7 +78,7 @@ export function bindAddGuide(form, { authoring, catalogue, document }) {
   const field = name => form.querySelector(`[name=${name}]`);
   const refill = refiller(document);
   const fillPapers = () => refill(field('questionPaperId'), 'No linked paper',
-    () => catalogue.papers({ educationLevelId: field('educationLevelId').value, subjectId: field('subjectId').value }), paper => paper.title);
+    () => catalogue.papersToLink({ educationLevelId: field('educationLevelId').value, subjectId: field('subjectId').value }), paper => paper.title);
   return bindAddForm(form, { catalogue, document }, (fields, files) => authoring.addGuide(fields, files), { after: fillPapers });
 }
 

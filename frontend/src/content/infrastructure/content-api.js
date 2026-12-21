@@ -1,11 +1,11 @@
 // Adapter: the content endpoints of the REST API (rest-api/README.md), and the curriculum and profile endpoints the
 // content screens read names from, behind the port the use cases call.
 
-/** The path with the filters as its query; a filter left empty is not sent. */
+/** The path with the filters as its query; a filter left empty is not sent, a list is sent once per value. */
 function withQuery(path, filters) {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
-    if (value !== undefined && value !== null && value !== '') query.append(name, value);
+    for (const one of [value].flat()) if (one !== undefined && one !== null && one !== '') query.append(name, one);
   }
   const text = query.toString();
   return text ? `${path}?${text}` : path;
@@ -17,6 +17,10 @@ export function createContentApi(http) {
   return {
     /** Published resources; a filter left empty is not sent. */
     search: filters => http.get(withQuery('/api/content', filters)),
+    /** NFR-002, A-48: one page of the same search: { items, total, page, size } */
+    page: filters => http.get(withQuery('/api/content/page', filters)),
+    /** FR-033: the years that have a published question paper, newest first */
+    paperYears: () => http.get('/api/content/question-papers/years'),
     /** @param kind lessons, materials, question-papers or premium-guides */
     describe: (kind, id) => http.get(`/api/content/${kind}/${encode(id)}`),
     /** FR-039: the published guides that solve a question paper */

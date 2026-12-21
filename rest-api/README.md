@@ -56,7 +56,9 @@ Every content route needs a signed-in user (assumption A-35). A resource lives a
 
 | Method and path | Who | Body | Success | SRS |
 |---|---|---|---|---|
-| `GET /api/content` | signed in | query: `type`, `educationLevelId`, `subjectId`, `topicId`, `year`, `examinationType`, `keyword`, all optional | 200, published resources, newest first | FR-010, FR-011, FR-021, FR-031 to FR-033, FR-040, FR-053 to FR-056 |
+| `GET /api/content` | signed in | query: `type`, `educationLevelId`, `subjectId`, `topicId`, `year`, `examinationType`, `accessLevel`, `materialType`, `questionPaperId` (may be repeated), `keyword`, all optional | 200, published resources, newest first | FR-010, FR-011, FR-021, FR-031 to FR-033, FR-040, FR-053 to FR-056 |
+| `GET /api/content/page` | signed in | the same query, and `page` (from 1), `size` (1 to 100, default 20) | 200 `{items, total, page, size}` | NFR-002, A-48 |
+| `GET /api/content/question-papers/years` | signed in | | 200, the years that have a published paper, newest first | FR-033 |
 | `GET /api/content/recent?limit=10` | signed in | | 200, the newest published resources | FR-057 |
 | `GET /api/content/featured` | signed in | | 200 | FR-057 |
 | `GET /api/content/{kind}/{id}` | signed in | | 200 resource, price included; 404 for unpublished work unless it is yours | FR-012, FR-036, FR-042 |

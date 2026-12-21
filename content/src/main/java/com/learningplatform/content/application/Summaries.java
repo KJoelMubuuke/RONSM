@@ -11,12 +11,12 @@ import com.learningplatform.content.domain.paper.QuestionPaper;
 import java.util.Optional;
 
 /** Turns a domain resource into the read-only summary handed outside the module. */
-final class Summaries {
+public final class Summaries {
 
     private Summaries() {
     }
 
-    static ResourceSummary of(Resource resource) {
+    public static ResourceSummary of(Resource resource) {
         Lesson lesson = resource instanceof Lesson found ? found : null;
         AcademicMaterial material = resource instanceof AcademicMaterial found ? found : null;
         QuestionPaper paper = resource instanceof QuestionPaper found ? found : null;

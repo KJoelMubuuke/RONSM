@@ -4,6 +4,7 @@ import com.learningplatform.content.api.AcademicMaterialId;
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.Classification;
 import com.learningplatform.content.api.ContentOrigin;
+import com.learningplatform.content.api.ContentQuery;
 import com.learningplatform.content.api.ContentSource;
 import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.DocumentFormat;
@@ -41,6 +42,7 @@ import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.Year;
 import java.time.ZoneOffset;
+import java.util.ArrayList;
 import java.util.Currency;
 import java.util.HashMap;
 import java.util.List;
@@ -48,6 +50,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 
 import static java.util.stream.Collectors.joining;
 
@@ -144,6 +147,62 @@ public final class JdbcResourceRepository implements ResourceRepository {
     @Override
     public List<Resource> findAll() {
         return jdbc.sql("select * from content.resource").query(RESOURCE).list();
+    }
+
+    @Override
+    public List<Resource> findPublished(ContentQuery query, long skip, int limit) {
+        Map<String, Object> values = new HashMap<>(Map.of("skip", skip, "limit", limit));
+        String where = published(query, values);
+        return jdbc.sql("select * from content.resource where " + where
+                        + " order by published_at desc nulls last, id limit :limit offset :skip")
+                .params(values).query(RESOURCE).list();
+    }
+
+    @Override
+    public long countPublished(ContentQuery query) {
+        Map<String, Object> values = new HashMap<>();
+        String where = published(query, values);
+        return jdbc.sql("select count(*) from content.resource where " + where).params(values).query(Long.class).single();
+    }
+
+    @Override
+    public List<Year> yearsOfPublishedPapers() {
+        return jdbc.sql("select distinct exam_year from content.resource where status = 'PUBLISHED'"
+                        + " and type = 'QUESTION_PAPER' and exam_year is not null order by exam_year desc")
+                .query(Integer.class).list().stream().map(Year::of).toList();
+    }
+
+    /**
+     * The conditions of a query, as {@link ContentQuery#matches} means them. Every value is a bound parameter, put in
+     * {@code values}; the text holds only fixed column names. The status is written out so its indexes are used (V3).
+     */
+    private static String published(ContentQuery query, Map<String, Object> values) {
+        List<String> conditions = new ArrayList<>(List.of("status = 'PUBLISHED'"));
+        BiConsumer<String, Object> equal = (column, value) -> {
+            conditions.add(column + " = :" + column);
+            values.put(column, value);
+        };
+        BiConsumer<String, List<UUID>> anyOf = (column, ids) -> {
+            conditions.add(ids.isEmpty() ? "false" : column + " in (:" + column + ")");
+            values.put(column, ids);
+        };
+        query.type().ifPresent(type -> equal.accept("type", type.name()));
+        query.educationLevel().ifPresent(level -> equal.accept("education_level_id", level.value()));
+        query.subjects().ifPresent(subjects -> anyOf.accept("subject_id", subjects.stream().map(SubjectId::value).toList()));
+        query.topic().ifPresent(topic -> equal.accept("topic_id", topic.value()));
+        query.year().ifPresent(year -> equal.accept("exam_year", year.getValue()));
+        query.examinationType().ifPresent(type -> equal.accept("examination_type", type.name()));
+        query.accessLevel().ifPresent(access -> equal.accept("access_level", access.name()));
+        query.materialType().ifPresent(type -> equal.accept("material_type", type.name()));
+        query.papers().ifPresent(papers -> anyOf.accept("question_paper_id", papers.stream().map(QuestionPaperId::value).toList()));
+        if (query.featured()) {
+            conditions.add("featured");
+        }
+        query.keyword().ifPresent(word -> {
+            conditions.add("position(:keyword in lower(title || ' ' || description)) > 0");
+            values.put("keyword", word);
+        });
+        return String.join(" and ", conditions);
     }
 
     private static Resource read(ResultSet row, int number) throws SQLException {

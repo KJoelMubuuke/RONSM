@@ -42,6 +42,8 @@ export function createLearningApi(http) {
     /** FR-057 */
     recent: limit => http.get(withQuery('/api/content/recent', { limit })),
     search: filters => http.get(withQuery('/api/content', filters)),
+    /** NFR-002, A-48: one page of the same search: { items, total, page, size } */
+    page: filters => http.get(withQuery('/api/content/page', filters)),
     levels: () => http.get('/api/curriculum/levels'),
     subjects: () => http.get('/api/curriculum/subjects'),
     topicsOf: subjectId => http.get(`/api/curriculum/subjects/${encode(subjectId)}/topics`),

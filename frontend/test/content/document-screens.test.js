@@ -21,7 +21,11 @@ const guide = (id, changes = {}) => ({ ...common, id, title: `Guide ${id}`, acce
 /** A catalogue answering with the given resources; it records each listing and each resource it is asked for. */
 function fakeCatalogue(answers = {}) {
   const asked = [];
-  const listing = name => async filters => { asked.push(filters); return answers[name] ?? []; };
+  const listing = name => async filters => {
+    asked.push(filters);
+    const items = answers[name] ?? [];
+    return { items, total: answers.total ?? items.length, more: false };
+  };
   const one = name => async id => {
     asked.push(id);
     const answer = answers[name];

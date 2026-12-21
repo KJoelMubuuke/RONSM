@@ -18,6 +18,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class ContentQueryServiceTest {
@@ -27,6 +28,80 @@ class ContentQueryServiceTest {
 
     private static List<String> titles(List<ResourceSummary> results) {
         return results.stream().map(ResourceSummary::title).toList();
+    }
+
+    /** NFR-001, NFR-002, A-48: a catalogue is given page by page, so it stays quick however large it grows. */
+    @Nested
+    class Pages {
+
+        private final ContentQuery lessons = ContentQuery.everything().ofType(ResourceType.LESSON);
+
+        @Test
+        void eachPageContinuesWhereTheOneBeforeStopped() {
+            for (String title : List.of("First", "Second", "Third", "Fourth", "Fifth")) {
+                fx.publishedFreeLesson(title);
+            }
+            fx.draftLesson("Draft", AccessLevel.FREE);
+            fx.publishedMaterial("Notes", MaterialType.NOTES, AccessLevel.FREE);
+
+            assertEquals(List.of("Fifth", "Fourth"), titles(queries.page(lessons, 1, 2).items()));
+            assertEquals(List.of("Third", "Second"), titles(queries.page(lessons, 2, 2).items()));
+            assertEquals(List.of("First"), titles(queries.page(lessons, 3, 2).items()));
+            assertEquals(List.of(), titles(queries.page(lessons, 4, 2).items()));
+            assertEquals(5, queries.page(lessons, 2, 2).total(), "every match is counted, on every page");
+        }
+
+        @Test
+        void aPageHasOneToAHundredItems() {
+            assertThrows(IllegalArgumentException.class, () -> queries.page(lessons, 0, 20));
+            assertThrows(IllegalArgumentException.class, () -> queries.page(lessons, 1, 0));
+            assertThrows(IllegalArgumentException.class, () -> queries.page(lessons, 1, 101));
+            assertEquals(0, queries.page(lessons, 1, 100).total());
+        }
+
+        /** FR-020, FR-028: chosen before the page is cut, so a page is never half empty. */
+        @Test
+        void freeOrPremiumAndAMaterialsKindAreFilters() {
+            fx.publishedFreeLesson("Free lesson");
+            fx.publishedPremiumLesson("Paid lesson", Money.of(1000, "UGX"));
+            fx.publishedMaterial("Summary", MaterialType.SUMMARY, AccessLevel.FREE);
+            fx.publishedMaterial("Diagram", MaterialType.DIAGRAM, AccessLevel.FREE);
+
+            assertEquals(List.of("Paid lesson"), titles(queries.search(ContentQuery.everything().withAccess(AccessLevel.PREMIUM))));
+            assertEquals(List.of("Summary"), titles(queries.search(ContentQuery.everything().ofMaterialType(MaterialType.SUMMARY))));
+        }
+
+        /** FR-039: the guides of a page of papers are found together. */
+        @Test
+        void theGuidesOfSeveralPapersAreFoundAtOnce() {
+            QuestionPaperId one = fx.publishedPaper("Paper 1", fx.s6, fx.mathematics, Year.of(2023));
+            QuestionPaperId two = fx.publishedPaper("Paper 2", fx.s6, fx.mathematics, Year.of(2023));
+            QuestionPaperId other = fx.publishedPaper("Paper 3", fx.s6, fx.mathematics, Year.of(2023));
+            fx.publishedGuide("Guide 1", one, Money.of(1000, "UGX"));
+            fx.publishedGuide("Guide 2", two, Money.of(1000, "UGX"));
+            fx.publishedGuide("Guide 3", other, Money.of(1000, "UGX"));
+
+            assertEquals(List.of("Guide 2", "Guide 1"), titles(queries.search(ContentQuery.everything().solving(Set.of(one, two)))));
+        }
+
+        /** FR-033. */
+        @Test
+        void theYearsOfThePublishedPapersAreGivenOnceNewestFirst() {
+            fx.publishedPaper("A", fx.s6, fx.mathematics, Year.of(2022));
+            fx.publishedPaper("B", fx.s6, fx.mathematics, Year.of(2024));
+            fx.publishedPaper("C", fx.s4, fx.physics, Year.of(2022));
+            fx.publishedPaper("D", fx.s4, fx.physics, null);
+
+            assertEquals(List.of(Year.of(2024), Year.of(2022)), queries.paperYears());
+        }
+
+        /** FR-058: a student who chose no subjects is recommended nothing, not everything. */
+        @Test
+        void noPreferredSubjectsMeansNoRecommendations() {
+            fx.publishedFreeLesson("Physics S4");
+
+            assertEquals(List.of(), queries.recommendedFor(fx.s4, Set.of(), 10));
+        }
     }
 
     @Nested
