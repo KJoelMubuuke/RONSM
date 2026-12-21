@@ -30,6 +30,9 @@ FROM eclipse-temurin:21-jre
 RUN groupadd --system app && useradd --system --gid app app
 WORKDIR /app
 COPY --from=build /build/app.jar app.jar
+# The web app's screens, served at this address too (A-46): some networks cannot reach their usual host
+COPY frontend/src site
+ENV PLATFORM_WEB_FILES=/app/site
 USER app
 # Sized for a 512 MB container, the smallest that hosts such as Render and Cloud Run offer:
 #   MaxRAMPercentage=70   the heap gets 70% of the container's memory; the rest is for the JVM itself

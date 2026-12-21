@@ -11,7 +11,7 @@
 ![JavaScript](https://img.shields.io/badge/JavaScript-ES%20modules-F7DF1E?logo=javascript&logoColor=black)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
-[**Live web app**](https://frontend-gold-six-83.vercel.app) ·
+[**Live web app**](https://ronsm-api.onrender.com) ·
 [API health](https://ronsm-api.onrender.com/api/health) ·
 [API reference](rest-api/README.md) ·
 [Architecture](docs/architecture.md)
@@ -289,7 +289,8 @@ Every endpoint, with who may call it, its request, its response and its SRS refe
 | Part | Host | Configuration |
 |---|---|---|
 | API | Render (Docker) | [render.yaml](render.yaml) and [Dockerfile](Dockerfile); health check at `/api/health` |
-| Web app | Vercel | [frontend/vercel.json](frontend/vercel.json); `/api` is forwarded to the API |
+| Web app | Render, with the API | the [Dockerfile](Dockerfile) copies `frontend/src` into the image, and `PLATFORM_WEB_FILES` names the folder |
+| Web app, second address | Vercel | [frontend/vercel.json](frontend/vercel.json); `/api` is forwarded to the API. Airtel Uganda blocks `*.vercel.app` (A-46) |
 | Database | Neon PostgreSQL | address set with `SPRING_DATASOURCE_URL` |
 | Files | Cloudflare R2 | the `PLATFORM_STORAGE_*` variables; CORS allows the web app's origin |
 
