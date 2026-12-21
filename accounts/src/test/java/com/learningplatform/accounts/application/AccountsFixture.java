@@ -2,6 +2,7 @@ package com.learningplatform.accounts.application;
 
 import com.learningplatform.accounts.api.PasswordChanged;
 import com.learningplatform.accounts.api.UserRegistered;
+import com.learningplatform.accounts.infrastructure.InMemoryFailedSignInRepository;
 import com.learningplatform.accounts.infrastructure.InMemoryPasswordResetTokenRepository;
 import com.learningplatform.accounts.infrastructure.InMemorySessionRepository;
 import com.learningplatform.accounts.infrastructure.InMemoryUserAccountRepository;
@@ -61,7 +62,8 @@ final class AccountsFixture {
             new Pbkdf2PasswordHasher(1_000), // few iterations keep tests fast; production uses the default
             () -> "token-" + tokenCounter.incrementAndGet(),
             (to, text) -> sentMessages.add(to.value() + " <- " + text),
-            events::add, SecuritySettings.defaults(), clock);
+            events::add, SecuritySettings.defaults(),
+            new SignInLimiter(new InMemoryFailedSignInRepository(), SignInLimit.defaults(), clock), clock);
 
     final ProfileService profiles = new ProfileService(accounts, sessions, curriculum, audit::add, clock);
 

@@ -5,6 +5,7 @@ import com.learningplatform.accounts.domain.PasswordHash;
 import com.learningplatform.accounts.domain.PasswordResetToken;
 import com.learningplatform.accounts.domain.Session;
 import com.learningplatform.accounts.domain.UserAccount;
+import com.learningplatform.accounts.infrastructure.JdbcFailedSignInRepository;
 import com.learningplatform.accounts.infrastructure.JdbcPasswordResetTokenRepository;
 import com.learningplatform.accounts.infrastructure.JdbcSessionRepository;
 import com.learningplatform.accounts.infrastructure.JdbcUserAccountRepository;
@@ -44,6 +45,47 @@ class PostgresAccountsStorageTest {
         UserAccount account = account("amina@example.com");
         accounts.save(account);
         return account;
+    }
+
+    /** SRS 7.3, A-47. */
+    @Nested
+    class FailedSignIns {
+
+        private final JdbcFailedSignInRepository failures = new JdbcFailedSignInRepository(TestDatabase.jdbc());
+        private final ContactIdentifier amina = ContactIdentifier.parse("amina@example.com");
+        private final ContactIdentifier brian = ContactIdentifier.parse("+256772123456");
+
+        @Test
+        void aContactsFailuresAreGivenOldestFirstFromAMoment() {
+            failures.add(amina, NOW.plusSeconds(20));
+            failures.add(amina, NOW.plusSeconds(10));
+            failures.add(amina, NOW.minusSeconds(1));
+            failures.add(brian, NOW.plusSeconds(5));
+
+            assertThat(failures.after(amina, NOW)).containsExactly(NOW.plusSeconds(10), NOW.plusSeconds(20));
+        }
+
+        @Test
+        void signingInForgetsOnlyThatContactsFailures() {
+            failures.add(amina, NOW);
+            failures.add(brian, NOW);
+
+            failures.forget(amina);
+
+            assertThat(failures.after(amina, NOW.minusSeconds(1))).isEmpty();
+            assertThat(failures.after(brian, NOW.minusSeconds(1))).hasSize(1);
+        }
+
+        @Test
+        void oldFailuresOfEveryoneAreRemovedSoTheTableStaysSmall() {
+            failures.add(amina, NOW.minusSeconds(100));
+            failures.add(brian, NOW);
+
+            failures.forgetUntil(NOW.minusSeconds(100));
+
+            assertThat(failures.after(amina, Instant.EPOCH)).isEmpty();
+            assertThat(failures.after(brian, Instant.EPOCH)).hasSize(1);
+        }
     }
 
     @Nested
