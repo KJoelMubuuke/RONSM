@@ -27,6 +27,13 @@ test('the logo is large on the sign-in and sign-up screens, on phones too', () =
   }
 });
 
+test('the sign-in and sign-up screens are as tall as the phone, with no empty gap above the form', () => {
+  for (const { name, html } of pages.filter(each => /mix-blend-multiply/.test(logoOf(each.html)))) {
+    assert.doesNotMatch(html, /min-h-\[1024px\]/, name);
+    assert.match(html, /min-h-screen/, name);
+  }
+});
+
 test('the logo in the top bar of every other screen is at least 64px high, and the bar has room for it', () => {
   const withBar = pages.filter(({ html }) => /<header class="sticky/.test(html));
   assert.ok(withBar.length > 60, `found ${withBar.length} screens with a top bar`);
