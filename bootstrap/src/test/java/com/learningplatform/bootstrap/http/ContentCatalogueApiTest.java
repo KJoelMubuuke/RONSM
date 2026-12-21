@@ -50,7 +50,7 @@ class ContentCatalogueApiTest extends ContentApiTest {
         String first = published(lesson(name + " one", "FREE"), "lessons");
         String second = published(lesson(name + " two", "FREE"), "lessons");
         String third = published(lesson(name + " three", "FREE"), "lessons");
-        String path = "/api/content/page?type=LESSON&accessLevel=FREE&size=2&keyword=" + name.replace(" ", "%20");
+        String path = "/api/content/page?type=LESSON&accessLevel=FREE&size=2&keyword=" + name;
 
         Http.Reply pageOne = http.get(path, studentToken);
         Http.Reply pageTwo = http.get(path + "&page=2", studentToken);
