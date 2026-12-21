@@ -1,5 +1,6 @@
 package com.learningplatform.accounts.application;
 
+import com.learningplatform.accounts.api.TooManySignInAttemptsException;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.ConflictException;
@@ -85,6 +86,96 @@ class AuthenticationServiceTest {
 
             assertEquals(Role.ADMINISTRATOR, auth.signIn("admin@example.com", PASSWORD).role());
             assertThrows(ConflictException.class, () -> auth.registerFirstAdministrator("other@example.com", PASSWORD));
+        }
+    }
+
+    /** SRS 7.3: rate-limit sensitive endpoints; the numbers are assumption A-47. */
+    @Nested
+    class GuessingPasswords {
+
+        private static final String AMINA = "amina@example.com";
+        private final SignInLimit limit = SignInLimit.defaults();
+
+        private void guess(String contact, int times) {
+            for (int i = 0; i < times; i++) {
+                assertThrows(AccessDeniedException.class, () -> auth.signIn(contact, "wrong-password"));
+            }
+        }
+
+        @Test
+        void afterTooManyWrongPasswordsEvenTheRightOneIsRefusedForAWhile() {
+            auth.register(AMINA, PASSWORD);
+            guess(AMINA, limit.attempts());
+
+            TooManySignInAttemptsException refused =
+                    assertThrows(TooManySignInAttemptsException.class, () -> auth.signIn(AMINA, PASSWORD));
+
+            assertEquals(limit.window(), refused.wait());
+            assertTrue(refused.getMessage().contains("15 minutes"), refused.getMessage());
+        }
+
+        @Test
+        void theStudentCanSignInAgainOnceTheWaitIsOver() {
+            auth.register(AMINA, PASSWORD);
+            guess(AMINA, limit.attempts());
+
+            fx.clock.advance(limit.window());
+
+            assertDoesNotThrow(() -> auth.signIn(AMINA, PASSWORD));
+        }
+
+        @Test
+        void tryingWhileBlockedDoesNotMakeTheWaitLonger() {
+            auth.register(AMINA, PASSWORD);
+            guess(AMINA, limit.attempts());
+            fx.clock.advance(limit.window().minusMinutes(1));
+
+            TooManySignInAttemptsException refused =
+                    assertThrows(TooManySignInAttemptsException.class, () -> auth.signIn(AMINA, "wrong-password"));
+
+            assertEquals(Duration.ofMinutes(1), refused.wait());
+            fx.clock.advance(Duration.ofMinutes(1));
+            assertDoesNotThrow(() -> auth.signIn(AMINA, PASSWORD));
+        }
+
+        @Test
+        void signingInForgetsEarlierMistakes() {
+            auth.register(AMINA, PASSWORD);
+            guess(AMINA, limit.attempts() - 1);
+            auth.signIn(AMINA, PASSWORD);
+
+            guess(AMINA, limit.attempts() - 1);
+
+            assertDoesNotThrow(() -> auth.signIn(AMINA, PASSWORD));
+        }
+
+        /** Another student is not locked out, and writing the same contact differently gives no extra guesses. */
+        @Test
+        void theCountIsPerAccountHoweverTheContactIsWritten() {
+            auth.register(AMINA, PASSWORD);
+            auth.register("brian@example.com", PASSWORD);
+            guess(AMINA, limit.attempts() - 1);
+            guess("AMINA@Example.com", 1);
+
+            assertThrows(TooManySignInAttemptsException.class, () -> auth.signIn(AMINA, PASSWORD));
+            assertDoesNotThrow(() -> auth.signIn("brian@example.com", PASSWORD));
+        }
+
+        /** FR-002: the refusal must not reveal which contacts have an account. */
+        @Test
+        void anUnknownContactIsRefusedTheSameWay() {
+            guess("nobody@example.com", limit.attempts());
+
+            assertThrows(TooManySignInAttemptsException.class, () -> auth.signIn("nobody@example.com", PASSWORD));
+        }
+
+        @Test
+        void aStudentAlreadySignedInStaysSignedIn() {
+            auth.register(AMINA, PASSWORD);
+            String token = auth.signIn(AMINA, PASSWORD).token();
+            guess(AMINA, limit.attempts());
+
+            assertDoesNotThrow(() -> auth.authenticate(token));
         }
     }
 

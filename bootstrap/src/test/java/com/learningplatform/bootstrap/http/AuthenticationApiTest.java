@@ -111,6 +111,26 @@ class AuthenticationApiTest extends ApiTest {
             assertEquals(wrongPassword.text("detail"), unknownContact.text("detail"));
         }
 
+        /**
+         * SRS 7.3, A-47. The failures must outlast the refused requests, whose own changes are undone (one request,
+         * one transaction).
+         */
+        @Test
+        void afterTenWrongPasswordsSignInIsRefusedAndSaysHowLongToWait() {
+            String contact = registered();
+            for (int i = 1; i <= 10; i++) {
+                assertEquals(401, http.post("/api/auth/sign-in", Map.of("contact", contact, "password", "wrong-password")).status(), "attempt " + i);
+            }
+
+            Reply refused = http.post("/api/auth/sign-in", Map.of("contact", contact, "password", PASSWORD));
+
+            assertEquals(429, refused.status());
+            assertTrue(refused.text("detail").contains("minutes"), refused.text("detail"));
+            long wait = Long.parseLong(refused.headers().getFirst(HttpHeaders.RETRY_AFTER));
+            assertTrue(wait > 0 && wait <= 900, "seconds to wait: " + wait);
+            signIn(registered()); // everyone else signs in as before
+        }
+
         @Test
         void aRequestWithoutATokenMustSignInFirst() {
             Reply reply = http.get("/api/auth/session", null);
