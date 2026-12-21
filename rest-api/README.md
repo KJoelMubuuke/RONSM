@@ -14,7 +14,7 @@ Bodies are JSON. After signing in, send the token on every request as `Authoriza
 |---|---|---|---|---|
 | `GET /api/health` | anyone | | 200 `{status: "UP"}`; never touches the database | 7.2, 7.3 |
 | `POST /api/auth/register` | anyone | `{contact, password}` | 201 `{userId}` | FR-001 |
-| `POST /api/auth/sign-in` | anyone | `{contact, password}` | 200 `{token, userId, role, expiresAt}` | FR-002 |
+| `POST /api/auth/sign-in` | anyone | `{contact, password}` | 200 `{token, userId, role, expiresAt}`; 429 with `Retry-After` (seconds) after 10 wrong passwords for this contact within 15 minutes, even for the right one | FR-002, 7.3, A-47 |
 | `GET /api/auth/session` | signed in | | 200 `{userId, role}` | FR-009 |
 | `POST /api/auth/sign-out` | anyone | | 204 | FR-007 |
 | `POST /api/auth/password-reset` | anyone | `{contact}` | 202, whether or not the contact has an account | FR-003, A-10 |

@@ -1,11 +1,14 @@
 package com.learningplatform.bootstrap;
 
+import com.learningplatform.accounts.application.port.FailedSignInRepository;
 import com.learningplatform.accounts.application.port.PasswordResetTokenRepository;
 import com.learningplatform.accounts.application.port.SessionRepository;
 import com.learningplatform.accounts.application.port.UserAccountRepository;
+import com.learningplatform.accounts.infrastructure.InMemoryFailedSignInRepository;
 import com.learningplatform.accounts.infrastructure.InMemoryPasswordResetTokenRepository;
 import com.learningplatform.accounts.infrastructure.InMemorySessionRepository;
 import com.learningplatform.accounts.infrastructure.InMemoryUserAccountRepository;
+import com.learningplatform.accounts.infrastructure.JdbcFailedSignInRepository;
 import com.learningplatform.accounts.infrastructure.JdbcPasswordResetTokenRepository;
 import com.learningplatform.accounts.infrastructure.JdbcSessionRepository;
 import com.learningplatform.accounts.infrastructure.JdbcUserAccountRepository;
@@ -67,6 +70,7 @@ public record Storage(
         UserAccountRepository accounts,
         SessionRepository sessions,
         PasswordResetTokenRepository resetTokens,
+        FailedSignInRepository failedSignIns,
         // Content
         ResourceRepository resources,
         ReviewPolicy reviewPolicy,
@@ -90,6 +94,7 @@ public record Storage(
                 new InMemoryEducationLevelRepository(), new InMemorySubjectRepository(), new InMemoryTopicRepository(),
                 new InMemoryEntitlementRepository(),
                 new InMemoryUserAccountRepository(), new InMemorySessionRepository(), new InMemoryPasswordResetTokenRepository(),
+                new InMemoryFailedSignInRepository(),
                 new InMemoryResourceRepository(), new InMemoryReviewPolicy(),
                 new InMemoryPurchaseRepository(),
                 new InMemoryAccessLog(), new InMemoryBookmarkRepository(), new InMemoryLessonProgressRepository(),
@@ -108,6 +113,7 @@ public record Storage(
                 new JdbcEducationLevelRepository(jdbc), new JdbcSubjectRepository(jdbc), new JdbcTopicRepository(jdbc),
                 new JdbcEntitlementRepository(jdbc),
                 new JdbcUserAccountRepository(jdbc), new JdbcSessionRepository(jdbc), new JdbcPasswordResetTokenRepository(jdbc),
+                new JdbcFailedSignInRepository(jdbc),
                 new JdbcResourceRepository(jdbc), new JdbcReviewPolicy(jdbc),
                 new JdbcPurchaseRepository(jdbc),
                 new JdbcAccessLog(jdbc), new JdbcBookmarkRepository(jdbc), new JdbcLessonProgressRepository(jdbc),

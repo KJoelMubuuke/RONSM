@@ -110,7 +110,7 @@ class AuthenticationServiceTest {
             TooManySignInAttemptsException refused =
                     assertThrows(TooManySignInAttemptsException.class, () -> auth.signIn(AMINA, PASSWORD));
 
-            assertEquals(limit.window(), refused.wait());
+            assertEquals(limit.window(), refused.remaining());
             assertTrue(refused.getMessage().contains("15 minutes"), refused.getMessage());
         }
 
@@ -133,7 +133,7 @@ class AuthenticationServiceTest {
             TooManySignInAttemptsException refused =
                     assertThrows(TooManySignInAttemptsException.class, () -> auth.signIn(AMINA, "wrong-password"));
 
-            assertEquals(Duration.ofMinutes(1), refused.wait());
+            assertEquals(Duration.ofMinutes(1), refused.remaining());
             fx.clock.advance(Duration.ofMinutes(1));
             assertDoesNotThrow(() -> auth.signIn(AMINA, PASSWORD));
         }

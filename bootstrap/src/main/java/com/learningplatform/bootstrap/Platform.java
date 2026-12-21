@@ -5,6 +5,8 @@ import com.learningplatform.accounts.api.UserRegistered;
 import com.learningplatform.accounts.application.AuthenticationService;
 import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.SecuritySettings;
+import com.learningplatform.accounts.application.SignInLimit;
+import com.learningplatform.accounts.application.SignInLimiter;
 import com.learningplatform.accounts.application.port.PasswordHasher;
 import com.learningplatform.accounts.infrastructure.InMemoryMessageSender;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
@@ -99,7 +101,8 @@ public record Platform(
         InMemoryMessageSender messages = new InMemoryMessageSender();
         AuthenticationService authentication = new AuthenticationService(storage.accounts(), storage.sessions(),
                 storage.resetTokens(), passwordHasher, new SecureRandomTokenGenerator(), messages,
-                events, SecuritySettings.defaults(), clock);
+                events, SecuritySettings.defaults(),
+                new SignInLimiter(storage.failedSignIns(), SignInLimit.defaults(), clock), clock);
         ProfileService profiles = new ProfileService(storage.accounts(), storage.sessions(), curriculum, audit, clock);
 
         ResourceRepository resources = storage.resources();

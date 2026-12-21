@@ -3,6 +3,7 @@ package com.learningplatform.restapi.accounts;
 import com.learningplatform.accounts.application.AuthenticationService;
 import com.learningplatform.accounts.application.SignedIn;
 import com.learningplatform.restapi.http.BearerToken;
+import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.UserId;
 import org.springframework.http.HttpHeaders;
@@ -60,8 +61,12 @@ class AuthController {
         return new Registered(id.value().toString());
     }
 
-    /** FR-002: the token goes in {@code Authorization: Bearer <token>} on every later request. */
+    /**
+     * FR-002: the token goes in {@code Authorization: Bearer <token>} on every later request. A refused sign-in keeps its
+     * one change, the wrong password it counted (SRS 7.3, A-47); 429 once there were too many.
+     */
     @PostMapping("/sign-in")
+    @Transactional(noRollbackFor = AccessDeniedException.class)
     Session signIn(@RequestBody Credentials body) {
         SignedIn signedIn = authentication.signIn(required(body.contact(), "contact"), required(body.password(), "password"));
         return new Session(signedIn.token(), signedIn.userId().value().toString(), signedIn.role().name(),

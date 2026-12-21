@@ -38,12 +38,13 @@ public final class AuthenticationService {
     private final MessageSender messages;
     private final EventPublisher events;
     private final SecuritySettings settings;
+    private final SignInLimiter limiter;
     private final Clock clock;
 
     public AuthenticationService(UserAccountRepository accounts, SessionRepository sessions,
                                  PasswordResetTokenRepository resetTokens, PasswordHasher hasher,
                                  TokenGenerator tokens, MessageSender messages, EventPublisher events,
-                                 SecuritySettings settings, Clock clock) {
+                                 SecuritySettings settings, SignInLimiter limiter, Clock clock) {
         this.accounts = Objects.requireNonNull(accounts);
         this.sessions = Objects.requireNonNull(sessions);
         this.resetTokens = Objects.requireNonNull(resetTokens);
@@ -52,6 +53,7 @@ public final class AuthenticationService {
         this.messages = Objects.requireNonNull(messages);
         this.events = Objects.requireNonNull(events);
         this.settings = Objects.requireNonNull(settings);
+        this.limiter = Objects.requireNonNull(limiter);
         this.clock = Objects.requireNonNull(clock);
     }
 
@@ -69,11 +71,20 @@ public final class AuthenticationService {
         return createAccount(contact, password, Role.ADMINISTRATOR);
     }
 
-    /** FR-002. Unknown contact and wrong password give the same answer, so accounts cannot be discovered. */
+    /**
+     * FR-002. Unknown contact and wrong password give the same answer, so accounts cannot be discovered. Too many wrong
+     * passwords pause sign-in for that contact (SRS 7.3, A-47).
+     */
     public SignedIn signIn(String contact, String password) {
-        UserAccount account = findByContact(contact)
+        ContactIdentifier parsed = parsed(contact).orElseThrow(() -> new AccessDeniedException(INVALID_CREDENTIALS));
+        limiter.requireAllowed(parsed);
+        UserAccount account = accounts.findByContact(parsed)
                 .filter(found -> hasher.matches(password, found.passwordHash()))
-                .orElseThrow(() -> new AccessDeniedException(INVALID_CREDENTIALS));
+                .orElseThrow(() -> {
+                    limiter.failed(parsed);
+                    return new AccessDeniedException(INVALID_CREDENTIALS);
+                });
+        limiter.succeeded(parsed);
         if (!account.canSignIn()) {
             throw new AccessDeniedException("This account is closed (deletion requested)");
         }
@@ -163,9 +174,10 @@ public final class AuthenticationService {
         return account.id();
     }
 
-    private Optional<UserAccount> findByContact(String contact) {
+    /** Empty for text that is no email address or phone number, which no account can have. */
+    private static Optional<ContactIdentifier> parsed(String contact) {
         try {
-            return accounts.findByContact(ContactIdentifier.parse(contact));
+            return Optional.of(ContactIdentifier.parse(contact));
         } catch (IllegalArgumentException malformed) {
             return Optional.empty();
         }

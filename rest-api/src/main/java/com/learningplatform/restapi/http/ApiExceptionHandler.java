@@ -1,5 +1,6 @@
 package com.learningplatform.restapi.http;
 
+import com.learningplatform.accounts.api.TooManySignInAttemptsException;
 import com.learningplatform.content.api.FileStorageNotConfiguredException;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.ConflictException;
@@ -22,6 +23,7 @@ import org.springframework.web.context.request.WebRequest;
  * NotFoundException         404 Not Found
  * ConflictException          409 Conflict       e.g. the contact already has an account
  * IllegalStateException      409 Conflict       the resource is not in a state that allows this step
+ * TooManySignInAttempts...   429 Too Many Requests, with Retry-After: sign-in is paused for this contact (A-47)
  * </pre>
  * The use cases never see HTTP: this table is the only place statuses are chosen.
  */
@@ -51,6 +53,14 @@ class ApiExceptionHandler {
     @ExceptionHandler({ConflictException.class, IllegalStateException.class})
     ProblemDetail conflict(RuntimeException exception) {
         return problem(HttpStatus.CONFLICT, exception);
+    }
+
+    /** SRS 7.3, A-47. */
+    @ExceptionHandler(TooManySignInAttemptsException.class)
+    ResponseEntity<ProblemDetail> tooManyAttempts(TooManySignInAttemptsException exception) {
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, String.valueOf(Math.max(1, exception.remaining().toSeconds())))
+                .body(problem(HttpStatus.TOO_MANY_REQUESTS, exception));
     }
 
     /** Uploading or opening a file before the platform has file storage (A-37). */
