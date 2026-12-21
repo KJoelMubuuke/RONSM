@@ -38,6 +38,7 @@ services:
         sync: false
       - key: PLATFORM_STORAGE_SECRET_KEY
         sync: false
-      # where Flutterwave sends students back after a mobile money payment (A-43)
+      # the web app's address, where payment providers send students back (A-43, A-44). This server serves the
+      # screens too (A-46), because Airtel Uganda cannot reach *.vercel.app
       - key: PLATFORM_WEB_URL
-        value: https://frontend-gold-six-83.vercel.app
+        value: https://ronsm-api.onrender.com

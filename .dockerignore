@@ -1,11 +1,12 @@
-# Only the Maven modules are needed to build the REST API image. Keeping the rest out makes the
+# Only the Maven modules and the web app's screens (frontend/src) are needed in the REST API image. Keeping the rest out makes the
 # build faster and keeps local build output and git history out of the image.
 .git
 .github
 .idea
 .vscode
 **/target
-frontend
+frontend/test
+frontend/docs
 docs
 *.md
 Dockerfile
