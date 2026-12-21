@@ -1,7 +1,7 @@
 // Screens: Lessons Catalogue, Subject Lessons, Topic Lessons and Lesson Details (SRS 6.2, 8.2).
 import {
   element, address, subjectAddress, slots, write, link, say, counted, subjectIn, levelAndSubject, found, notAvailable,
-  accessBadge, writeAccess, writePrice, offerPurchase, showCards, bindFilters,
+  accessBadge, writeAccess, writePrice, offerPurchase, showPages, bindFilters,
 } from './content-elements.js';
 
 export const LESSON_DETAILS = '/content/pages/lesson-details/LessonDetails.html';
@@ -54,12 +54,13 @@ export async function bindSubjectLessons(view, { catalogue, query, document }) {
   const place = query.subjectId ? await found(() => catalogue.place(query)) : null;
   if (!place?.subject) return say(view, document, notAvailable('subject'));
   const educationLevelId = place.level?.id ?? '';
-  const lessons = await catalogue.lessons({ educationLevelId, subjectId: place.subject.id });
+  const { total } = await showPages(view.querySelector('[data-list=lessons]'), document,
+    page => catalogue.lessons({ educationLevelId, subjectId: place.subject.id }, page), { card: lessonCard, none: 'No lesson in this subject yet.' });
 
   const slot = slots(view, document, 'place');
   write(slot('crumb'), subjectIn(place));
   write(slot('title'), `${levelAndSubject(place)} Lessons`);
-  write(slot('summary'), recorded(lessons.length));
+  write(slot('summary'), recorded(total));
   const topics = view.querySelector('[data-list=topics]');
   if (topics && place.topics.length > 0) {
     topics.replaceChildren(...place.topics.map(topic => {
@@ -69,7 +70,6 @@ export async function bindSubjectLessons(view, { catalogue, query, document }) {
     }));
     view.querySelector('[data-part=topics]').hidden = false;
   }
-  showCards(view.querySelector('[data-list=lessons]'), document, lessons, lessonCard, 'No lesson in this subject yet.');
 }
 
 /** FR-011: the lessons on one topic. The link gives subjectId, topicId and, optionally, educationLevelId. */
@@ -77,7 +77,9 @@ export async function bindTopicLessons(view, { catalogue, query, document }) {
   const place = query.subjectId && query.topicId ? await found(() => catalogue.place(query)) : null;
   if (!place?.subject || !place.topic) return say(view, document, notAvailable('topic'));
   const educationLevelId = place.level?.id ?? '';
-  const lessons = await catalogue.lessons({ educationLevelId, subjectId: place.subject.id, topicId: place.topic.id });
+  const { total } = await showPages(view.querySelector('[data-list=lessons]'), document,
+    page => catalogue.lessons({ educationLevelId, subjectId: place.subject.id, topicId: place.topic.id }, page),
+    { card: lessonCard, none: 'No lesson on this topic yet.' });
 
   const slot = slots(view, document, 'place');
   write(slot('subject'), subjectIn(place));
@@ -85,8 +87,7 @@ export async function bindTopicLessons(view, { catalogue, query, document }) {
   write(slot('crumb'), place.topic.name);
   write(slot('badge'), `Topic • ${levelAndSubject(place)}`);
   write(slot('title'), place.topic.name);
-  write(slot('summary'), recorded(lessons.length));
-  showCards(view.querySelector('[data-list=lessons]'), document, lessons, lessonCard, 'No lesson on this topic yet.');
+  write(slot('summary'), recorded(total));
 }
 
 /**

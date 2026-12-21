@@ -54,12 +54,13 @@ export function createCatalogue({ api }) {
     }
   }
 
-  /** The API filters by curriculum, year, examination type and keyword; free or premium, and a material's kind, are chosen here. */
-  async function find(type, { access, materialType, ...filters }) {
-    const found = await api.search({ type, ...filters });
-    const wanted = found.filter(resource => (!access || resource.accessLevel === access)
-      && (!materialType || resource.materialType === materialType));
-    return Promise.all(wanted.map(describe));
+  /**
+   * One page of what the API finds, newest first, with how many there are and whether more follow (NFR-002, A-48).
+   * The API filters, so a page is always full while more follow.
+   */
+  async function find(type, { access, ...filters }, page = 1, describeOne = describe) {
+    const found = await api.page({ type, ...filters, ...(access !== undefined && { accessLevel: access }), page });
+    return { items: await Promise.all(found.items.map(describeOne)), total: found.total, more: found.page * found.size < found.total };
   }
 
   const titled = guide => ({ id: guide.id, title: guide.title });
@@ -95,41 +96,41 @@ export function createCatalogue({ api }) {
     },
 
     /** FR-010, FR-011, FR-020, SRS 8.2: by class, subject, topic, keyword and access. */
-    lessons: ({ educationLevelId, subjectId, topicId, keyword, access }) =>
-      find('LESSON', { educationLevelId, subjectId, topicId, keyword, access }),
+    lessons: ({ educationLevelId, subjectId, topicId, keyword, access }, page) =>
+      find('LESSON', { educationLevelId, subjectId, topicId, keyword, access }, page),
 
     /** FR-012 */
     lesson: async id => describe(await api.describe('lessons', id)),
 
     /** FR-021, FR-028: by class, subject, topic, keyword, kind and access. */
-    materials: ({ educationLevelId, subjectId, topicId, keyword, materialType, access }) =>
-      find('ACADEMIC_MATERIAL', { educationLevelId, subjectId, topicId, keyword, materialType, access }),
+    materials: ({ educationLevelId, subjectId, topicId, keyword, materialType, access }, page) =>
+      find('ACADEMIC_MATERIAL', { educationLevelId, subjectId, topicId, keyword, materialType, access }, page),
 
     /** FR-022, FR-029 */
     material: async id => describe(await api.describe('materials', id)),
     /** FR-025, SRS 13.1, 13.3: the materials that may be downloaded, each with its file size. */
-    async downloadable() {
-      const found = await api.search({ type: 'ACADEMIC_MATERIAL' });
-      return Promise.all(found.filter(resource => resource.downloadable)
-        .map(async resource => ({ ...(await describe(resource)), size: size(resource.sizeBytes) })));
+    async downloadable(page) {
+      const found = await find('ACADEMIC_MATERIAL', {}, page,
+        async resource => (resource.downloadable ? { ...(await describe(resource)), size: size(resource.sizeBytes) } : null));
+      return { ...found, items: found.items.filter(Boolean) };
     },
 
     /**
      * FR-030 to FR-033, FR-040, SRS 8.3: by class, subject, topic, year, examination type and keyword. Each paper
-     * names the published guides that solve it (FR-039), found with one more search, not one per paper.
+     * names the published guides that solve it (FR-039), found with one more search for the whole page.
      */
-    async papers({ educationLevelId, subjectId, topicId, year, examinationType, keyword }) {
-      const [papers, guides] = await Promise.all([
-        find('QUESTION_PAPER', { educationLevelId, subjectId, topicId, year, examinationType, keyword }),
-        api.search({ type: 'PREMIUM_GUIDE' })]);
-      return papers.map(paper => ({ ...paper, guides: guides.filter(guide => guide.questionPaperId === paper.id).map(titled) }));
+    async papers({ educationLevelId, subjectId, topicId, year, examinationType, keyword }, page) {
+      const found = await find('QUESTION_PAPER', { educationLevelId, subjectId, topicId, year, examinationType, keyword }, page);
+      if (found.items.length === 0) return found;
+      const guides = await api.search({ type: 'PREMIUM_GUIDE', questionPaperId: found.items.map(paper => paper.id) });
+      return { ...found, items: found.items.map(paper => ({ ...paper, guides: guides.filter(guide => guide.questionPaperId === paper.id).map(titled) })) };
     },
 
+    /** FR-039: every published paper of a class and subject, to choose the one a new guide solves. */
+    papersToLink: ({ educationLevelId, subjectId }) => api.search({ type: 'QUESTION_PAPER', educationLevelId, subjectId }),
+
     /** FR-033: the years of the published papers, newest first. */
-    async paperYears() {
-      const papers = await api.search({ type: 'QUESTION_PAPER' });
-      return [...new Set(papers.map(paper => paper.year).filter(Boolean))].sort((a, b) => b - a);
-    },
+    paperYears: () => api.paperYears(),
 
     /** FR-036, FR-039: one paper, with the published guides that solve it. */
     async paper(id) {
@@ -138,7 +139,7 @@ export function createCatalogue({ api }) {
     },
 
     /** FR-041, FR-042: by class, subject and keyword. */
-    guides: ({ educationLevelId, subjectId, keyword }) => find('PREMIUM_GUIDE', { educationLevelId, subjectId, keyword }),
+    guides: ({ educationLevelId, subjectId, keyword }, page) => find('PREMIUM_GUIDE', { educationLevelId, subjectId, keyword }, page),
 
     /** FR-042 */
     guide: async id => describe(await api.describe('premium-guides', id)),

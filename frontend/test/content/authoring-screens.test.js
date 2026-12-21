@@ -14,7 +14,7 @@ const askedPapers = [];
 const catalogue = {
   choices: async () => ({ levels, subjects, levelId: '' }),
   topicsOf: async subjectId => (subjectId === 's-2' ? [{ id: 't-2', subjectId, name: 'Light' }] : []),
-  papers: async filters => {
+  papersToLink: async filters => {
     askedPapers.push(filters);
     return papers.filter(paper => (!filters.subjectId || paper.subjectId === filters.subjectId) && (!filters.educationLevelId || paper.educationLevelId === filters.educationLevelId));
   },
@@ -170,7 +170,7 @@ test('a chosen paper stays chosen when the list is filled again and still offers
 
 test('when answers arrive out of order, the list shows the answer to the latest choice', async () => {
   const waiting = [];
-  const slow = { ...catalogue, papers: filters => new Promise(resolve => waiting.push(() => resolve(catalogue.papers(filters)))) };
+  const slow = { ...catalogue, papersToLink: filters => new Promise(resolve => waiting.push(() => resolve(catalogue.papersToLink(filters)))) };
   const asked = async count => { while (waiting.length < count) await new Promise(resolve => setImmediate(resolve)); };
   const { field, ready } = addScreen(bindAddGuide, 'addGuide', { files: ['file', 'preview'], extra: guideExtras, curriculum: slow });
   await asked(1);

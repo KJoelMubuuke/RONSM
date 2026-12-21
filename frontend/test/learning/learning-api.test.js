@@ -21,6 +21,7 @@ const requests = [
   ['open', ['lessons', 'l/1'], ['post', '/api/content/lessons/l%2F1/open']],
   ['download', ['question-papers', 'p/1'], ['post', '/api/content/question-papers/p%2F1/download']],
   ['recent', [20], ['get', '/api/content/recent?limit=20']],
+  ['page', [{ type: 'LESSON', size: 3 }], ['get', '/api/content/page?type=LESSON&size=3']],
   ['search', [{ type: 'QUESTION_PAPER', subjectId: 's-1', keyword: '' }], ['get', '/api/content?type=QUESTION_PAPER&subjectId=s-1']],
   ['levels', [], ['get', '/api/curriculum/levels']],
   ['subjects', [], ['get', '/api/curriculum/subjects']],

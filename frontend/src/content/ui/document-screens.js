@@ -2,7 +2,7 @@
 // details page (SRS 6.3 to 6.5, 8.3, 8.4). A premium item's page leads to buying it (SRS 12.1).
 import {
   element, address, subjectAddress, slots, write, link, say, counted, subjectIn, levelAndSubject, found, notAvailable,
-  accessBadge, writeAccess, writePrice, offerPurchase, showCards, bindFilters,
+  accessBadge, writeAccess, writePrice, offerPurchase, showPages, bindFilters,
 } from './content-elements.js';
 
 export const MATERIAL_DETAILS = '/content/pages/material-details/MaterialDetails.html';
@@ -94,13 +94,13 @@ export function bindGuidesCatalogue(elements, { catalogue, document }) {
 async function bindBySubject(view, { catalogue, query, document }, { listing, card: cardOf, heading, noun, none, empty }) {
   const place = query.subjectId ? await found(() => catalogue.place(query)) : null;
   if (!place?.subject) return say(view, document, notAvailable('subject'));
-  const items = await listing({ educationLevelId: place.level?.id ?? '', subjectId: place.subject.id });
+  const { total } = await showPages(view.querySelector('[data-list=resources]'), document,
+    page => listing({ educationLevelId: place.level?.id ?? '', subjectId: place.subject.id }, page), { card: cardOf, none: empty });
 
   const slot = slots(view, document, 'place');
   write(slot('crumb'), subjectIn(place));
   write(slot('title'), `${levelAndSubject(place)} ${heading}`);
-  write(slot('summary'), counted(items.length, noun, none));
-  showCards(view.querySelector('[data-list=resources]'), document, items, cardOf, empty);
+  write(slot('summary'), counted(total, noun, none));
 }
 
 /** FR-021 */

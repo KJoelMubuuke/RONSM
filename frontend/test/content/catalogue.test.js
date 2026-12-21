@@ -13,9 +13,14 @@ const lesson = (id, changes = {}) => ({
   durationSeconds: 2520, ...changes,
 });
 
+/** A page as the API answers it, holding every resource found. */
+const pageOf = (items, changes = {}) => ({ items, total: items.length, page: 1, size: 20, ...changes });
+
+/** `search` gives what the API finds, both for a whole search and for a page of it. */
 function catalogueWith(answers = {}) {
+  const { search = [lesson('a')] } = answers;
   const { api, calls } = fakeApi({
-    levels, subjects, topicsOf: id => topics[id], profile: { educationLevelId: 'l-4' }, search: [lesson('a')], ...answers,
+    levels, subjects, topicsOf: id => topics[id], profile: { educationLevelId: 'l-4' }, search, page: query => pageOf(typeof search === 'function' ? search(query) : search), ...answers,
   });
   return { catalogue: createCatalogue({ api }), calls };
 }
@@ -25,14 +30,14 @@ test('FR-010, FR-011: lessons are searched by the chosen class, subject, topic a
 
   await catalogue.lessons({ educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', access: 'FREE', keyword: 'prism' });
 
-  assert.deepEqual(calls.filter(([method]) => method === 'search'),
-    [['search', { type: 'LESSON', educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', keyword: 'prism' }]]);
+  assert.deepEqual(calls.filter(([method]) => method === 'page'),
+    [['page', { type: 'LESSON', educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', keyword: 'prism', accessLevel: 'FREE', page: 1 }]]);
 });
 
 test('FR-012: each lesson shows its subject, class, topic, duration and whether it is free', async () => {
   const { catalogue } = catalogueWith();
 
-  assert.deepEqual(await catalogue.lessons({}), [{
+  assert.deepEqual((await catalogue.lessons({})).items, [{
     id: 'a', title: 'Lesson a', description: 'About it', subject: 'Physics', level: 'S4', topic: 'Light',
     duration: '42 min', access: 'FREE', price: null, educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2',
   }]);
@@ -41,25 +46,27 @@ test('FR-012: each lesson shows its subject, class, topic, duration and whether 
 test('FR-012: durations are in whole minutes, and a short lesson is never "0 min"', async () => {
   const { catalogue } = catalogueWith({ search: [lesson('a', { durationSeconds: 29 }), lesson('b', { durationSeconds: 90 })] });
 
-  assert.deepEqual((await catalogue.lessons({})).map(l => l.duration), ['1 min', '2 min']);
+  assert.deepEqual((await catalogue.lessons({})).items.map(l => l.duration), ['1 min', '2 min']);
 });
 
 test('FR-020: a premium lesson shows its price', async () => {
   const { catalogue } = catalogueWith({ search: [lesson('a', { accessLevel: 'PREMIUM', price: { amount: 10000.0, currency: 'UGX' } })] });
 
-  const [premium] = await catalogue.lessons({});
+  const { items: [premium] } = await catalogue.lessons({});
 
   assert.equal(premium.access, 'PREMIUM');
   assert.equal(premium.price, 'UGX 10,000');
 });
 
-test('FR-020: the access choice keeps only the free or only the premium lessons', async () => {
-  const both = [lesson('free'), lesson('paid', { accessLevel: 'PREMIUM', price: { amount: 5000, currency: 'UGX' } })];
-  const { catalogue } = catalogueWith({ search: both });
+test('NFR-002: a list comes a page at a time, with how many there are and whether more follow', async () => {
+  const { catalogue, calls } = catalogueWith({ page: ({ page }) => pageOf([lesson(`on-${page}`)], { total: 41, page }) });
 
-  assert.deepEqual((await catalogue.lessons({ access: 'FREE' })).map(l => l.id), ['free']);
-  assert.deepEqual((await catalogue.lessons({ access: 'PREMIUM' })).map(l => l.id), ['paid']);
-  assert.deepEqual((await catalogue.lessons({ access: '' })).map(l => l.id), ['free', 'paid']);
+  const second = await catalogue.lessons({}, 2);
+  const third = await catalogue.lessons({}, 3);
+
+  assert.deepEqual([second.items[0].id, second.total, second.more], ['on-2', 41, true]);
+  assert.deepEqual([third.items[0].id, third.total, third.more], ['on-3', 41, false]);
+  assert.deepEqual(calls.filter(([method]) => method === 'page').map(([, query]) => query.page), [2, 3]);
 });
 
 test('FR-010: the filters offer the curriculum, starting at the class the student chose (FR-005)', async () => {
@@ -98,7 +105,7 @@ test('the names of the curriculum are fetched once, however often lessons are li
   await catalogue.lessons({});
   await catalogue.lessons({ subjectId: 's-2' });
 
-  assert.deepEqual(calls.filter(([method]) => method !== 'search').map(([method]) => method).sort(),
+  assert.deepEqual(calls.filter(([method]) => method !== 'page').map(([method]) => method).sort(),
     ['levels', 'subjects', 'topicsOf']);
 });
 
@@ -159,27 +166,18 @@ test('FR-021: materials are searched by the chosen class, subject, topic and key
 
   await catalogue.materials({ educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', keyword: 'waves', materialType: 'NOTES', access: 'FREE' });
 
-  assert.deepEqual(calls.filter(([method]) => method === 'search'),
-    [['search', { type: 'ACADEMIC_MATERIAL', educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', keyword: 'waves' }]]);
+  assert.deepEqual(calls.filter(([method]) => method === 'page'),
+    [['page', { type: 'ACADEMIC_MATERIAL', educationLevelId: 'l-4', subjectId: 's-2', topicId: 't-2', keyword: 'waves', accessLevel: 'FREE', materialType: 'NOTES', page: 1 }]]);
 });
 
 test('FR-028, FR-029: each material shows its kind, whether it is free, and when it was last updated', async () => {
   const { catalogue } = catalogueWith({ search: [material('m')] });
 
-  assert.deepEqual(await catalogue.materials({}), [{
+  assert.deepEqual((await catalogue.materials({})).items, [{
     id: 'm', title: 'Material m', description: 'Notes', subject: 'Physics', level: 'S4', topic: '', access: 'FREE',
     price: null, educationLevelId: 'l-4', subjectId: 's-2', topicId: null, materialType: 'Formula sheet', updated: '12 Nov 2026',
     downloadable: true,
   }]);
-});
-
-test('FR-028: the kind and access choices keep only those materials', async () => {
-  const all = [material('notes', { materialType: 'NOTES' }), material('sheet'), material('paid', { accessLevel: 'PREMIUM', price: { amount: 3000, currency: 'UGX' } })];
-  const { catalogue } = catalogueWith({ search: all });
-
-  assert.deepEqual((await catalogue.materials({ materialType: 'NOTES' })).map(m => m.id), ['notes']);
-  assert.deepEqual((await catalogue.materials({ access: 'PREMIUM' })).map(m => m.id), ['paid']);
-  assert.deepEqual((await catalogue.materials({ materialType: 'FORMULA_SHEET', access: 'FREE' })).map(m => m.id), ['sheet']);
 });
 
 test('FR-031 to FR-033, FR-040, SRS 8.3: papers are searched by class, subject, topic, year, examination type and keyword', async () => {
@@ -187,14 +185,15 @@ test('FR-031 to FR-033, FR-040, SRS 8.3: papers are searched by class, subject, 
 
   await catalogue.papers({ educationLevelId: 'l-4', subjectId: 's-2', topicId: '', year: '2023', examinationType: 'PAST_PAPER', keyword: 'paper 1' });
 
-  assert.deepEqual(calls.filter(([method]) => method === 'search')[0],
-    ['search', { type: 'QUESTION_PAPER', educationLevelId: 'l-4', subjectId: 's-2', topicId: '', year: '2023', examinationType: 'PAST_PAPER', keyword: 'paper 1' }]);
+  assert.deepEqual(calls.filter(([method]) => method === 'page'),
+    [['page', { type: 'QUESTION_PAPER', educationLevelId: 'l-4', subjectId: 's-2', topicId: '', year: '2023', examinationType: 'PAST_PAPER', keyword: 'paper 1', page: 1 }]]);
+  assert.ok(!calls.some(([method]) => method === 'search'), 'no paper found, so no guide is looked for');
 });
 
 test('FR-036, FR-039: each paper shows its subject, class, year, examination type, source and the guides that solve it', async () => {
   const { catalogue, calls } = catalogueWith({ search: byType({ QUESTION_PAPER: [paper('p-1'), paper('p-2')], PREMIUM_GUIDE: [guide('g-1'), guide('g-9', { questionPaperId: 'p-9' })] }) });
 
-  const [first, second] = await catalogue.papers({});
+  const { items: [first, second] } = await catalogue.papers({});
 
   assert.deepEqual(first, {
     id: 'p-1', title: 'Paper p-1', description: null, subject: 'Physics', level: 'S4', topic: '', access: 'FREE', price: null,
@@ -202,14 +201,20 @@ test('FR-036, FR-039: each paper shows its subject, class, year, examination typ
     downloadable: true, guides: [{ id: 'g-1', title: 'Guide g-1' }],
   });
   assert.deepEqual(second.guides, []);
-  assert.equal(calls.filter(([method, query]) => method === 'search' && query.type === 'PREMIUM_GUIDE').length, 1);
+  assert.deepEqual(calls.filter(([method]) => method === 'search'), [['search', { type: 'PREMIUM_GUIDE', questionPaperId: ['p-1', 'p-2'] }]]);
 });
 
-test('FR-033: the years to choose from are those of the published papers, newest first', async () => {
-  const { catalogue, calls } = catalogueWith({ search: [paper('a', { year: 2022 }), paper('b', { year: 2024 }), paper('c', { year: null }), paper('d', { year: 2022 })] });
+test('FR-033: the years to choose from are those of the published papers, as the API gives them', async () => {
+  const { catalogue } = catalogueWith({ paperYears: [2024, 2022] });
 
   assert.deepEqual(await catalogue.paperYears(), [2024, 2022]);
-  assert.deepEqual(calls.filter(([method]) => method === 'search'), [['search', { type: 'QUESTION_PAPER' }]]);
+});
+
+test('FR-039: every paper of a class and subject can be chosen when linking a guide', async () => {
+  const { catalogue, calls } = catalogueWith({ search: [paper('p-1')] });
+
+  assert.deepEqual((await catalogue.papersToLink({ educationLevelId: 'l-4', subjectId: 's-2' })).map(item => [item.id, item.title]), [['p-1', 'Paper p-1']]);
+  assert.deepEqual(calls.filter(([method]) => method === 'search'), [['search', { type: 'QUESTION_PAPER', educationLevelId: 'l-4', subjectId: 's-2' }]]);
 });
 
 test('FR-036, FR-039: one paper, by its id, with the guides that solve it', async () => {
@@ -226,10 +231,10 @@ test('FR-036, FR-039: one paper, by its id, with the guides that solve it', asyn
 test('FR-041, FR-042: guides are searched by class, subject and keyword, each with its title, subject, class and price', async () => {
   const { catalogue, calls } = catalogueWith({ search: [guide('g-1')] });
 
-  const guides = await catalogue.guides({ educationLevelId: 'l-4', subjectId: 's-2', keyword: 'paper' });
+  const { items: guides } = await catalogue.guides({ educationLevelId: 'l-4', subjectId: 's-2', keyword: 'paper' });
 
-  assert.deepEqual(calls.filter(([method]) => method === 'search'),
-    [['search', { type: 'PREMIUM_GUIDE', educationLevelId: 'l-4', subjectId: 's-2', keyword: 'paper' }]]);
+  assert.deepEqual(calls.filter(([method]) => method === 'page'),
+    [['page', { type: 'PREMIUM_GUIDE', educationLevelId: 'l-4', subjectId: 's-2', keyword: 'paper', page: 1 }]]);
   assert.deepEqual(guides, [{
     id: 'g-1', title: 'Guide g-1', description: 'Worked solutions', subject: 'Physics', level: 'S4', topic: '',
     access: 'PREMIUM', price: 'UGX 15,000', educationLevelId: 'l-4', subjectId: 's-2', topicId: null, questionPaperId: 'p-1',
@@ -263,8 +268,8 @@ test('FR-025, SRS 13.1, 13.3: the downloadable materials are those that may be d
     search: [material('m-1', { downloadable: true, sizeBytes: 2516582 }), material('m-2', { downloadable: false })],
   });
 
-  const found = await catalogue.downloadable();
+  const { items: found } = await catalogue.downloadable();
 
   assert.deepEqual(found.map(item => [item.id, item.size, item.subject, item.level]), [['m-1', '2.4 MB', 'Physics', 'S4']]);
-  assert.deepEqual(calls.find(([method]) => method === 'search'), ['search', { type: 'ACADEMIC_MATERIAL' }]);
+  assert.deepEqual(calls.filter(([method]) => method === 'page'), [['page', { type: 'ACADEMIC_MATERIAL', page: 1 }]]);
 });

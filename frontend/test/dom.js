@@ -35,6 +35,7 @@ class FakeElement {
   }
   prepend(node) { this.append(node); this.children.unshift(this.children.pop()); }
   replaceChildren(...nodes) { this.children = []; this.append(...nodes); }
+  remove() { this.parent.children = this.parent.children.filter(child => child !== this); }
   get text() { return this.textContent + this.children.map(c => c.text).join(''); }
   get elements() { return this.descendants().filter(e => e.name); }
   descendants() { return this.children.flatMap(c => [c, ...c.descendants()]); }

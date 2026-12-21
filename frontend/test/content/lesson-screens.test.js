@@ -21,7 +21,10 @@ function fakeCatalogue({ lessons = [card('a')], levelId = 'l-4', lesson = card('
   const catalogue = {
     choices: async () => ({ levels, subjects, levelId }),
     topicsOf: async subjectId => (subjectId === 's-2' ? [{ id: 't-2', subjectId, name: 'Light' }] : []),
-    lessons: async filters => { asked.push(filters); return lessons; },
+    lessons: async (filters, page) => {
+      asked.push(filters);
+      return typeof lessons === 'function' ? lessons(filters, page) : { items: lessons, total: lessons.length, more: false };
+    },
     lesson: async id => { asked.push(id); if (lesson instanceof Error) throw lesson; return lesson; },
     place: async query => { placed.push(query); if (place instanceof Error) throw place; return place; },
   };
@@ -313,4 +316,70 @@ test('a topic that is not in the curriculum, or a link without one, is not avail
     assert.equal(view.text, missing);
     assert.deepEqual(asked, []);
   }
+});
+
+/** A catalogue of 'count' lessons, two to a page. */
+const twoAtATime = count => (filters, page = 1) => {
+  const all = Array.from({ length: count }, (_, i) => card(String(i + 1)));
+  return { items: all.slice((page - 1) * 2, page * 2), total: count, more: page * 2 < count };
+};
+const showMore = list => list.querySelectorAll('button').find(button => button.text === 'Show more');
+
+test('NFR-002, A-48: a long list is shown a page at a time; "Show more" adds the next page until all are shown', async () => {
+  const { list, ready } = catalogueScreen(fakeCatalogue({ lessons: twoAtATime(5) }).catalogue);
+  await ready;
+  assert.deepEqual(titles(list), ['Lesson 1', 'Lesson 2']);
+  assert.match(list.text, /Showing 2 of 5/);
+
+  await showMore(list).fire('click');
+  assert.deepEqual(titles(list), ['Lesson 1', 'Lesson 2', 'Lesson 3', 'Lesson 4']);
+  assert.match(list.text, /Showing 4 of 5/);
+
+  await showMore(list).fire('click');
+  assert.equal(titles(list).length, 5);
+  assert.equal(showMore(list), undefined);
+});
+
+test('when the next page cannot be loaded, the list stays, says why and can be tried again', async () => {
+  let online = false;
+  const pages = twoAtATime(3);
+  const { list, ready } = catalogueScreen(fakeCatalogue({ lessons: (filters, page = 1) => {
+    if (page > 1 && !online) throw new Error('No connection');
+    return pages(filters, page);
+  } }).catalogue);
+  await ready;
+
+  await showMore(list).fire('click');
+  assert.equal(titles(list).length, 2);
+  assert.match(list.text, /No connection/);
+
+  online = true;
+  await showMore(list).fire('click');
+  assert.equal(titles(list).length, 3);
+});
+
+test('when answers arrive out of order, the catalogue shows the answer to the latest choice', async () => {
+  const waiting = [];
+  const { list, ready, field } = catalogueScreen(fakeCatalogue({ lessons: filters => (filters.access
+    ? new Promise(resolve => waiting.push(() => resolve({ items: [card(filters.access)], total: 1, more: false })))
+    : { items: [card('a')], total: 1, more: false }) }).catalogue);
+  await ready;
+
+  field('access').value = 'FREE';
+  const free = field('access').fire('change');
+  field('access').value = 'PREMIUM';
+  const premium = field('access').fire('change');
+  waiting.pop()();
+  waiting.pop()();
+  await Promise.all([free, premium]);
+
+  assert.deepEqual(titles(list), ['Lesson PREMIUM']);
+});
+
+test('FR-010: a subject page counts every lesson, not only those shown so far', async () => {
+  const { ready, shown, list } = placeScreen(bindSubjectLessons, fakeCatalogue({ lessons: twoAtATime(5) }).catalogue, { subjectId: 's-2' });
+  await ready;
+
+  assert.equal(shown('summary').text, '5 recorded lessons');
+  assert.deepEqual(titles(list), ['Lesson 1', 'Lesson 2']);
 });
