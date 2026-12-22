@@ -58,4 +58,9 @@ public final class JdbcAccessLog implements AccessLog {
     private static OffsetDateTime utc(Instant instant) {
         return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from learning.access_record where student_id = :user").param("user", user.value()).update();
+    }
 }

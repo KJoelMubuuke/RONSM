@@ -24,4 +24,9 @@ public final class InMemoryLessonProgressRepository implements LessonProgressRep
     public Optional<LessonProgress> find(UserId student, ResourceRef lesson) {
         return Optional.ofNullable(store.get(new Key(student, lesson)));
     }
+
+    @Override
+    public void forget(UserId user) {
+        store.keySet().removeIf(key -> key.student().equals(user));
+    }
 }

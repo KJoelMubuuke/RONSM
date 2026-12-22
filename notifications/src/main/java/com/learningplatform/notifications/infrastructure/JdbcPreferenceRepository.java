@@ -46,4 +46,9 @@ public final class JdbcPreferenceRepository implements PreferenceRepository {
     public List<NotificationPreferences> findAll() {
         return jdbc.sql("select * from notifications.preferences").query(PREFERENCES).list();
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from notifications.preferences where user_id = :user").param("user", user.value()).update();
+    }
 }

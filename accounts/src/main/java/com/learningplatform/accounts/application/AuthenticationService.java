@@ -8,6 +8,7 @@ import com.learningplatform.accounts.application.port.PasswordResetTokenReposito
 import com.learningplatform.accounts.application.port.SessionRepository;
 import com.learningplatform.accounts.application.port.TokenGenerator;
 import com.learningplatform.accounts.application.port.UserAccountRepository;
+import com.learningplatform.accounts.domain.AccountStatus;
 import com.learningplatform.accounts.domain.ContactIdentifier;
 import com.learningplatform.accounts.domain.PasswordPolicy;
 import com.learningplatform.accounts.domain.PasswordResetToken;
@@ -90,10 +91,9 @@ public final class AuthenticationService {
                     return new AccessDeniedException(INVALID_CREDENTIALS);
                 });
         limiter.succeeded(parsed);
-        if (!account.canSignIn()) {
-            throw new AccessDeniedException("This account is closed (deletion requested)");
-        }
         Instant now = clock.instant();
+        account.recordSignIn(now); // A-11: signing in within the 30 days cancels a deletion request
+        accounts.save(account);
         Session session = new Session(tokens.newToken(), account.id(), now, now.plus(settings.sessionLifetime()));
         sessions.save(session);
         return new SignedIn(session.token(), account.id(), account.role(), session.expiresAt());
@@ -105,7 +105,7 @@ public final class AuthenticationService {
         return sessions.findByToken(token)
                 .filter(session -> session.isActiveAt(now))
                 .flatMap(session -> accounts.findById(session.user()))
-                .filter(UserAccount::canSignIn)
+                .filter(account -> account.status() == AccountStatus.ACTIVE)
                 .map(account -> new Actor(account.id(), account.role()))
                 .orElseThrow(() -> new AccessDeniedException("Session is invalid or expired; please sign in again"));
     }
@@ -121,7 +121,7 @@ public final class AuthenticationService {
     /** FR-003. Sends a single-use code; says nothing about whether the contact exists (assumption A-10). */
     public void requestPasswordReset(String contact) {
         ContactIdentifier parsed = ContactIdentifier.parse(contact);
-        accounts.findByContact(parsed).filter(UserAccount::canSignIn).ifPresent(account -> {
+        accounts.findByContact(parsed).filter(account -> account.status() == AccountStatus.ACTIVE).ifPresent(account -> {
             Instant expiresAt = clock.instant().plus(settings.resetCodeLifetime());
             if (resetTokens.countExpiringAfter(account.id(), expiresAt.minus(RESET_WINDOW)) >= RESETS_PER_WINDOW) {
                 return; // A-49: the same answer as ever, so the limit reveals nothing either

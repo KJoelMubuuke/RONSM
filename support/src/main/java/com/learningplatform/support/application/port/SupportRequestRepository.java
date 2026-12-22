@@ -16,4 +16,7 @@ public interface SupportRequestRepository {
     List<SupportRequest> findByRequester(UserId requester);
 
     List<SupportRequest> findAll();
+
+    /** A-50: removes the user's support requests when their account is erased. */
+    void forget(UserId user);
 }

@@ -1,5 +1,6 @@
 package com.learningplatform.learning.application;
 
+import com.learningplatform.sharedkernel.UserId;
 import com.learningplatform.content.api.ContentCatalog;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.entitlements.api.EntitlementQueries;
@@ -65,5 +66,10 @@ public final class LibraryService {
                 .map(catalog::find)
                 .flatMap(Optional::stream)
                 .toList();
+    }
+
+    /** A-50: the account was erased, so the student's saved items go too. */
+    public void forget(UserId user) {
+        bookmarks.forget(user);
     }
 }

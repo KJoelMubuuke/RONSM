@@ -34,4 +34,9 @@ public final class InMemoryEntitlementRepository implements EntitlementRepositor
     public List<Entitlement> findByResource(ResourceRef resource) {
         return bySource.values().stream().filter(entitlement -> entitlement.resource().equals(resource)).toList();
     }
+
+    @Override
+    public void forget(UserId user) {
+        bySource.values().removeIf(entitlement -> entitlement.user().equals(user));
+    }
 }

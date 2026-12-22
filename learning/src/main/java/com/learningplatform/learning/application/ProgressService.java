@@ -1,5 +1,6 @@
 package com.learningplatform.learning.application;
 
+import com.learningplatform.sharedkernel.UserId;
 import com.learningplatform.content.api.ContentCatalog;
 import com.learningplatform.content.api.ResourceAccessed;
 import com.learningplatform.content.api.ResourceSummary;
@@ -107,5 +108,11 @@ public final class ProgressService {
         }
         return lessonProgress.find(actor.userId(), lesson)
                 .orElseGet(() -> new LessonProgress(actor.userId(), lesson, clock.instant()));
+    }
+
+    /** A-50: the account was erased, so what the student opened and how far they got go too. */
+    public void forget(UserId user) {
+        accessLog.forget(user);
+        lessonProgress.forget(user);
     }
 }

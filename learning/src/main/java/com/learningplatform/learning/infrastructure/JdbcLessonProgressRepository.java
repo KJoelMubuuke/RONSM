@@ -62,4 +62,9 @@ public final class JdbcLessonProgressRepository implements LessonProgressReposit
     private static OffsetDateTime utc(Instant instant) {
         return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from learning.lesson_progress where student_id = :user").param("user", user.value()).update();
+    }
 }

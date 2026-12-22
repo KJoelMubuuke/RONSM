@@ -14,4 +14,7 @@ public interface PreferenceRepository {
     Optional<NotificationPreferences> find(UserId user);
 
     List<NotificationPreferences> findAll();
+
+    /** A-50: removes the user's notification choices when their account is erased. */
+    void forget(UserId user);
 }

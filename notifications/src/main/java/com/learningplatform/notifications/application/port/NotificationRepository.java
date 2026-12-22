@@ -14,4 +14,7 @@ public interface NotificationRepository {
     Optional<Notification> findById(NotificationId id);
 
     List<Notification> findByRecipient(UserId recipient);
+
+    /** A-50: removes the user's notifications when their account is erased. */
+    void forget(UserId user);
 }

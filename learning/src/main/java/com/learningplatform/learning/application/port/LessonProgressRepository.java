@@ -11,4 +11,7 @@ public interface LessonProgressRepository {
     void save(LessonProgress progress);
 
     Optional<LessonProgress> find(UserId student, ResourceRef lesson);
+
+    /** A-50: removes the student's lesson progress when their account is erased. */
+    void forget(UserId user);
 }

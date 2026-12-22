@@ -27,4 +27,9 @@ public final class InMemoryPreferenceRepository implements PreferenceRepository 
     public List<NotificationPreferences> findAll() {
         return List.copyOf(store.values());
     }
+
+    @Override
+    public void forget(UserId user) {
+        store.remove(user);
+    }
 }

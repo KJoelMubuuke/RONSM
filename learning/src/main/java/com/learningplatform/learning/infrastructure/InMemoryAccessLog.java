@@ -26,4 +26,9 @@ public final class InMemoryAccessLog implements AccessLog {
     public List<AccessRecord> findBetween(Instant from, Instant to) {
         return records.stream().filter(record -> !record.at().isBefore(from) && record.at().isBefore(to)).toList();
     }
+
+    @Override
+    public void forget(UserId user) {
+        records.removeIf(record -> record.student().equals(user));
+    }
 }

@@ -33,4 +33,9 @@ public final class InMemorySupportRequestRepository implements SupportRequestRep
     public List<SupportRequest> findAll() {
         return List.copyOf(store.values());
     }
+
+    @Override
+    public void forget(UserId user) {
+        store.values().removeIf(request -> request.requester().equals(user));
+    }
 }

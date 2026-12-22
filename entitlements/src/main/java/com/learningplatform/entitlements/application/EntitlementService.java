@@ -61,4 +61,9 @@ public final class EntitlementService implements EntitlementQueries, Entitlement
                 .distinct()
                 .toList();
     }
+
+    /** A-50: the account was erased, so the user's access to paid resources goes too; commerce keeps the purchase record. */
+    public void forget(UserId user) {
+        entitlements.forget(user);
+    }
 }

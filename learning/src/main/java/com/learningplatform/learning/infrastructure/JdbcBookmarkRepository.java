@@ -68,4 +68,9 @@ public final class JdbcBookmarkRepository implements BookmarkRepository {
         return jdbc.sql("select * from learning.bookmark where student_id = :student")
                 .param("student", student.value()).query(BOOKMARK).list();
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from learning.bookmark where student_id = :user").param("user", user.value()).update();
+    }
 }

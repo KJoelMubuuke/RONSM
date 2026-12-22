@@ -1,7 +1,9 @@
 package com.learningplatform.bootstrap;
 
+import com.learningplatform.accounts.api.AccountErased;
 import com.learningplatform.accounts.api.PasswordChanged;
 import com.learningplatform.accounts.api.UserRegistered;
+import com.learningplatform.accounts.application.AccountRetention;
 import com.learningplatform.accounts.application.AuthenticationService;
 import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.SecuritySettings;
@@ -55,6 +57,7 @@ public record Platform(
         // Accounts (SRS 6.1)
         AuthenticationService authentication,
         ProfileService profiles,
+        AccountRetention retention,
         MessageSender messages,
         // Curriculum (FR-027, SRS 6.10)
         CurriculumService curriculum,
@@ -110,6 +113,7 @@ public record Platform(
                 events, security,
                 new SignInLimiter(storage.failedSignIns(), SignInLimit.defaults(), clock), clock);
         ProfileService profiles = new ProfileService(storage.accounts(), storage.sessions(), curriculum, audit, clock);
+        AccountRetention retention = new AccountRetention(storage.accounts(), storage.failedSignIns(), messages, events, clock);
 
         ResourceRepository resources = storage.resources();
         ContentAuthoringService authoring = new ContentAuthoringService(resources, curriculum, audit, clock);
@@ -146,8 +150,14 @@ public record Platform(
         events.subscribe(ResourceArchived.class, handlers::onResourceArchived);
         events.subscribe(ResourceAccessed.class, progress::recordAccess);
         events.subscribe(PurchaseCompleted.class, handlers::onPurchaseCompleted);
+        // A-50: an erased account leaves nothing behind in any module (commerce keeps the purchase record).
+        events.subscribe(AccountErased.class, event -> progress.forget(event.user()));
+        events.subscribe(AccountErased.class, event -> library.forget(event.user()));
+        events.subscribe(AccountErased.class, event -> entitlements.forget(event.user()));
+        events.subscribe(AccountErased.class, event -> support.forget(event.user()));
+        events.subscribe(AccountErased.class, event -> notifications.forget(event.user()));
 
-        return new Platform(events, audit, authentication, profiles, messages, curriculum, authoring, publication,
+        return new Platform(events, audit, authentication, profiles, retention, messages, curriculum, authoring, publication,
                 contentAccess, catalog, entitlements, purchases, transactions, paymentGateway, paymentProviders, progress, library,
                 dashboard, usage, support, notifications, push);
     }
