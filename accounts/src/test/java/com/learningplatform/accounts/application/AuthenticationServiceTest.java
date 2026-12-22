@@ -1,6 +1,7 @@
 package com.learningplatform.accounts.application;
 
 import com.learningplatform.accounts.api.TooManySignInAttemptsException;
+import com.learningplatform.accounts.domain.AccountStatus;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.ConflictException;
@@ -245,6 +246,19 @@ class AuthenticationServiceTest {
             assertEquals(1, fx.sentMessages.size());
             assertTrue(fx.sentMessages.getFirst().startsWith("amina@example.com <- "));
             assertTrue(fx.sentMessages.getFirst().contains(fx.lastToken()));
+        }
+
+        /** A-11: someone who asked for deletion and forgot the password can reset it, sign in and keep the account. */
+        @Test
+        void anAccountAwaitingDeletionCanResetItsPasswordAndSignInToKeepIt() {
+            UserId amina = auth.register("amina@example.com", PASSWORD);
+            fx.profiles.requestAccountDeletion(new Actor(amina, Role.STUDENT));
+
+            auth.requestPasswordReset("amina@example.com");
+            auth.resetPassword(fx.lastToken(), "new-password-1");
+            auth.signIn("amina@example.com", "new-password-1");
+
+            assertEquals(AccountStatus.ACTIVE, fx.accounts.findById(amina).orElseThrow().status());
         }
 
         /** SRS 7.3, A-49: at most three codes an hour, so nobody can flood a contact or use up the email allowance. */
