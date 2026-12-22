@@ -10,8 +10,8 @@ import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
+import com.learningplatform.support.api.SupportCategory;
 import com.learningplatform.support.application.NewSupportRequest;
-import com.learningplatform.support.domain.SupportCategory;
 import org.junit.jupiter.api.Test;
 
 import java.time.Duration;
