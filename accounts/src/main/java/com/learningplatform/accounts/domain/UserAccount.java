@@ -79,8 +79,11 @@ public final class UserAccount {
         this.inactivityWarnedAt = Objects.requireNonNull(now);
     }
 
+    /**
+     * Allowed while the account awaits deletion too, so its owner can reset a forgotten password, sign in and keep
+     * the account (A-11).
+     */
     public void changePassword(PasswordHash newHash) {
-        requireActive();
         this.passwordHash = Objects.requireNonNull(newHash);
     }
 
