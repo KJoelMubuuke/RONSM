@@ -243,7 +243,9 @@ class PostgresAccountsStorageTest {
             UserAccount account = savedAccount();
             resetTokens.save(new PasswordResetToken("early", account.id(), NOW.plus(Duration.ofMinutes(10))));
             resetTokens.save(new PasswordResetToken("late", account.id(), NOW.plus(Duration.ofMinutes(50))));
-            resetTokens.save(new PasswordResetToken("other", savedAccount().id(), NOW.plus(Duration.ofMinutes(50))));
+            UserAccount other = account("brian@example.com");
+            accounts.save(other);
+            resetTokens.save(new PasswordResetToken("other", other.id(), NOW.plus(Duration.ofMinutes(50))));
 
             assertThat(resetTokens.countExpiringAfter(account.id(), NOW)).isEqualTo(2);
             assertThat(resetTokens.countExpiringAfter(account.id(), NOW.plus(Duration.ofMinutes(30)))).isEqualTo(1);
