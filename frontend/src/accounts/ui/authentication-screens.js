@@ -26,8 +26,10 @@ export function bindResetRequest(form, { authentication, navigate, document }) {
   }, document);
 }
 
-/** FR-003 */
-export function bindPasswordReset(form, { authentication, navigate, document }) {
+/** FR-003; A-49: the link in the email gives the code, so it is filled in. */
+export function bindPasswordReset(form, { authentication, navigate, document, code }) {
+  const field = form.querySelector('[name=code]');
+  if (code && field) field.value = code;
   onSubmit(form, async ({ code, newPassword, confirmation }) => {
     await authentication.resetPassword({ code, newPassword, confirmation });
     navigate(SCREENS.studentLogin);

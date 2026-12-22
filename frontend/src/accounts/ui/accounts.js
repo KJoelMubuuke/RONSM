@@ -34,7 +34,7 @@ async function start() {
 
   for (const [name, bind] of Object.entries(FORMS)) {
     const form = find(`form[data-form=${name}]`);
-    if (form) bind(form, { authentication, navigate, document });
+    if (form) bind(form, { authentication, navigate, document, code: new URLSearchParams(window.location.search).get('code') });
   }
   for (const link of document.querySelectorAll('[data-action=sign-out]')) {
     bindSignOut(link, { authentication, navigate, home: signInFor(requirement) });
