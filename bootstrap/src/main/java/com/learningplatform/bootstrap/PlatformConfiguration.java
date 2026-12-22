@@ -48,14 +48,15 @@ class PlatformConfiguration {
 
     /**
      * {@code platform.security.password-hash-iterations}: leave it unset in production (PBKDF2 with 600 000
-     * iterations); the HTTP tests lower it so they run fast.
+     * iterations); the HTTP tests lower it so they run fast. Reset codes are emailed as {@link EmailDelivery} says.
      */
     @Bean
     Platform platform(Clock clock, Environment environment, DataSource dataSource) {
         Integer iterations = environment.getProperty("platform.security.password-hash-iterations", Integer.class);
         PasswordHasher hasher = iterations == null ? new Pbkdf2PasswordHasher() : new Pbkdf2PasswordHasher(iterations);
         DatabaseMigrations.migrate(dataSource);
-        return Platform.create(clock, hasher, Storage.postgres(dataSource));
+        return Platform.create(clock, hasher, Storage.postgres(dataSource), EmailDelivery.sender(environment),
+                EmailDelivery.security(environment));
     }
 
     @Bean

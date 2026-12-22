@@ -6,6 +6,7 @@ import com.learningplatform.sharedkernel.UserId;
 import org.springframework.jdbc.core.RowMapper;
 import org.springframework.jdbc.core.simple.JdbcClient;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
 import java.util.Objects;
@@ -45,5 +46,13 @@ public final class JdbcPasswordResetTokenRepository implements PasswordResetToke
     public Optional<PasswordResetToken> findByCode(String code) {
         return jdbc.sql("select * from accounts.password_reset_token where code = :code")
                 .param("code", code).query(TOKEN).optional();
+    }
+
+    @Override
+    public int countExpiringAfter(UserId user, Instant moment) {
+        return jdbc.sql("select count(*) from accounts.password_reset_token where user_id = :user and expires_at > :moment")
+                .param("user", user.value())
+                .param("moment", OffsetDateTime.ofInstant(moment, ZoneOffset.UTC))
+                .query(Integer.class).single();
     }
 }

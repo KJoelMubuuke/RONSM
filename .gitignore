@@ -12,3 +12,9 @@ target/
 
 # OS files
 .DS_Store
+
+# Secrets: environment files and keys are never committed (set them in Render, Vercel or your shell)
+.env
+.env.*
+*.pem
+*.key

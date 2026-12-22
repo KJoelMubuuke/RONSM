@@ -21,6 +21,7 @@ import com.learningplatform.sharedkernel.Role;
 import com.learningplatform.sharedkernel.UserId;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.util.Objects;
 import java.util.Optional;
@@ -32,6 +33,10 @@ public final class AuthenticationService {
 
     private final UserAccountRepository accounts;
     private final SessionRepository sessions;
+    /** SRS 7.3, A-49: at most this many reset codes for one account within the window. */
+    private static final int RESETS_PER_WINDOW = 3;
+    private static final Duration RESET_WINDOW = Duration.ofHours(1);
+
     private final PasswordResetTokenRepository resetTokens;
     private final PasswordHasher hasher;
     private final TokenGenerator tokens;
@@ -117,12 +122,23 @@ public final class AuthenticationService {
     public void requestPasswordReset(String contact) {
         ContactIdentifier parsed = ContactIdentifier.parse(contact);
         accounts.findByContact(parsed).filter(UserAccount::canSignIn).ifPresent(account -> {
-            PasswordResetToken token = new PasswordResetToken(
-                    tokens.newToken(), account.id(), clock.instant().plus(settings.resetCodeLifetime()));
+            Instant expiresAt = clock.instant().plus(settings.resetCodeLifetime());
+            if (resetTokens.countExpiringAfter(account.id(), expiresAt.minus(RESET_WINDOW)) >= RESETS_PER_WINDOW) {
+                return; // A-49: the same answer as ever, so the limit reveals nothing either
+            }
+            PasswordResetToken token = new PasswordResetToken(tokens.newToken(), account.id(), expiresAt);
             resetTokens.save(token);
-            messages.send(parsed, "Your password reset code is " + token.code()
-                    + ". It expires in " + settings.resetCodeLifetime().toMinutes() + " minutes.");
+            messages.send(parsed, resetMessage(token.code()));
         });
+    }
+
+    /** A-49: the code, and a link to the web app's reset page with the code filled in when that page is known. */
+    private String resetMessage(String code) {
+        return "Your password reset code is " + code + ". It expires in " + settings.resetCodeLifetime().toMinutes()
+                + " minutes."
+                + settings.resetPage().map(page -> "\n\nOpen this link to choose a new password: " + page + "?code=" + code)
+                        .orElse("")
+                + "\n\nIf you did not ask for this, ignore this message: your password stays the same.";
     }
 
     /** FR-003. Ends every existing session and announces an account-security event (SRS 6.9). */

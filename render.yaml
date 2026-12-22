@@ -40,5 +40,10 @@ services:
         sync: false
       # the web app's address, where payment providers send students back (A-43, A-44). This server serves the
       # screens too (A-46), because Airtel Uganda cannot reach *.vercel.app
+      # password-reset emails through Brevo (A-49): an API key, and the sender address verified in Brevo
+      - key: PLATFORM_EMAIL_API_KEY
+        sync: false
+      - key: PLATFORM_EMAIL_SENDER
+        sync: false
       - key: PLATFORM_WEB_URL
         value: https://ronsm-api.onrender.com

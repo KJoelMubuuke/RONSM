@@ -237,6 +237,20 @@ class PostgresAccountsStorageTest {
             assertThat(resetTokens.findByCode("code-1").orElseThrow().isUsableAt(NOW.plusSeconds(61))).isFalse();
         }
 
+        /** A-49: the codes still valid after a moment, to count those sent within the last hour. */
+        @Test
+        void theCodesOfAnAccountAreCountedByWhenTheyExpire() {
+            UserAccount account = savedAccount();
+            resetTokens.save(new PasswordResetToken("early", account.id(), NOW.plus(Duration.ofMinutes(10))));
+            resetTokens.save(new PasswordResetToken("late", account.id(), NOW.plus(Duration.ofMinutes(50))));
+            UserAccount other = account("brian@example.com");
+            accounts.save(other);
+            resetTokens.save(new PasswordResetToken("other", other.id(), NOW.plus(Duration.ofMinutes(50))));
+
+            assertThat(resetTokens.countExpiringAfter(account.id(), NOW)).isEqualTo(2);
+            assertThat(resetTokens.countExpiringAfter(account.id(), NOW.plus(Duration.ofMinutes(30)))).isEqualTo(1);
+        }
+
         @Test
         void anUnknownCodeFindsNothing() {
             assertThat(resetTokens.findByCode("no-such-code")).isEmpty();

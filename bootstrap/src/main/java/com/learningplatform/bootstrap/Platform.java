@@ -7,6 +7,7 @@ import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.SecuritySettings;
 import com.learningplatform.accounts.application.SignInLimit;
 import com.learningplatform.accounts.application.SignInLimiter;
+import com.learningplatform.accounts.application.port.MessageSender;
 import com.learningplatform.accounts.application.port.PasswordHasher;
 import com.learningplatform.accounts.infrastructure.InMemoryMessageSender;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
@@ -54,7 +55,7 @@ public record Platform(
         // Accounts (SRS 6.1)
         AuthenticationService authentication,
         ProfileService profiles,
-        InMemoryMessageSender messages,
+        MessageSender messages,
         // Curriculum (FR-027, SRS 6.10)
         CurriculumService curriculum,
         // Content (SRS 6.2-6.6, 6.10)
@@ -90,6 +91,12 @@ public record Platform(
     }
 
     public static Platform create(Clock clock, PasswordHasher passwordHasher, Storage storage) {
+        return create(clock, passwordHasher, storage, new InMemoryMessageSender(), SecuritySettings.defaults());
+    }
+
+    /** With the way messages reach users and the security settings chosen by the configuration (SRS 15, A-49). */
+    public static Platform create(Clock clock, PasswordHasher passwordHasher, Storage storage, MessageSender messages,
+                                  SecuritySettings security) {
         InMemoryEventBus events = new InMemoryEventBus();
         AuditLog audit = storage.audit();
 
@@ -98,10 +105,9 @@ public record Platform(
                 storage.topics(), audit, clock);
         EntitlementService entitlements = new EntitlementService(storage.entitlements(), clock);
 
-        InMemoryMessageSender messages = new InMemoryMessageSender();
         AuthenticationService authentication = new AuthenticationService(storage.accounts(), storage.sessions(),
                 storage.resetTokens(), passwordHasher, new SecureRandomTokenGenerator(), messages,
-                events, SecuritySettings.defaults(),
+                events, security,
                 new SignInLimiter(storage.failedSignIns(), SignInLimit.defaults(), clock), clock);
         ProfileService profiles = new ProfileService(storage.accounts(), storage.sessions(), curriculum, audit, clock);
 

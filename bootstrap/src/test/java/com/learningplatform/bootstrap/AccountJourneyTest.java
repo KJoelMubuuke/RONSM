@@ -1,5 +1,6 @@
 package com.learningplatform.bootstrap;
 
+import com.learningplatform.accounts.infrastructure.InMemoryMessageSender;
 import com.learningplatform.accounts.infrastructure.InMemoryMessageSender.SentMessage;
 import com.learningplatform.curriculum.api.EducationLevelView;
 import com.learningplatform.curriculum.api.SecondaryStage;
@@ -25,7 +26,7 @@ class AccountJourneyTest {
         String oldSession = fx.token("+256700000001");
 
         platform.authentication().requestPasswordReset("+256700000001");
-        SentMessage message = platform.messages().sent().getLast();
+        SentMessage message = ((InMemoryMessageSender) platform.messages()).sent().getLast();
         String code = message.text().substring("Your password reset code is ".length(), message.text().indexOf(". It expires"));
         platform.authentication().resetPassword(code, "a-brand-new-password");
 

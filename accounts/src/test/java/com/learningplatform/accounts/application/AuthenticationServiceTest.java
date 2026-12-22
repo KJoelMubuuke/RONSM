@@ -247,6 +247,35 @@ class AuthenticationServiceTest {
             assertTrue(fx.sentMessages.getFirst().contains(fx.lastToken()));
         }
 
+        /** SRS 7.3, A-49: at most three codes an hour, so nobody can flood a contact or use up the email allowance. */
+        @Test
+        void aContactIsSentAtMostThreeCodesAnHour() {
+            auth.register("amina@example.com", PASSWORD);
+
+            for (int request = 0; request < 5; request++) {
+                auth.requestPasswordReset("amina@example.com");
+            }
+            assertEquals(3, fx.sentMessages.size());
+
+            fx.clock.advance(Duration.ofHours(1));
+            auth.requestPasswordReset("amina@example.com");
+            assertEquals(4, fx.sentMessages.size());
+        }
+
+        /** A-49: the message links to the web app's reset page with the code filled in, when that page is known. */
+        @Test
+        void theMessageLinksToTheResetPageWithTheCode() {
+            AuthenticationService linking = fx.authenticationWith(
+                    SecuritySettings.defaults().withResetPage("https://ronsm.example/accounts/pages/reset-password/ResetPassword.html"));
+            linking.register("amina@example.com", PASSWORD);
+
+            linking.requestPasswordReset("amina@example.com");
+
+            assertTrue(fx.sentMessages.getLast().contains(
+                    "https://ronsm.example/accounts/pages/reset-password/ResetPassword.html?code=" + fx.lastToken()));
+            assertFalse(fx.sentMessages.getFirst().isEmpty());
+        }
+
         /** Assumption A-10: unknown contacts get no message and no error, so accounts cannot be discovered. */
         @Test
         void anUnknownContactReceivesNothing() {

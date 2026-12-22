@@ -76,6 +76,15 @@ test('FR-003: a new password is saved, then the student signs in with it', async
   assert.deepEqual(visited, [SCREENS.studentLogin]);
 });
 
+test('FR-003, A-49: the link in the email fills in the code', () => {
+  const page = form(input('code'), input('newPassword'), input('confirmation'));
+  const { navigate } = recordingNavigate();
+
+  bindPasswordReset(page, { authentication: {}, navigate, document: fakeDocument(page), code: 'Zm9v_YmFy-123' });
+
+  assert.equal(page.querySelector('[name=code]').value, 'Zm9v_YmFy-123');
+});
+
 test('FR-004: the account screen shows the signed-in user, as text and never as HTML', () => {
   const name = el('h2', { 'data-field': 'displayName' });
   const contact = el('span', { 'data-field': 'contact' });
