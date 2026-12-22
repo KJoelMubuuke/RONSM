@@ -57,13 +57,18 @@ final class AccountsFixture {
         }
     };
 
-    final AuthenticationService authentication = new AuthenticationService(
-            accounts, sessions, new InMemoryPasswordResetTokenRepository(),
-            new Pbkdf2PasswordHasher(1_000), // few iterations keep tests fast; production uses the default
-            () -> "token-" + tokenCounter.incrementAndGet(),
-            (to, text) -> sentMessages.add(to.value() + " <- " + text),
-            events::add, SecuritySettings.defaults(),
-            new SignInLimiter(new InMemoryFailedSignInRepository(), SignInLimit.defaults(), clock), clock);
+    final AuthenticationService authentication = authenticationWith(SecuritySettings.defaults());
+
+    /** The accounts' use cases with other settings, on the same accounts, sessions and messages. */
+    AuthenticationService authenticationWith(SecuritySettings settings) {
+        return new AuthenticationService(
+                accounts, sessions, new InMemoryPasswordResetTokenRepository(),
+                new Pbkdf2PasswordHasher(1_000), // few iterations keep tests fast; production uses the default
+                () -> "token-" + tokenCounter.incrementAndGet(),
+                (to, text) -> sentMessages.add(to.value() + " <- " + text),
+                events::add, settings,
+                new SignInLimiter(new InMemoryFailedSignInRepository(), SignInLimit.defaults(), clock), clock);
+    }
 
     final ProfileService profiles = new ProfileService(accounts, sessions, curriculum, audit::add, clock);
 

@@ -1,5 +1,6 @@
 package com.learningplatform.bootstrap.http;
 
+import com.learningplatform.accounts.infrastructure.InMemoryMessageSender;
 import com.learningplatform.accounts.infrastructure.InMemoryMessageSender.SentMessage;
 import com.learningplatform.bootstrap.http.Http.Reply;
 import org.junit.jupiter.api.Nested;
@@ -198,7 +199,7 @@ class AuthenticationApiTest extends ApiTest {
 
         /** Reads the code from the last message sent to the contact (the email/SMS stand-in, SRS 15). */
         private String codeSentTo(String contact) {
-            SentMessage message = platform.messages().sent().stream()
+            SentMessage message = ((InMemoryMessageSender) platform.messages()).sent().stream()
                     .filter(sent -> sent.to().equals(contact))
                     .reduce((earlier, later) -> later)
                     .orElseThrow();
