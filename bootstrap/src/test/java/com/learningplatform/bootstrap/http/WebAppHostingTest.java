@@ -8,6 +8,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -30,6 +31,18 @@ class WebAppHostingTest extends ApiTest {
             request.headers(headers);
         }
         return HttpClient.newHttpClient().send(request.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
+    /** SRS 7.3: no page inside another site's frame, no guessing a file's type, no address passed to other sites. */
+    @Test
+    void everyAnswerCarriesTheSecurityHeaders() throws Exception {
+        for (String path : List.of(STUDENT_LOGIN, "/api/health", "/api/no-such-thing")) {
+            HttpResponse<String> answer = open(path);
+
+            assertEquals("SAMEORIGIN", answer.headers().firstValue("X-Frame-Options").orElse(""), path);
+            assertEquals("nosniff", answer.headers().firstValue("X-Content-Type-Options").orElse(""), path);
+            assertEquals("same-origin", answer.headers().firstValue("Referrer-Policy").orElse(""), path);
+        }
     }
 
     @Test
