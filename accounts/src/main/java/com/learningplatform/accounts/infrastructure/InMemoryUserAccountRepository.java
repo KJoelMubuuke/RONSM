@@ -1,5 +1,7 @@
 package com.learningplatform.accounts.infrastructure;
 
+import java.time.Instant;
+import com.learningplatform.sharedkernel.Role;
 import com.learningplatform.accounts.application.port.UserAccountRepository;
 import com.learningplatform.accounts.domain.ContactIdentifier;
 import com.learningplatform.accounts.domain.UserAccount;
@@ -32,5 +34,24 @@ public final class InMemoryUserAccountRepository implements UserAccountRepositor
     @Override
     public List<UserAccount> findAll() {
         return List.copyOf(store.values());
+    }
+
+    @Override
+    public List<UserAccount> findDeletionsRequestedBefore(Instant moment) {
+        return store.values().stream()
+                .filter(account -> account.deletionRequestedAt().filter(moment::isAfter).isPresent())
+                .toList();
+    }
+
+    @Override
+    public List<UserAccount> findStudentsLastActiveBefore(Instant moment) {
+        return store.values().stream()
+                .filter(account -> account.role() == Role.STUDENT && account.lastActiveAt().isBefore(moment))
+                .toList();
+    }
+
+    @Override
+    public void delete(UserId id) {
+        store.remove(id);
     }
 }

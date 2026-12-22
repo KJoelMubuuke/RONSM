@@ -88,4 +88,9 @@ public final class JdbcSupportRequestRepository implements SupportRequestReposit
     public List<SupportRequest> findAll() {
         return jdbc.sql("select * from support.support_request").query(REQUEST).list();
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from support.support_request where requester_id = :user").param("user", user.value()).update();
+    }
 }

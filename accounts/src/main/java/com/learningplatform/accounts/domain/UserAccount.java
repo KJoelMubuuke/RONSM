@@ -26,6 +26,8 @@ public final class UserAccount {
     private EducationLevelId educationLevel;
     private Set<SubjectId> preferredSubjects = Set.of();
     private Instant deletionRequestedAt;
+    private Instant lastActiveAt;
+    private Instant inactivityWarnedAt;
 
     public UserAccount(UserId id, ContactIdentifier contact, PasswordHash passwordHash, Role role, Instant registeredAt) {
         this.id = Objects.requireNonNull(id, "Account id must not be null");
@@ -33,16 +35,19 @@ public final class UserAccount {
         this.passwordHash = Objects.requireNonNull(passwordHash, "Account password must not be null");
         this.role = Objects.requireNonNull(role, "Account role must not be null");
         this.registeredAt = Objects.requireNonNull(registeredAt, "Registration time must not be null");
+        this.lastActiveAt = registeredAt;
     }
 
     /**
      * Rebuilds an account read back from storage (SRS 7.3). A deletion time is given exactly when deletion
-     * was requested (FR-008), so a stored account can never come back half-deleted.
+     * was requested (FR-008), so a stored account can never come back half-deleted. The last sign-in and any
+     * inactivity warning come back too (A-50).
      */
     public static UserAccount restore(UserId id, ContactIdentifier contact, PasswordHash passwordHash, Role role,
                                       Instant registeredAt, AccountStatus status, Optional<String> displayName,
                                       Optional<EducationLevelId> educationLevel, Set<SubjectId> preferredSubjects,
-                                      Optional<Instant> deletionRequestedAt) {
+                                      Optional<Instant> deletionRequestedAt, Instant lastActiveAt,
+                                      Optional<Instant> inactivityWarnedAt) {
         Objects.requireNonNull(status, "Account status must not be null");
         if ((status == AccountStatus.DELETION_REQUESTED) != deletionRequestedAt.isPresent()) {
             throw new IllegalArgumentException("An account has a deletion time exactly when its deletion was requested");
@@ -53,11 +58,25 @@ public final class UserAccount {
         account.educationLevel = educationLevel.orElse(null);
         account.preferredSubjects = Set.copyOf(preferredSubjects);
         account.deletionRequestedAt = deletionRequestedAt.orElse(null);
+        account.lastActiveAt = Objects.requireNonNull(lastActiveAt, "Last use must not be null");
+        account.inactivityWarnedAt = inactivityWarnedAt.orElse(null);
         return account;
     }
 
-    public boolean canSignIn() {
-        return status == AccountStatus.ACTIVE;
+    /**
+     * A successful sign-in (A-11, A-50): it cancels a pending deletion, restarts the two years an unused student
+     * account is kept, and clears any warning about them.
+     */
+    public void recordSignIn(Instant now) {
+        this.lastActiveAt = Objects.requireNonNull(now);
+        this.status = AccountStatus.ACTIVE;
+        this.deletionRequestedAt = null;
+        this.inactivityWarnedAt = null;
+    }
+
+    /** A-50: the student has been told the unused account will be deleted. */
+    public void warnOfInactivity(Instant now) {
+        this.inactivityWarnedAt = Objects.requireNonNull(now);
     }
 
     public void changePassword(PasswordHash newHash) {
@@ -139,5 +158,13 @@ public final class UserAccount {
 
     public Optional<Instant> deletionRequestedAt() {
         return Optional.ofNullable(deletionRequestedAt);
+    }
+
+    public Instant lastActiveAt() {
+        return lastActiveAt;
+    }
+
+    public Optional<Instant> inactivityWarnedAt() {
+        return Optional.ofNullable(inactivityWarnedAt);
     }
 }

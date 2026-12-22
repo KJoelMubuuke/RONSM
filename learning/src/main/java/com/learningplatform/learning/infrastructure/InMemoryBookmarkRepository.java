@@ -35,4 +35,9 @@ public final class InMemoryBookmarkRepository implements BookmarkRepository {
     public List<Bookmark> findByStudent(UserId student) {
         return store.values().stream().filter(bookmark -> bookmark.student().equals(student)).toList();
     }
+
+    @Override
+    public void forget(UserId user) {
+        store.keySet().removeIf(key -> key.student().equals(user));
+    }
 }

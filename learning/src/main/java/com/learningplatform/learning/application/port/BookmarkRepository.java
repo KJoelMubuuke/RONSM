@@ -16,4 +16,7 @@ public interface BookmarkRepository {
     Optional<Bookmark> find(UserId student, ResourceRef resource);
 
     List<Bookmark> findByStudent(UserId student);
+
+    /** A-50: removes the student's saved items when their account is erased. */
+    void forget(UserId user);
 }

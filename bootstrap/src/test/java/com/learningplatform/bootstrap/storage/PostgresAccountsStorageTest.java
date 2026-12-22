@@ -47,6 +47,58 @@ class PostgresAccountsStorageTest {
         return account;
     }
 
+    /** A-11, A-50: what the daily check looks for, and erasing an account with its sessions and reset codes. */
+    @Nested
+    class Retention {
+
+        private final JdbcSessionRepository sessions = new JdbcSessionRepository(TestDatabase.jdbc());
+
+        @Test
+        void lastUseAndAnInactivityWarningComeBack() {
+            UserAccount account = savedAccount();
+            account.recordSignIn(NOW.plusSeconds(60));
+            account.warnOfInactivity(NOW.plusSeconds(120));
+            accounts.save(account);
+
+            UserAccount found = accounts.findById(account.id()).orElseThrow();
+            assertThat(found.lastActiveAt()).isEqualTo(NOW.plusSeconds(60));
+            assertThat(found.inactivityWarnedAt()).contains(NOW.plusSeconds(120));
+        }
+
+        @Test
+        void deletionsDueAndUnusedStudentAccountsAreFound() {
+            UserAccount leaving = savedAccount();
+            leaving.requestDeletion(NOW.plusSeconds(10));
+            accounts.save(leaving);
+            UserAccount away = account("+256700000002");
+            accounts.save(away);
+            UserAccount teacher = account("teacher@example.com");
+            teacher.assignRole(Role.CONTENT_CREATOR);
+            accounts.save(teacher);
+
+            assertThat(accounts.findDeletionsRequestedBefore(NOW.plusSeconds(11))).extracting(UserAccount::id)
+                    .containsExactly(leaving.id());
+            assertThat(accounts.findDeletionsRequestedBefore(NOW.plusSeconds(10))).isEmpty();
+            assertThat(accounts.findStudentsLastActiveBefore(NOW.plusSeconds(1))).extracting(UserAccount::id)
+                    .containsExactlyInAnyOrder(leaving.id(), away.id());
+            assertThat(accounts.findStudentsLastActiveBefore(NOW)).isEmpty();
+        }
+
+        @Test
+        void erasingAnAccountTakesItsSessionsAndResetCodesWithIt() {
+            UserAccount account = savedAccount();
+            sessions.save(new Session("token-1", account.id(), NOW, NOW.plus(Duration.ofDays(30))));
+            JdbcPasswordResetTokenRepository resetTokens = new JdbcPasswordResetTokenRepository(TestDatabase.jdbc());
+            resetTokens.save(new PasswordResetToken("code-1", account.id(), NOW.plus(Duration.ofHours(1))));
+
+            accounts.delete(account.id());
+
+            assertThat(accounts.findById(account.id())).isEmpty();
+            assertThat(sessions.findByToken("token-1")).isEmpty();
+            assertThat(resetTokens.findByCode("code-1")).isEmpty();
+        }
+    }
+
     /** SRS 7.3, A-47. */
     @Nested
     class FailedSignIns {

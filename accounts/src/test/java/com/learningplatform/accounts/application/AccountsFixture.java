@@ -30,6 +30,7 @@ final class AccountsFixture {
     final List<DomainEvent> events = new ArrayList<>();
     final List<AuditEntry> audit = new ArrayList<>();
     final List<String> sentMessages = new ArrayList<>();
+    final InMemoryFailedSignInRepository failedSignIns = new InMemoryFailedSignInRepository();
     final Set<EducationLevelId> knownLevels = new HashSet<>();
     final Set<SubjectId> knownSubjects = new HashSet<>();
 
@@ -67,10 +68,13 @@ final class AccountsFixture {
                 () -> "token-" + tokenCounter.incrementAndGet(),
                 (to, text) -> sentMessages.add(to.value() + " <- " + text),
                 events::add, settings,
-                new SignInLimiter(new InMemoryFailedSignInRepository(), SignInLimit.defaults(), clock), clock);
+                new SignInLimiter(failedSignIns, SignInLimit.defaults(), clock), clock);
     }
 
     final ProfileService profiles = new ProfileService(accounts, sessions, curriculum, audit::add, clock);
+
+    final AccountRetention retention = new AccountRetention(accounts, failedSignIns,
+            (to, text) -> sentMessages.add(to.value() + " <- " + text), events::add, clock);
 
     List<Class<?>> eventTypes() {
         return events.stream().<Class<?>>map(Object::getClass).toList();

@@ -87,11 +87,11 @@ class ProfileApiTest extends ApiTest {
     }
 
     @Test
-    void askingToDeleteTheAccountClosesItAtOnce() { // FR-008, A-11
+    void askingToDeleteTheAccountEndsTheSessionAndSigningInAgainKeepsIt() { // FR-008, A-11
         assertEquals(202, http.delete("/api/me", token).status());
-
         assertEquals(401, http.get("/api/me", token).status());
-        assertEquals(401, http.post("/api/auth/sign-in", Map.of("contact", contact, "password", PASSWORD)).status());
+
+        assertEquals(200, http.post("/api/auth/sign-in", Map.of("contact", contact, "password", PASSWORD)).status());
     }
 
     @Test

@@ -1,5 +1,6 @@
 package com.learningplatform.support.application;
 
+import com.learningplatform.sharedkernel.UserId;
 import com.learningplatform.content.api.ContentCatalog;
 import com.learningplatform.sharedkernel.AccessDeniedException;
 import com.learningplatform.sharedkernel.Actor;
@@ -78,5 +79,10 @@ public final class SupportService {
 
     private SupportRequest require(SupportRequestId id) {
         return requests.findById(id).orElseThrow(() -> new NotFoundException("No support request " + id.value()));
+    }
+
+    /** A-50: the account was erased, so the user's support requests go too. */
+    public void forget(UserId user) {
+        requests.forget(user);
     }
 }

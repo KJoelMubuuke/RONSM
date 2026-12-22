@@ -45,7 +45,9 @@ public final class JdbcUserAccountRepository implements UserAccountRepository {
             Arrays.stream((Object[]) row.getArray("preferred_subjects").getArray())
                     .map(id -> new SubjectId((UUID) id))
                     .collect(Collectors.toSet()),
-            Optional.ofNullable(row.getObject("deletion_requested_at", OffsetDateTime.class)).map(OffsetDateTime::toInstant));
+            Optional.ofNullable(row.getObject("deletion_requested_at", OffsetDateTime.class)).map(OffsetDateTime::toInstant),
+            row.getObject("last_active_at", OffsetDateTime.class).toInstant(),
+            Optional.ofNullable(row.getObject("inactivity_warned_at", OffsetDateTime.class)).map(OffsetDateTime::toInstant));
 
     private final JdbcClient jdbc;
 
@@ -57,14 +59,16 @@ public final class JdbcUserAccountRepository implements UserAccountRepository {
     public void save(UserAccount account) {
         jdbc.sql("""
                         insert into accounts.user_account (id, contact, password_hash, role, registered_at, status,
-                                                           display_name, education_level_id, deletion_requested_at)
+                                                           display_name, education_level_id, deletion_requested_at,
+                                                           last_active_at, inactivity_warned_at)
                         values (:id, :contact, :passwordHash, :role, :registeredAt, :status,
-                                :displayName, :educationLevel, :deletionRequestedAt)
+                                :displayName, :educationLevel, :deletionRequestedAt, :lastActiveAt, :inactivityWarnedAt)
                         on conflict (id) do update set
                             contact = excluded.contact, password_hash = excluded.password_hash, role = excluded.role,
                             registered_at = excluded.registered_at, status = excluded.status,
                             display_name = excluded.display_name, education_level_id = excluded.education_level_id,
-                            deletion_requested_at = excluded.deletion_requested_at""")
+                            deletion_requested_at = excluded.deletion_requested_at,
+                            last_active_at = excluded.last_active_at, inactivity_warned_at = excluded.inactivity_warned_at""")
                 .param("id", account.id().value())
                 .param("contact", account.contact().value())
                 .param("passwordHash", account.passwordHash().value())
@@ -74,6 +78,8 @@ public final class JdbcUserAccountRepository implements UserAccountRepository {
                 .param("displayName", account.displayName().orElse(null))
                 .param("educationLevel", account.educationLevel().map(EducationLevelId::value).orElse(null))
                 .param("deletionRequestedAt", account.deletionRequestedAt().map(JdbcUserAccountRepository::utc).orElse(null))
+                .param("lastActiveAt", utc(account.lastActiveAt()))
+                .param("inactivityWarnedAt", account.inactivityWarnedAt().map(JdbcUserAccountRepository::utc).orElse(null))
                 .update();
 
         jdbc.sql("delete from accounts.preferred_subject where user_id = :id").param("id", account.id().value()).update();
@@ -98,6 +104,22 @@ public final class JdbcUserAccountRepository implements UserAccountRepository {
     @Override
     public List<UserAccount> findAll() {
         return jdbc.sql(SELECT).query(ACCOUNT).list();
+    }
+
+    @Override
+    public List<UserAccount> findDeletionsRequestedBefore(Instant moment) {
+        return jdbc.sql(SELECT + " where a.deletion_requested_at < :moment").param("moment", utc(moment)).query(ACCOUNT).list();
+    }
+
+    @Override
+    public List<UserAccount> findStudentsLastActiveBefore(Instant moment) {
+        return jdbc.sql(SELECT + " where a.role = 'STUDENT' and a.last_active_at < :moment")
+                .param("moment", utc(moment)).query(ACCOUNT).list();
+    }
+
+    @Override
+    public void delete(UserId id) {
+        jdbc.sql("delete from accounts.user_account where id = :id").param("id", id.value()).update();
     }
 
     private static OffsetDateTime utc(Instant instant) {

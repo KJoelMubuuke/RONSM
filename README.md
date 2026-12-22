@@ -329,6 +329,7 @@ Each module also has its own `README.md`.
 | Web app (70 screens) and REST API | ✅ Complete and deployed |
 | Payments | JJuma (Mobile Money and cards) and Flutterwave (Mobile Money) are built. Real payments start once a provider's live keys are set; `PLATFORM_PAYMENTS_MODE=test` runs the built-in test provider |
 | Forgot password | Emails a link through Brevo once `PLATFORM_EMAIL_API_KEY` is set. Reset by SMS is not built yet |
+| Account deletion | Deleted 30 days after the request; signing in first cancels it. Student accounts unused for two years are deleted after an email warning |
 | Push notifications | Notifications appear in the in-app inbox. Sending them to phones is behind the `PushSender` interface and not connected to a push service yet |
 | Mobile app | Not started. It will use the same REST API |
 

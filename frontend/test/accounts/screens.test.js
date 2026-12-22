@@ -146,6 +146,20 @@ test('FR-008: account deletion is asked for only once the user confirms', async 
   assert.deepEqual(visited, [SCREENS.studentLogin]);
 });
 
+test('FR-008, A-11: before deleting, the student is warned what is lost and that signing in within 30 days keeps the account', async () => {
+  const button = el('button', { 'data-action': 'request-deletion' });
+  const asked = [];
+  const told = [];
+  const profile = { requestAccountDeletion: async () => {} };
+  bindDeletionRequest(button, { profile, navigate: () => {}, confirm: text => { asked.push(text); return true; }, alert: text => told.push(text) });
+
+  await button.fire('click');
+
+  assert.match(asked[0], /guides you bought/);
+  assert.match(asked[0], /30 days/);
+  assert.match(told[0], /sign in/i);
+});
+
 test('FR-008: a refused deletion is reported', async () => {
   const button = el('button', { 'data-action': 'request-deletion' });
   const alerts = [];

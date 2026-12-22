@@ -72,4 +72,9 @@ public final class JdbcNotificationRepository implements NotificationRepository 
         return jdbc.sql("select * from notifications.notification where recipient_id = :recipient")
                 .param("recipient", recipient.value()).query(NOTIFICATION).list();
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from notifications.notification where recipient_id = :user").param("user", user.value()).update();
+    }
 }

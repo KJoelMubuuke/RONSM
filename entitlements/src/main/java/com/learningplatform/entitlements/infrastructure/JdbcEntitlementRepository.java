@@ -72,4 +72,9 @@ public final class JdbcEntitlementRepository implements EntitlementRepository {
     private static OffsetDateTime utc(Instant instant) {
         return OffsetDateTime.ofInstant(instant, ZoneOffset.UTC);
     }
+
+    @Override
+    public void forget(UserId user) {
+        jdbc.sql("delete from entitlements.entitlement where user_id = :user").param("user", user.value()).update();
+    }
 }

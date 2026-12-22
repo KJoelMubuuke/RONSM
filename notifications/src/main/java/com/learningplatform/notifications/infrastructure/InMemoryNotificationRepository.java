@@ -28,4 +28,9 @@ public final class InMemoryNotificationRepository implements NotificationReposit
     public List<Notification> findByRecipient(UserId recipient) {
         return store.values().stream().filter(notification -> notification.recipient().equals(recipient)).toList();
     }
+
+    @Override
+    public void forget(UserId user) {
+        store.values().removeIf(notification -> notification.recipient().equals(user));
+    }
 }

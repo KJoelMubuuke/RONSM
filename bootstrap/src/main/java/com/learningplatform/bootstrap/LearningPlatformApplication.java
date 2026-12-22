@@ -4,6 +4,7 @@ import com.learningplatform.restapi.RestApiConfiguration;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Import;
+import org.springframework.scheduling.annotation.EnableScheduling;
 
 /**
  * Starts the whole system: {@code java -jar bootstrap/target/bootstrap-0.1.0-SNAPSHOT.jar}.
@@ -13,6 +14,7 @@ import org.springframework.context.annotation.Import;
  */
 @SpringBootApplication
 @Import(RestApiConfiguration.class)
+@EnableScheduling // RetentionSchedule
 public class LearningPlatformApplication {
 
     public static void main(String[] args) {

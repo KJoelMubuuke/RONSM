@@ -15,4 +15,7 @@ public interface AccessLog {
 
     /** Records with {@code from <= at < to}. */
     List<AccessRecord> findBetween(Instant from, Instant to);
+
+    /** A-50: removes the student's history of opened resources when their account is erased. */
+    void forget(UserId user);
 }

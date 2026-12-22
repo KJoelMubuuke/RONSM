@@ -16,4 +16,7 @@ public interface EntitlementRepository {
     List<Entitlement> findByUser(UserId user);
 
     List<Entitlement> findByResource(ResourceRef resource);
+
+    /** A-50: removes the user's access to paid resources when their account is erased. */
+    void forget(UserId user);
 }

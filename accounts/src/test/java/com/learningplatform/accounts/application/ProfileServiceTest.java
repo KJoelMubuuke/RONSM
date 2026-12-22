@@ -95,16 +95,17 @@ class ProfileServiceTest {
     @Nested
     class AccountDeletion {
 
-        /** FR-008 + assumption A-11. */
+        /** FR-008 + assumption A-11: every session ends, and signing in again within 30 days cancels the deletion. */
         @Test
-        void requestingDeletionEndsSessionsAndBlocksSignIn() {
+        void requestingDeletionEndsSessionsAndSigningInAgainCancelsIt() {
             Actor student = signedInStudent();
             String token = fx.authentication.signIn("amina@example.com", PASSWORD).token();
 
             profiles.requestAccountDeletion(student);
-
             assertThrows(AccessDeniedException.class, () -> fx.authentication.authenticate(token));
-            assertThrows(AccessDeniedException.class, () -> fx.authentication.signIn("amina@example.com", PASSWORD));
+
+            fx.authentication.signIn("amina@example.com", PASSWORD);
+            assertEquals(AccountStatus.ACTIVE, fx.accounts.findById(student.userId()).orElseThrow().status());
         }
 
         /** FR-009, SRS 14.1: administrators see every user, sorted by contact, to manage them. */

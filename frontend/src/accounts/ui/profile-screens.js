@@ -27,12 +27,14 @@ export function bindSignOut(link, { authentication, navigate, home }) {
   });
 }
 
-/** FR-008 */
+/** FR-008, A-11: the student is told what is lost and that signing in within 30 days keeps the account. */
 export function bindDeletionRequest(button, { profile, navigate, confirm, alert }) {
   button.addEventListener('click', async () => {
-    if (!confirm('Close your account? You are signed out at once, and an administrator then deletes your data.')) return;
+    if (!confirm('Delete your account? You will lose your progress, your saved items and the guides you bought. '
+      + 'You are signed out now, and the account is deleted after 30 days. Sign in before then to keep it.')) return;
     try {
       await profile.requestAccountDeletion();
+      alert('Your account will be deleted in 30 days. Changed your mind? Sign in before then and it stays.');
       navigate(SCREENS.studentLogin);
     } catch (error) {
       alert(error.message);

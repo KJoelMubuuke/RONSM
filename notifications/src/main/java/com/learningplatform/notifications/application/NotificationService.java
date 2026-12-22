@@ -1,5 +1,6 @@
 package com.learningplatform.notifications.application;
 
+import com.learningplatform.sharedkernel.UserId;
 import com.learningplatform.notifications.application.port.NotificationRepository;
 import com.learningplatform.notifications.application.port.PreferenceRepository;
 import com.learningplatform.notifications.domain.Notification;
@@ -77,5 +78,11 @@ public final class NotificationService {
 
     private NotificationPreferences preferencesOf(Actor actor) {
         return preferences.find(actor.userId()).orElseGet(() -> new NotificationPreferences(actor.userId()));
+    }
+
+    /** A-50: the account was erased, so the user's notifications and notification choices go too. */
+    public void forget(UserId user) {
+        notifications.forget(user);
+        preferences.forget(user);
     }
 }
