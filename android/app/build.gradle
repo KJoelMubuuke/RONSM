@@ -1,0 +1,42 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.ronsm.app'
+    compileSdk 36
+
+    defaultConfig {
+        applicationId 'com.ronsm.app'
+        minSdk 24
+        targetSdk 36
+        // Each GitHub build gets the next number, so a new app installs over the old one.
+        versionCode((System.getenv('VERSION_CODE') ?: '1') as int)
+        versionName '1.0'
+    }
+
+    // The key lives only in GitHub's secrets and on the owner's computer, never in the repository.
+    signingConfigs {
+        release {
+            storeFile System.getenv('ANDROID_KEYSTORE') ? file(System.getenv('ANDROID_KEYSTORE')) : null
+            storePassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+            keyAlias 'ronsm'
+            keyPassword System.getenv('ANDROID_KEYSTORE_PASSWORD')
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            if (System.getenv('ANDROID_KEYSTORE')) {
+                signingConfig signingConfigs.release
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.8.0'
+}
