@@ -74,6 +74,16 @@ class WebAppHostingTest extends ApiTest {
                 first.headers().firstValue("Last-Modified").orElseThrow()).statusCode());
     }
 
+    /** A-51: Android opens the site full screen in the RONSM app only when the site names the app here. */
+    @Test
+    void theSiteNamesItsAndroidApp() throws Exception {
+        HttpResponse<String> links = open("/.well-known/assetlinks.json");
+
+        assertEquals(200, links.statusCode());
+        assertTrue(links.headers().firstValue("Content-Type").orElse("").startsWith("application/json"));
+        assertTrue(links.body().contains("com.ronsm.app"));
+    }
+
     @Test
     void theApiAnswersAtTheSameAddress() throws Exception {
         assertEquals(200, http.get("/api/health", null).status());
