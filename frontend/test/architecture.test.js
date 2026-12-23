@@ -32,8 +32,13 @@ function importsOf(file) {
 }
 
 test('the source has one folder per business module and a shared folder, nothing else', () => {
-  const folders = readdirSync(SRC, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name).sort();
+  const folders = readdirSync(SRC, { withFileTypes: true }).filter(e => e.isDirectory()).map(e => e.name)
+    .filter(name => name !== '.well-known').sort();
   assert.deepEqual(folders, [...MODULES, 'shared'].sort());
+});
+
+test('.well-known holds no code, only the link Android checks before opening the app full screen (A-51)', () => {
+  assert.deepEqual(readdirSync(join(SRC, '.well-known')), ['assetlinks.json']);
 });
 
 test('modules do not import each other; what they share is in shared/', () => {
