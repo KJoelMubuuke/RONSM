@@ -76,6 +76,19 @@ class UserAccountTest {
         assertThrows(IllegalStateException.class, () -> account.assignRole(Role.CONTENT_CREATOR));
     }
 
+    /** A-11: the owner of an account awaiting deletion can still reset a forgotten password, sign in and keep it. */
+    @Test
+    void thePasswordOfAnAccountAwaitingDeletionCanStillBeReset() {
+        UserAccount account = newStudent();
+        account.requestDeletion(NOW);
+        PasswordHash newHash = new PasswordHash("new-hash");
+
+        account.changePassword(newHash);
+
+        assertEquals(newHash, account.passwordHash());
+        assertEquals(AccountStatus.DELETION_REQUESTED, account.status(), "only signing in cancels the deletion");
+    }
+
     /** FR-004. */
     @Test
     void aDisplayNameMustNotBeBlank() {

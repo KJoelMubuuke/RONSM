@@ -121,7 +121,7 @@ public final class AuthenticationService {
     /** FR-003. Sends a single-use code; says nothing about whether the contact exists (assumption A-10). */
     public void requestPasswordReset(String contact) {
         ContactIdentifier parsed = ContactIdentifier.parse(contact);
-        accounts.findByContact(parsed).filter(account -> account.status() == AccountStatus.ACTIVE).ifPresent(account -> {
+        accounts.findByContact(parsed).ifPresent(account -> {
             Instant expiresAt = clock.instant().plus(settings.resetCodeLifetime());
             if (resetTokens.countExpiringAfter(account.id(), expiresAt.minus(RESET_WINDOW)) >= RESETS_PER_WINDOW) {
                 return; // A-49: the same answer as ever, so the limit reveals nothing either
