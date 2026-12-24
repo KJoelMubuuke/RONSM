@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.ronsm.app",
+      "sha256_cert_fingerprints": ["60:81:BB:F7:68:54:06:55:5A:20:38:55:D3:A5:35:9A:E9:15:91:21:7A:A6:DB:89:E0:0E:AF:E1:9D:B1:3B:82"]
+    }
+  }
+]

@@ -299,6 +299,15 @@ Every endpoint, with who may call it, its request, its response and its SRS refe
 
 Every merge into `main` deploys the API and the web app automatically.
 
+### Android app
+
+The app in [android/](android/) opens https://ronsm-api.onrender.com full screen, without a browser bar (a Trusted Web Activity, A-51). It has no screens of its own, so it is about 1 MB and never needs an update when the web app changes.
+
+- **Build:** every change under `android/` merged into `main` builds it on GitHub ([android.yml](.github/workflows/android.yml)); it can also be started by hand under Actions → Android app → Run workflow. No Android tools are needed on a computer.
+- **Download:** open the run, then Artifacts → `ronsm-android`. The `.apk` installs on a phone (allow "install unknown apps" once); the `.aab` is what Google Play takes.
+- **Signing:** the key is in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, and the owner keeps a copy outside the repository. Its SHA-256 fingerprint is in [frontend/src/.well-known/assetlinks.json](frontend/src/.well-known/assetlinks.json), which the server publishes so Android trusts the app. On Google Play, add Play's app-signing fingerprint to that file too.
+- **Needs:** Android 7 or later with Chrome (or another browser that supports Trusted Web Activities). Without one, the site opens in a browser tab.
+
 ## Documentation
 
 | Document | Contents |
@@ -331,7 +340,7 @@ Each module also has its own `README.md`.
 | Forgot password | Emails a link through Brevo once `PLATFORM_EMAIL_API_KEY` is set. Reset by SMS is not built yet |
 | Account deletion | Deleted 30 days after the request; signing in first cancels it. Student accounts unused for two years are deleted after an email warning |
 | Push notifications | Notifications appear in the in-app inbox. Sending them to phones is behind the `PushSender` interface and not connected to a push service yet |
-| Mobile app | Not started. It will use the same REST API |
+| Android app | Built on GitHub (see [Android app](#android-app)). It opens the live site full screen, so every screen and fix reaches it at once. Not on Google Play yet. iPhone: add the site to the home screen from Safari |
 
 ## License
 

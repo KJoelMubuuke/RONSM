@@ -1,0 +1,17 @@
+// A-51: the Android app is the web app, opened full screen from the live site. Built on GitHub (android.yml).
+pluginManagement {
+    repositories {
+        google()
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+rootProject.name = 'RONSM'
+include ':app'
