@@ -5,6 +5,7 @@
 **Recorded lessons, study materials, free past papers and premium worked solutions for secondary-school students (S1–S6).**
 
 [![Tests](https://github.com/KJoelMubuuke/RONSM/actions/workflows/tests.yml/badge.svg)](https://github.com/KJoelMubuuke/RONSM/actions/workflows/tests.yml)
+[![Android app](https://github.com/KJoelMubuuke/RONSM/actions/workflows/android.yml/badge.svg)](https://github.com/KJoelMubuuke/RONSM/actions/workflows/android.yml)
 ![Java 21](https://img.shields.io/badge/Java-21-orange?logo=openjdk)
 ![Spring Boot 4.1](https://img.shields.io/badge/Spring%20Boot-4.1-6DB33F?logo=springboot&logoColor=white)
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
@@ -12,9 +13,10 @@
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-3-06B6D4?logo=tailwindcss&logoColor=white)
 
 [**Live web app**](https://ronsm-api.onrender.com) ·
-[API health](https://ronsm-api.onrender.com/api/health) ·
+[Android app](#android-app) ·
 [API reference](rest-api/README.md) ·
-[Architecture](docs/architecture.md)
+[Architecture](docs/architecture.md) ·
+[Security](SECURITY.md)
 
 </div>
 
@@ -34,6 +36,7 @@
 - [Deployment](#deployment)
 - [Documentation](#documentation)
 - [Contributing](#contributing)
+- [Security](#security)
 - [Project status](#project-status)
 - [License](#license)
 
@@ -53,6 +56,9 @@ Highlights:
 - **Built test-first.** Business rules, PostgreSQL storage, HTTP endpoints, the web app and the architecture itself are all under test.
 - **Modular monolith** with Domain-Driven Design and Clean Architecture, enforced by architecture tests
 - **Payments are verified on the server** with the payment provider before any premium content opens
+- **Web and Android from one codebase.** The Android app opens the same screens, so every change reaches both at once
+
+> **Try it:** open the [live web app](https://ronsm-api.onrender.com) and register as a student. Real payments are not switched on yet, so premium guides cannot be bought on the live site.
 
 ## Features
 
@@ -60,6 +66,7 @@ Highlights:
 <summary><b>Students</b></summary>
 
 - Register, sign in, choose a class, and manage their profile and password
+- Reset a forgotten password by email, and delete their account (it is erased 30 days later unless they sign in again)
 - Browse lessons, materials, question papers and premium guides by class, subject and topic
 - Watch recorded lessons with resume and transcripts, and follow their learning progress
 - Download free question papers; preview and buy premium guides
@@ -95,8 +102,10 @@ Highlights:
 | Payments | MTN and Airtel Mobile Money, and Visa or Mastercard on the provider's secure page, behind provider interfaces |
 | Frontend | HTML, Tailwind CSS and plain JavaScript modules, with no build step |
 | Testing | JUnit 6, Testcontainers (PostgreSQL), and `node --test` for the frontend |
+| Email | Brevo's HTTP API, for password-reset and account messages |
+| Android | A Trusted Web Activity that opens the web app full screen (about 550 KB) |
 | CI/CD | GitHub Actions; automatic deploys to Render and Vercel on every merge to `main` |
-| Hosting | Render (API, Docker), Vercel (web app), Neon (PostgreSQL) |
+| Hosting | Render (API and web app, Docker), Vercel (second web address), Neon (PostgreSQL), Cloudflare R2 (files) |
 
 ## Architecture
 
@@ -104,12 +113,15 @@ Highlights:
 
 ```mermaid
 flowchart LR
-    Browser([Browser]) -->|HTTPS| Vercel["Vercel<br/>web app"]
-    Vercel -->|"/api/*"| API["Render<br/>Spring Boot API"]
+    Browser([Browser]) -->|HTTPS| API["Render<br/>web app + Spring Boot API"]
+    App([Android app]) -->|HTTPS| API
+    Browser -.->|"second address"| Vercel["Vercel<br/>web app"]
+    Vercel -.->|"/api/*"| API
     API --> DB[("Neon<br/>PostgreSQL")]
     API -->|signs links| R2[("Cloudflare R2<br/>files")]
     Browser -->|"upload / download<br/>with signed links"| R2
-    API -->|"start and verify payments"| Pay["Payment provider<br/>(Flutterwave)"]
+    API -->|"start and verify payments"| Pay["Payment provider<br/>(JJuma or Flutterwave)"]
+    API -->|"reset emails"| Mail["Brevo<br/>email"]
 ```
 
 ### Backend
@@ -143,6 +155,7 @@ See [docs/architecture.md](docs/architecture.md) for the module dependency graph
 ├── rest-api         HTTP endpoints
 ├── bootstrap        wiring, start-up, and end-to-end and architecture tests
 ├── frontend         the web app (not a Maven module)
+├── android          the Android app, built on GitHub
 ├── docs             architecture, traceability, assumptions and testing
 ├── Dockerfile       API container image
 └── render.yaml      Render blueprint
@@ -305,7 +318,7 @@ The app in [android/](android/) opens https://ronsm-api.onrender.com full screen
 
 - **Build:** every change under `android/` merged into `main` builds it on GitHub ([android.yml](.github/workflows/android.yml)); it can also be started by hand under Actions → Android app → Run workflow. No Android tools are needed on a computer.
 - **Download:** open the run, then Artifacts → `ronsm-android`. The `.apk` installs on a phone (allow "install unknown apps" once); the `.aab` is what Google Play takes.
-- **Signing:** the key is in the repository secrets `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD`, and the owner keeps a copy outside the repository. Its SHA-256 fingerprint is in [frontend/src/.well-known/assetlinks.json](frontend/src/.well-known/assetlinks.json), which the server publishes so Android trusts the app. On Google Play, add Play's app-signing fingerprint to that file too.
+- **Signing:** builds on `main` are signed with the project's key, which is stored only in the repository's encrypted secrets. Builds from forks are unsigned. The key's public SHA-256 fingerprint is in [frontend/src/.well-known/assetlinks.json](frontend/src/.well-known/assetlinks.json), which the server publishes so Android trusts the app.
 - **Needs:** Android 7 or later with Chrome (or another browser that supports Trusted Web Activities). Without one, the site opens in a browser tab.
 
 ## Documentation
@@ -324,12 +337,20 @@ Each module also has its own `README.md`.
 
 ## Contributing
 
-1. **Branch** from `main`.
+Issues and pull requests are welcome.
+
+1. **Fork** the repository and branch from `main`.
 2. **Write the failing test first**, commit it, then write the code that makes it pass.
 3. **Keep to the architecture.** Modules use only each other's `api` packages, and the domain stays free of frameworks and I/O. The architecture tests check this.
 4. **Trace your change.** Point to the SRS requirement it implements. Record any decision the SRS leaves open in [docs/assumptions.md](docs/assumptions.md).
 5. **Use commit prefixes:** `test:`, `feat:`, `fix:`, `refactor:`, `docs:`.
-6. **Open a pull request.** It is merged once both CI jobs (backend and frontend) pass.
+6. **Open a pull request.** A maintainer approves the first CI run for new contributors; it is merged once every check (backend, frontend and, for `android/`, the Android build) passes.
+
+Never commit keys, passwords or `.env` files: settings belong in environment variables (see [Configuration](#configuration)).
+
+## Security
+
+Please report vulnerabilities privately through **Security → Report a vulnerability**, not in a public issue. See [SECURITY.md](SECURITY.md) for the scope and how the system is protected.
 
 ## Project status
 
@@ -344,7 +365,9 @@ Each module also has its own `README.md`.
 
 ## License
 
-This repository does not include a license yet, so all rights are reserved by the author.
+This repository does not include an open-source license, so all rights are reserved by the author. You may read the code and fork it on GitHub, but you may not copy, modify, host or sell it without written permission.
+
+For permission or other questions, write to ronsmm.edu@gmail.com.
 
 ---
 
