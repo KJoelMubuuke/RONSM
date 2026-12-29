@@ -85,6 +85,17 @@ class WebAppHostingTest extends ApiTest {
     }
 
     @Test
+    void browsersFindTheSiteIconWhereTheyLookFirst() throws Exception {
+        HttpResponse<String> icon = open("/favicon.ico");
+        HttpResponse<String> drawing = open("/shared/ui/favicon.svg");
+
+        assertEquals(200, icon.statusCode());
+        assertTrue(icon.headers().firstValue("Content-Type").orElse("").startsWith("image/"));
+        assertEquals(200, drawing.statusCode());
+        assertTrue(drawing.headers().firstValue("Content-Type").orElse("").startsWith("image/svg+xml"));
+    }
+
+    @Test
     void theApiAnswersAtTheSameAddress() throws Exception {
         assertEquals(200, http.get("/api/health", null).status());
         assertEquals(401, http.get("/api/me", null).status());
