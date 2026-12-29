@@ -46,4 +46,4 @@ services:
       - key: PLATFORM_EMAIL_SENDER
         sync: false
       - key: PLATFORM_WEB_URL
-        value: https://ronsm-api.onrender.com
+        value: https://ronsm.org

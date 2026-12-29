@@ -2,5 +2,5 @@
 <resources>
     <string name="app_name">RONSM</string>
     <!-- The site this app may open full screen; the site names the app back in .well-known/assetlinks.json. -->
-    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://ronsm-api.onrender.com\" } }]</string>
+    <string name="asset_statements" translatable="false">[{ \"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": { \"namespace\": \"web\", \"site\": \"https://ronsm.org\" } }]</string>
 </resources>
