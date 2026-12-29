@@ -13,16 +13,23 @@ const manifest = read('android/app/src/main/AndroidManifest.xml');
 const gradle = read('android/app/build.gradle');
 const strings = read('android/app/src/main/res/values/strings.xml');
 const links = JSON.parse(read('frontend/src/.well-known/assetlinks.json'));
-const vercel = JSON.parse(read('frontend/vercel.json'));
+const readme = read('README.md');
+const render = read('render.yaml');
 
 const site = new URL(manifest.match(/trusted\.DEFAULT_URL"\s+android:value="([^"]+)"/)[1]);
 const applicationId = gradle.match(/applicationId\s+'([^']+)'/)[1];
 
-test('the app opens the live site, where the screens and the API share one address', () => {
-  const api = new URL(vercel.rewrites.find(rule => rule.source.startsWith('/api')).destination);
+test("the app opens RONSM's own domain, the address the README gives for the live web app", () => {
+  const live = new URL(readme.match(/\[\*\*Live web app\*\*\]\((https:[^)]+)\)/)[1]);
   assert.equal(site.protocol, 'https:');
-  assert.equal(site.host, api.host);
+  assert.equal(site.host, live.host);
+  assert.doesNotMatch(site.host, /onrender\.com$/, "the platform's own domain, not the hosting company's");
   assert.match(manifest, new RegExp(`android:host="${site.host}"`), 'links to the site open in the app');
+});
+
+test('payment returns and password-reset links use the same address, so they open in the app', () => {
+  const webUrl = render.match(/key: PLATFORM_WEB_URL\s+value: (\S+)/)[1];
+  assert.equal(new URL(webUrl).origin, site.origin);
 });
 
 test('the app names the site, and the site names the app with its signing key', () => {
