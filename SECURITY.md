@@ -13,7 +13,7 @@ You will get a reply as soon as possible. Please give us reasonable time to fix 
 In scope:
 
 - the code in this repository
-- the live system at https://ronsm-api.onrender.com
+- the live system at https://ronsm.org
 
 Out of scope: denial-of-service tests, spam, social engineering, and tests that touch other people's accounts or data. Test only with accounts you created yourself.
 
