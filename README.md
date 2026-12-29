@@ -11,7 +11,7 @@
 ![PostgreSQL 16](https://img.shields.io/badge/PostgreSQL-16-336791?logo=postgresql&logoColor=white)
 ![License: all rights reserved](https://img.shields.io/badge/license-all%20rights%20reserved-lightgrey)
 
-[**Live web app**](https://ronsm-api.onrender.com) ·
+[**Live web app**](https://ronsm.org) ·
 [Android app](#android-app) ·
 [API reference](rest-api/README.md) ·
 [Architecture](docs/architecture.md) ·
@@ -59,7 +59,7 @@ RONSM is a full-stack learning platform built from a Software Requirements Speci
 | **70** screens | on the web and in the Android app, from one codebase |
 | **50** recorded decisions | each with its reason and the test that proves it, in [docs/assumptions.md](docs/assumptions.md) |
 
-> **Try it:** open the [live web app](https://ronsm-api.onrender.com) and register as a student. Real payments are not switched on yet, so premium guides cannot be bought on the live site.
+> **Try it:** open the [live web app](https://ronsm.org) and register as a student. Real payments are not switched on yet, so premium guides cannot be bought on the live site.
 
 ## Engineering practices
 
@@ -317,10 +317,10 @@ Bodies are JSON, and errors are RFC 9457 problem details. After signing in, send
 
 ```bash
 # Is the API up?
-curl https://ronsm-api.onrender.com/api/health
+curl https://ronsm.org/api/health
 
 # Classes (public)
-curl https://ronsm-api.onrender.com/api/curriculum/levels
+curl https://ronsm.org/api/curriculum/levels
 
 # Sign in locally and use the token
 curl -X POST http://localhost:8080/api/auth/sign-in \
@@ -344,7 +344,7 @@ Every endpoint, with who may call it, its request, its response and its SRS refe
 
 | Part | Host | Configuration |
 |---|---|---|
-| API and web app | Render (Docker) | [render.yaml](render.yaml) and [Dockerfile](Dockerfile); health check at `/api/health` |
+| API and web app | Render (Docker), at https://ronsm.org | [render.yaml](render.yaml) and [Dockerfile](Dockerfile); health check at `/api/health`. The domain's DNS is on Cloudflare |
 | Web app, second address | Vercel | [frontend/vercel.json](frontend/vercel.json); `/api` is forwarded to the API |
 | Database | Neon PostgreSQL | address set with `SPRING_DATASOURCE_URL` |
 | Files | Cloudflare R2 | the `PLATFORM_STORAGE_*` variables; CORS allows the web app's origin |
@@ -353,7 +353,7 @@ Every merge into `main` deploys the API and the web app automatically, and an up
 
 ### Android app
 
-The app in [android/](android/) opens https://ronsm-api.onrender.com full screen, without a browser bar (a Trusted Web Activity, decision A-51). It has no screens of its own, so it is about 550 KB and needs no update when the web app changes.
+The app in [android/](android/) opens https://ronsm.org full screen, without a browser bar (a Trusted Web Activity, decision A-51). It has no screens of its own, so it is about 550 KB and needs no update when the web app changes.
 
 - **Build:** every change under `android/` merged into `main` builds it on GitHub ([android.yml](.github/workflows/android.yml)). No Android tools are needed on a computer.
 - **Download:** open the latest run of the Android app workflow, then Artifacts → `ronsm-android`. The `.apk` installs on a phone; the `.aab` is for Google Play.

@@ -22,7 +22,7 @@
 
             <meta-data
                 android:name="android.support.customtabs.trusted.DEFAULT_URL"
-                android:value="https://ronsm-api.onrender.com/" />
+                android:value="https://ronsm.org/" />
             <meta-data
                 android:name="android.support.customtabs.trusted.STATUS_BAR_COLOR"
                 android:resource="@color/primary" />
@@ -42,7 +42,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="ronsm-api.onrender.com" />
+                    android:host="ronsm.org" />
             </intent-filter>
         </activity>
     </application>
