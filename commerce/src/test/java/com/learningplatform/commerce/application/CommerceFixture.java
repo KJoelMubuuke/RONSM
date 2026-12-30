@@ -1,8 +1,10 @@
 package com.learningplatform.commerce.application;
 
+import com.learningplatform.commerce.api.LessonPassPlan;
 import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
+import com.learningplatform.commerce.infrastructure.InMemoryLessonPassPrices;
 import com.learningplatform.commerce.infrastructure.InMemoryPurchaseRepository;
 import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.PublicationStatus;
@@ -39,8 +41,10 @@ final class CommerceFixture {
     final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), new InMemoryLessonPassRepository(), clock);
     final InMemoryPurchaseRepository purchaseRepository = new InMemoryPurchaseRepository();
 
-    final PurchaseService purchases = new PurchaseService(purchaseRepository, gateway, catalog, entitlements,
-            entitlements, events::add, clock);
+    final InMemoryLessonPassPrices passPrices = new InMemoryLessonPassPrices();
+    final LessonPassPricing passPricing = new LessonPassPricing(passPrices, audit::add, clock);
+    final PurchaseService purchases = new PurchaseService(purchaseRepository, gateway, catalog, passPrices,
+            entitlements, entitlements, events::add, clock);
     final TransactionAdminService transactions = new TransactionAdminService(purchaseRepository, entitlements,
             audit::add, clock);
 
@@ -74,5 +78,19 @@ final class CommerceFixture {
 
     PurchaseId buy(Actor actor, ResourceRef resource) {
         return buy(actor, resource, PRICE);
+    }
+
+    PurchaseId startPass(Actor actor, LessonPassPlan plan) {
+        clock.advance(Duration.ofMinutes(1));
+        return purchases.initiateLessonPass(actor, plan, PaymentMethod.MOBILE_MONEY);
+    }
+
+    /** A-52: a lesson pass paid for and confirmed by the provider. Returns the purchase. */
+    PurchaseId buyPass(Actor actor, LessonPassPlan plan, Money amount) {
+        PurchaseId purchase = startPass(actor, plan);
+        String reference = nextTransactionReference();
+        gateway.succeeded(reference, amount);
+        purchases.submitPayment(actor, purchase, reference);
+        return purchase;
     }
 }

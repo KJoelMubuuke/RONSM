@@ -1,5 +1,6 @@
 package com.learningplatform.commerce.application;
 
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.commerce.domain.PaymentStatus;
 import com.learningplatform.content.api.AccessLevel;
@@ -81,7 +82,7 @@ class TransactionAdminServiceTest {
 
         SalesReport report = transactions.salesReport(fx.admin, from, to);
 
-        assertEquals(List.of(new SalesLine(fx.guide, 1, PRICE), new SalesLine(cheapGuide, 1, Money.of(2000, "UGX"))),
+        assertEquals(List.of(new SalesLine(PurchaseItem.of(fx.guide), 1, PRICE), new SalesLine(PurchaseItem.of(cheapGuide), 1, Money.of(2000, "UGX"))),
                 report.lines());
         assertEquals(Map.of(Currency.getInstance("UGX"), Money.of(7000, "UGX")), report.totals());
     }

@@ -26,7 +26,11 @@ final class StubCatalog implements ContentCatalog {
     private final Map<ResourceRef, ResourceSummary> resources = new HashMap<>();
 
     ResourceRef add(PublicationStatus status, AccessLevel accessLevel, Money price) {
-        ResourceRef ref = new ResourceRef(ResourceType.PREMIUM_GUIDE, UUID.randomUUID());
+        return add(ResourceType.PREMIUM_GUIDE, status, accessLevel, price);
+    }
+
+    ResourceRef add(ResourceType type, PublicationStatus status, AccessLevel accessLevel, Money price) {
+        ResourceRef ref = new ResourceRef(type, UUID.randomUUID());
         put(ref, status, accessLevel, price);
         return ref;
     }

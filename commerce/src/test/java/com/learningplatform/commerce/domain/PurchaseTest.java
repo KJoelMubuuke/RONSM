@@ -1,5 +1,6 @@
 package com.learningplatform.commerce.domain;
 
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.sharedkernel.Money;
@@ -42,7 +43,7 @@ class PurchaseTest {
 
         assertEquals(PaymentStatus.INITIATED, purchase.status());
         assertEquals(BUYER, purchase.buyer());
-        assertEquals(GUIDE, purchase.resource());
+        assertEquals(PurchaseItem.of(GUIDE), purchase.item());
         assertEquals(PRICE, purchase.price());
         assertEquals(NOW, purchase.initiatedAt());
         assertEquals(Optional.empty(), purchase.transactionReference());
@@ -143,12 +144,12 @@ class PurchaseTest {
     void aStoredPurchaseIsRestoredWithItsPaymentState() {
         PurchaseId id = PurchaseId.generate();
 
-        Purchase purchase = Purchase.restore(id, BUYER, GUIDE, PRICE, PaymentMethod.MOBILE_MONEY, NOW,
+        Purchase purchase = Purchase.restore(id, BUYER, PurchaseItem.of(GUIDE), PRICE, PaymentMethod.MOBILE_MONEY, NOW,
                 PaymentStatus.COMPLETED, Optional.of("MM-1"), LATER, Optional.of(LATER));
 
         assertEquals(id, purchase.id());
         assertEquals(BUYER, purchase.buyer());
-        assertEquals(GUIDE, purchase.resource());
+        assertEquals(PurchaseItem.of(GUIDE), purchase.item());
         assertEquals(PRICE, purchase.price());
         assertEquals(PaymentMethod.MOBILE_MONEY, purchase.method());
         assertEquals(NOW, purchase.initiatedAt());
@@ -177,7 +178,7 @@ class PurchaseTest {
     }
 
     private static Purchase restore(PaymentStatus status, Optional<String> reference, Optional<Instant> completedAt) {
-        return Purchase.restore(PurchaseId.generate(), BUYER, GUIDE, PRICE, PaymentMethod.MOBILE_MONEY, NOW,
+        return Purchase.restore(PurchaseId.generate(), BUYER, PurchaseItem.of(GUIDE), PRICE, PaymentMethod.MOBILE_MONEY, NOW,
                 status, reference, LATER, completedAt);
     }
 }
