@@ -12,48 +12,67 @@
   <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
 </head>
 <body class="bg-surface text-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col justify-between p-gutter-md sm:p-gutter-xl">
-    <header class="max-w-md w-full mx-auto flex justify-center pt-gutter-md">
-      <a href="../../../learning/pages/student-dashboard/StudentDashboard.html" class="inline-flex items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-blue rounded p-1">
-        <img src="../../../shared/ui/ronsm-logo.png" alt="RONSM Educational Services" class="h-28 w-auto object-contain mix-blend-multiply">
-      </a>
-    </header>
-    <main class="max-w-lg w-full mx-auto my-gutter-lg">
-      <div class="bg-surface-card border border-outline-subtle rounded-xl p-gutter-lg sm:p-gutter-xl shadow-sm">
-        
-  <div class="flex flex-col gap-gutter-md">
-    <div>
-      <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Sign in to RONSM</h1>
-      <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted mt-1">Access your recorded lessons, free question papers, and purchased guides.</p>
-    </div>
-    <form data-form="sign-in" method="post" class="flex flex-col gap-gutter-md">
-      <div class="flex flex-col gap-1">
-        <label for="login-id" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email or Phone Number</label>
-        <input id="login-id" name="contact" type="text" autocomplete="username" placeholder="Email address or phone number" required class="min-h-[44px] rounded border border-outline-subtle px-3 py-2 text-body-md text-on-surface focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/20">
-      </div>
-      <div class="flex flex-col gap-1">
-        <div class="flex items-center justify-between">
-          <label for="login-pw" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
-          <a href="../../../accounts/pages/forgot-password/ForgotPassword.html" data-design-text-token="label-md" class="font-label text-label-md text-secondary-blue hover:text-primary">Forgot password?</a>
+  <div class="min-h-screen flex">
+    <!-- What RONSM is, on wide screens: the platform's navy, with its green as the accent -->
+    <aside class="hidden lg:flex lg:w-1/2 flex-col justify-between bg-primary text-on-primary p-gutter-xl xl:p-16">
+      <div class="flex items-center gap-gutter-md">
+        <img src="../../../shared/ui/favicon.svg" alt="" class="h-16 w-16">
+        <div>
+          <p data-design-text-token="headline-md" class="font-headline text-headline-md">RONSM</p>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-green">Embracing Academic Excellence</p>
         </div>
-        <input id="login-pw" name="password" type="password" autocomplete="current-password" required class="min-h-[44px] rounded border border-outline-subtle px-3 py-2 text-body-md text-on-surface focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/20">
       </div>
-      <button type="submit" class="w-full min-h-[44px] rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg transition-colors duration-state-change">Sign In to Student Portal</button>
-    </form>
-    <div class="pt-gutter-sm border-t border-outline-subtle flex flex-col gap-gutter-xs text-center">
-      <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">New to RONSM? <a href="../../../accounts/pages/student-registration/StudentRegistration.html" class="font-label text-label-lg text-secondary-blue hover:text-primary">Create student account</a></p>
-    </div>
-  </div>
+      <div class="max-w-lg">
+        <h2 data-design-text-token="headline-xl" class="font-headline text-headline-xl">Learn at your own pace, from S1 to S6.</h2>
+        <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-primary/80 mt-gutter-md">Recorded lessons, free question papers and premium study guides for the Ugandan secondary curriculum, on your phone or your computer.</p>
+        <ul class="mt-gutter-xl flex flex-col gap-gutter-md">
+          <li class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-[22px] text-secondary-green bg-on-primary/10 rounded-full p-2" aria-hidden="true">play_circle</span><span data-design-text-token="body-lg" class="font-body text-body-lg">Recorded lessons you can pause and replay</span></li>
+          <li class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-[22px] text-secondary-green bg-on-primary/10 rounded-full p-2" aria-hidden="true">description</span><span data-design-text-token="body-lg" class="font-body text-body-lg">Free question papers to practise with</span></li>
+          <li class="flex items-center gap-gutter-md"><span class="material-symbols-outlined text-[22px] text-secondary-green bg-on-primary/10 rounded-full p-2" aria-hidden="true">smartphone</span><span data-design-text-token="body-lg" class="font-body text-body-lg">Pay with MTN or Airtel Mobile Money</span></li>
+        </ul>
+      </div>
+      <p data-design-text-token="body-sm" class="font-body text-body-sm text-on-primary/70">RONSM Educational Services • Ugandan Secondary Curriculum (S1–S6)</p>
+    </aside>
 
-      </div>
-    </main>
-    <footer class="max-w-lg w-full mx-auto text-center pb-gutter-md flex flex-col gap-gutter-xs">
-      <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted">RONSM Educational Services • Ugandan Secondary Curriculum (S1–S6)</p>
-      <div class="flex items-center justify-center gap-gutter-md">
-        <a href="../../../platform/pages/privacy-terms/PrivacyAndTerms.html" class="font-label text-label-md text-secondary-blue hover:text-primary">Privacy Policy &amp; Terms</a>
-        <a href="../../../support/pages/help-support/HelpAndSupport.html" class="font-label text-label-md text-secondary-blue hover:text-primary">Help &amp; Support</a>
-      </div>
-    </footer>
+    <!-- Signing in -->
+    <div class="flex-1 flex flex-col lg:justify-between p-gutter-md sm:p-gutter-xl">
+      <header class="lg:hidden max-w-md w-full mx-auto flex justify-center pt-gutter-md">
+        <img src="../../../shared/ui/ronsm-logo.png" alt="RONSM Educational Services" class="h-28 w-auto object-contain mix-blend-multiply lg:hidden">
+      </header>
+      <main class="max-w-md w-full mx-auto my-gutter-lg lg:my-auto">
+        <div class="flex flex-col gap-gutter-lg">
+          <div>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-primary">Welcome back</h1>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted mt-1">Sign in to continue with your lessons, papers and guides.</p>
+          </div>
+          <form data-form="sign-in" method="post" class="flex flex-col gap-gutter-md">
+            <div class="flex flex-col gap-1">
+              <label for="login-id" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Email or Phone Number</label>
+              <input id="login-id" name="contact" type="text" autocomplete="username" placeholder="Email address or phone number" required class="min-h-[48px] rounded border border-outline-subtle bg-surface-card px-3 py-2 text-body-md text-on-surface focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/20">
+            </div>
+            <div class="flex flex-col gap-1">
+              <label for="login-pw" data-design-text-token="label-lg" class="font-label text-label-lg text-on-surface">Password</label>
+              <div class="relative">
+                <input id="login-pw" name="password" type="password" autocomplete="current-password" required class="w-full min-h-[48px] rounded border border-outline-subtle bg-surface-card pl-3 pr-12 py-2 text-body-md text-on-surface focus:border-secondary-blue focus:ring-2 focus:ring-secondary-blue/20">
+                <button type="button" data-action="reveal-password" aria-controls="login-pw" aria-pressed="false" aria-label="Show password" class="absolute inset-y-0 right-0 w-12 inline-flex items-center justify-center text-text-muted hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-secondary-blue rounded"><span class="material-symbols-outlined text-[20px]" aria-hidden="true">visibility</span></button>
+              </div>
+            </div>
+            <button type="submit" class="w-full min-h-[48px] rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg inline-flex items-center justify-center gap-gutter-sm transition-colors duration-state-change">Sign In <span class="material-symbols-outlined text-[20px]" aria-hidden="true">arrow_forward</span></button>
+          </form>
+          <div class="flex flex-col gap-gutter-sm text-center">
+            <a href="../../../accounts/pages/forgot-password/ForgotPassword.html" data-design-text-token="label-lg" class="font-label text-label-lg text-secondary-blue hover:text-primary">Forgot your password?</a>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-text-muted">New to RONSM? <a href="../../../accounts/pages/student-registration/StudentRegistration.html" class="font-label text-label-lg text-primary-green hover:text-primary">Create a student account</a></p>
+          </div>
+        </div>
+      </main>
+      <footer class="mt-auto lg:mt-0 max-w-md w-full mx-auto text-center pb-gutter-md flex flex-col gap-gutter-xs">
+        <p data-design-text-token="body-sm" class="font-body text-body-sm text-text-muted lg:hidden">RONSM Educational Services • Ugandan Secondary Curriculum (S1–S6)</p>
+        <div class="flex items-center justify-center gap-gutter-md">
+          <a href="../../../platform/pages/privacy-terms/PrivacyAndTerms.html" class="font-label text-label-md text-secondary-blue hover:text-primary">Privacy Policy &amp; Terms</a>
+          <a href="../../../support/pages/help-support/HelpAndSupport.html" class="font-label text-label-md text-secondary-blue hover:text-primary">Help &amp; Support</a>
+        </div>
+      </footer>
+    </div>
   </div>
 
   <script type="module" src="../../../accounts/ui/accounts.js"></script>
