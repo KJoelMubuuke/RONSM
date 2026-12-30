@@ -30,7 +30,7 @@ class LessonPassPurchaseTest {
 
     private final CommerceFixture fixture = new CommerceFixture();
     private final ResourceRef lesson =
-            fixture.catalog.add(ResourceType.LESSON, PublicationStatus.PUBLISHED, AccessLevel.PREMIUM, null);
+            fixture.catalog.add(ResourceType.LESSON, PublicationStatus.PUBLISHED, AccessLevel.PREMIUM, Money.of(3000, "UGX"));
 
     @Test
     void thePassesAndTheirStandardPrices() {
@@ -51,7 +51,7 @@ class LessonPassPurchaseTest {
         assertEquals(WEEKLY_PRICE, view.price());
         assertTrue(fixture.entitlements.canOpen(fixture.student.userId(), lesson));
         assertEquals(Optional.of(fixture.clock.instant().plus(Duration.ofDays(7))),
-                fixture.entitlements.lessonPassEnds(fixture.student.userId()));
+                fixture.purchases.lessonPassEnds(fixture.student));
     }
 
     @Test
@@ -102,6 +102,7 @@ class LessonPassPurchaseTest {
         assertThrows(AccessDeniedException.class, () -> fixture.startPass(fixture.admin, LessonPassPlan.DAILY));
     }
 
+    /** Even a lesson priced before passes existed. */
     @Test
     void aPremiumLessonIsNotSoldOnItsOwn() {
         assertThrows(IllegalStateException.class, () -> fixture.start(fixture.student, lesson));

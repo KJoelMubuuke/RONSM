@@ -15,6 +15,7 @@ import com.learningplatform.accounts.infrastructure.InMemoryMessageSender;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
 import com.learningplatform.accounts.infrastructure.SecureRandomTokenGenerator;
 import com.learningplatform.commerce.api.PurchaseCompleted;
+import com.learningplatform.commerce.application.LessonPassPricing;
 import com.learningplatform.commerce.application.PurchaseService;
 import com.learningplatform.commerce.application.TransactionAdminService;
 import com.learningplatform.commerce.application.port.PurchaseRepository;
@@ -70,6 +71,7 @@ public record Platform(
         EntitlementService entitlements,
         // Commerce (SRS 6.8, 12)
         PurchaseService purchases,
+        LessonPassPricing lessonPassPricing,
         TransactionAdminService transactions,
         FakePaymentGateway paymentGateway,
         PaymentProviders paymentProviders,
@@ -124,8 +126,9 @@ public record Platform(
         PurchaseRepository purchaseRecords = storage.purchases();
         FakePaymentGateway paymentGateway = new FakePaymentGateway();
         PaymentProviders paymentProviders = new PaymentProviders(paymentGateway, PaymentProviderCatalogue.prefixes());
-        PurchaseService purchases = new PurchaseService(purchaseRecords, paymentProviders, catalog, entitlements,
-                entitlements, events, clock);
+        PurchaseService purchases = new PurchaseService(purchaseRecords, paymentProviders, catalog,
+                storage.lessonPassPrices(), entitlements, entitlements, events, clock);
+        LessonPassPricing lessonPassPricing = new LessonPassPricing(storage.lessonPassPrices(), audit, clock);
         TransactionAdminService transactions = new TransactionAdminService(purchaseRecords, entitlements, audit, clock);
 
         AccessLog accessLog = storage.accessLog();
@@ -158,7 +161,7 @@ public record Platform(
         events.subscribe(AccountErased.class, event -> notifications.forget(event.user()));
 
         return new Platform(events, audit, authentication, profiles, retention, messages, curriculum, authoring, publication,
-                contentAccess, catalog, entitlements, purchases, transactions, paymentGateway, paymentProviders, progress, library,
+                contentAccess, catalog, entitlements, purchases, lessonPassPricing, transactions, paymentGateway, paymentProviders, progress, library,
                 dashboard, usage, support, notifications, push);
     }
 }

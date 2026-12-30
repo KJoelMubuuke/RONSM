@@ -1,6 +1,7 @@
 package com.learningplatform.commerce.application;
 
 import com.learningplatform.commerce.api.PurchaseId;
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.commerce.application.port.PurchaseRepository;
 import com.learningplatform.commerce.domain.PaymentStatus;
 import com.learningplatform.commerce.domain.Purchase;
@@ -10,7 +11,6 @@ import com.learningplatform.sharedkernel.AuditEntry;
 import com.learningplatform.sharedkernel.AuditTrail;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.NotFoundException;
-import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.Role;
 
 import java.time.Clock;
@@ -62,7 +62,7 @@ public final class TransactionAdminService {
         if (to.isBefore(from)) {
             throw new IllegalArgumentException("A report period cannot end (%s) before it starts (%s)".formatted(to, from));
         }
-        record Key(ResourceRef resource, Currency currency) { }
+        record Key(PurchaseItem item, Currency currency) { }
         Map<Key, SalesLine> lines = new LinkedHashMap<>();
         for (Purchase purchase : purchases.findAll()) {
             Instant completedAt = purchase.completedAt().orElse(null);
@@ -70,13 +70,13 @@ public final class TransactionAdminService {
                     && !completedAt.isBefore(from) && completedAt.isBefore(to);
             if (counted) {
                 Money price = purchase.price();
-                lines.merge(new Key(purchase.resource(), price.currency()), new SalesLine(purchase.resource(), 1, price),
-                        (a, b) -> new SalesLine(a.resource(), a.purchases() + b.purchases(), a.revenue().plus(b.revenue())));
+                lines.merge(new Key(purchase.item(), price.currency()), new SalesLine(purchase.item(), 1, price),
+                        (a, b) -> new SalesLine(a.item(), a.purchases() + b.purchases(), a.revenue().plus(b.revenue())));
             }
         }
         List<SalesLine> bestSellingFirst = lines.values().stream()
                 .sorted(Comparator.comparing((SalesLine line) -> line.revenue().amount()).reversed()
-                        .thenComparing(line -> line.resource().toString()))
+                        .thenComparing(line -> line.item().toString()))
                 .toList();
         return new SalesReport(from, to, bestSellingFirst);
     }

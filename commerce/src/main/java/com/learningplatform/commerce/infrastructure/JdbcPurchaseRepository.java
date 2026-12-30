@@ -1,6 +1,8 @@
 package com.learningplatform.commerce.infrastructure;
 
+import com.learningplatform.commerce.api.LessonPassPlan;
 import com.learningplatform.commerce.api.PurchaseId;
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.commerce.application.port.PurchaseRepository;
 import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.domain.PaymentStatus;
@@ -30,7 +32,7 @@ public final class JdbcPurchaseRepository implements PurchaseRepository {
     private static final RowMapper<Purchase> PURCHASE = (row, number) -> Purchase.restore(
             new PurchaseId(row.getObject("id", UUID.class)),
             new UserId(row.getObject("buyer_id", UUID.class)),
-            new ResourceRef(ResourceType.valueOf(row.getString("resource_type")), row.getObject("resource_id", UUID.class)),
+            itemOf(row.getString("resource_type"), row.getObject("resource_id", UUID.class), row.getString("lesson_pass")),
             new Money(row.getBigDecimal("price_amount"), Currency.getInstance(row.getString("price_currency"))),
             PaymentMethod.valueOf(row.getString("payment_method")),
             row.getObject("initiated_at", OffsetDateTime.class).toInstant(),
@@ -48,22 +50,24 @@ public final class JdbcPurchaseRepository implements PurchaseRepository {
     @Override
     public void save(Purchase purchase) {
         jdbc.sql("""
-                        insert into commerce.purchase (id, buyer_id, resource_type, resource_id, price_amount, price_currency,
+                        insert into commerce.purchase (id, buyer_id, resource_type, resource_id, lesson_pass, price_amount, price_currency,
                                                        payment_method, status, transaction_reference, initiated_at,
                                                        updated_at, completed_at)
-                        values (:id, :buyer, :resourceType, :resourceId, :priceAmount, :priceCurrency,
+                        values (:id, :buyer, :resourceType, :resourceId, :lessonPass, :priceAmount, :priceCurrency,
                                 :method, :status, :reference, :initiatedAt, :updatedAt, :completedAt)
                         on conflict (id) do update set
                             buyer_id = excluded.buyer_id, resource_type = excluded.resource_type,
-                            resource_id = excluded.resource_id, price_amount = excluded.price_amount,
+                            resource_id = excluded.resource_id, lesson_pass = excluded.lesson_pass,
+                            price_amount = excluded.price_amount,
                             price_currency = excluded.price_currency, payment_method = excluded.payment_method,
                             status = excluded.status, transaction_reference = excluded.transaction_reference,
                             initiated_at = excluded.initiated_at, updated_at = excluded.updated_at,
                             completed_at = excluded.completed_at""")
                 .param("id", purchase.id().value())
                 .param("buyer", purchase.buyer().value())
-                .param("resourceType", purchase.resource().type().name())
-                .param("resourceId", purchase.resource().id())
+                .param("resourceType", resource(purchase).map(ref -> ref.type().name()).orElse(null))
+                .param("resourceId", resource(purchase).map(ResourceRef::id).orElse(null))
+                .param("lessonPass", purchase.item() instanceof PurchaseItem.LessonPassItem pass ? pass.plan().name() : null)
                 .param("priceAmount", purchase.price().amount())
                 .param("priceCurrency", purchase.price().currency().getCurrencyCode())
                 .param("method", purchase.method().name())
@@ -95,6 +99,16 @@ public final class JdbcPurchaseRepository implements PurchaseRepository {
     @Override
     public List<Purchase> findAll() {
         return jdbc.sql("select * from commerce.purchase").query(PURCHASE).list();
+    }
+
+    private static PurchaseItem itemOf(String resourceType, UUID resourceId, String lessonPass) {
+        return lessonPass != null
+                ? PurchaseItem.of(LessonPassPlan.valueOf(lessonPass))
+                : PurchaseItem.of(new ResourceRef(ResourceType.valueOf(resourceType), resourceId));
+    }
+
+    private static Optional<ResourceRef> resource(Purchase purchase) {
+        return purchase.item() instanceof PurchaseItem.ResourceItem bought ? Optional.of(bought.resource()) : Optional.empty();
     }
 
     private static OffsetDateTime utc(Instant instant) {
