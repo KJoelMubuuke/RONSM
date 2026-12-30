@@ -316,3 +316,15 @@ test('an unknown item is not available, and a refusal to read it is shown', asyn
   await refused.ready;
   assert.equal(refused.view.text, 'Only administrators manage content');
 });
+
+test('A-52, A-53: Add New Lesson asks no price, since a lesson pass opens premium lessons; Add Premium Guide says a guide costs UGX 2,000 unless priced', async () => {
+  const { readFileSync } = await import('node:fs');
+  const page = name => readFileSync(new URL(`../../src/content/pages/${name}`, import.meta.url), 'utf8');
+  const lesson = page('admin-add-lesson/AddNewLesson.html');
+  const guide = page('admin-add-guide/AddPremiumGuide.html');
+
+  assert.doesNotMatch(lesson, /name="price"/);
+  assert.match(lesson, /A premium lesson opens with a lesson pass/);
+  assert.match(guide, /name="price"[^>]*placeholder="2000"/);
+  assert.match(guide, /Leave it empty for the standard price of UGX 2,000/);
+});
