@@ -57,8 +57,13 @@ export async function bindOverview(view, { overview, document }) {
     : [element(document, 'p', 'font-body text-body-md text-text-muted', 'Nothing is waiting for review.')]));
 }
 
-/** A-42: each switch an administrator may change is saved as soon as it is flipped; fixed rules are shown, not offered. */
-export async function bindSettings(view, { settings, document }) {
+/**
+ * A-42: each switch an administrator may change is saved as soon as it is flipped; fixed rules are shown, not offered.
+ * A-52: the lesson pass prices, in Uganda shillings; a purchase already started keeps the price it recorded.
+ */
+export async function bindSettings(view, { settings, passes, document }) {
+  const prices = view.querySelector('form[data-form=lesson-pass-prices]');
+  if (prices && passes) await bindLessonPassPrices(prices, { passes, document });
   const current = await settings.load();
   const status = view.querySelector('[data-settings=status]');
   const papers = view.querySelector('[name=questionPapersFree]');
@@ -78,4 +83,30 @@ export async function bindSettings(view, { settings, document }) {
       write(status, error.message);
     }
   });
+}
+
+async function bindLessonPassPrices(form, { passes, document }) {
+  const status = form.querySelector('[data-passes=status]');
+  const saved = new Map();
+  for (const { plan, price } of (await passes.load()).offers) {
+    const input = form.querySelector(`[name=${plan}]`);
+    if (!input) continue;
+    input.value = String(price.amount);
+    saved.set(plan, input.value);
+  }
+  onSubmit(form, async fields => {
+    write(status, 'Saving…');
+    try {
+      for (const [plan, before] of saved) {
+        const amount = String(fields[plan] ?? '').trim();
+        if (amount === before) continue;
+        await passes.change(plan, { amount: Number(amount), currency: 'UGX' });
+        saved.set(plan, amount);
+      }
+    } catch (error) {
+      write(status, '');
+      throw error;
+    }
+    write(status, 'Saved. New purchases pay the new prices.');
+  }, document);
 }

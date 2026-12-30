@@ -12,5 +12,8 @@ export function createPlatformApi(http) {
     /** A-42 */
     settings: () => http.get('/api/admin/settings'),
     changeSettings: change => http.put('/api/admin/settings', change),
+    /** A-52: the lesson passes on sale, at today's prices */
+    lessonPasses: () => http.get('/api/lesson-passes'),
+    changeLessonPassPrice: (plan, price) => http.put(`/api/admin/lesson-passes/${encodeURIComponent(plan)}/price`, price),
   };
 }

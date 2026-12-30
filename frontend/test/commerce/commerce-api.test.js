@@ -22,6 +22,7 @@ const requests = [
   ['transactions', [], ['get', '/api/admin/transactions']],
   ['transaction', ['p/1'], ['get', '/api/admin/transactions/p%2F1']],
   ['refund', ['p/1'], ['post', '/api/admin/transactions/p%2F1/refund']],
+  ['lessonPasses', [], ['get', '/api/lesson-passes']],
   ['describe', ['premium-guides', 'g/1'], ['get', '/api/content/premium-guides/g%2F1']],
   ['priced', [], ['get', '/api/content/manage?type=PREMIUM_GUIDE']],
   ['levels', [], ['get', '/api/curriculum/levels']],

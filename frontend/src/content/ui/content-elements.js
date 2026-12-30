@@ -31,6 +31,14 @@ export function offerPurchase(view, slot, kind, item) {
   if (premium) link(slot('buy'), address('/commerce/pages/purchase-confirmation/PurchaseConfirmation.html', { kind, id: item.id }));
 }
 
+/** A-52: a premium lesson is not sold on its own; its page leads to the lesson passes (the payment screens are commerce's). */
+export function offerLessonPass(view, slot, lesson) {
+  const premium = lesson.access === 'PREMIUM';
+  const part = view.querySelector('[data-part=buy]');
+  if (part) part.hidden = !premium;
+  if (premium) link(slot('buy'), address('/commerce/pages/purchase-confirmation/PurchaseConfirmation.html', { kind: 'lesson-passes', id: 'DAILY' }));
+}
+
 /** The price slot of a details page, hidden when the resource is free. */
 export function writePrice(slot, price) {
   if (!slot) return;

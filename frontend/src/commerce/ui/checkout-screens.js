@@ -18,8 +18,29 @@ const DETAILS = {
   materials: '/content/pages/material-details/MaterialDetails.html',
   'premium-guides': '/content/pages/premium-guide-details/PremiumGuideDetails.html',
 };
-export const detailsOf = (kind, id) => (DETAILS[kind] ? address(DETAILS[kind], { id }) : null);
+/** A-52: a lesson pass opens the lessons, so its pages lead there. */
+const PASSES = 'lesson-passes';
+const LESSONS = '/content/pages/lessons-catalogue/LessonsCatalogue.html';
+export const detailsOf = (kind, id) => (kind === PASSES ? LESSONS : DETAILS[kind] ? address(DETAILS[kind], { id }) : null);
 const NOUNS = { lessons: 'Lesson', materials: 'Material', 'premium-guides': 'Guide' };
+/** A-52: premium lessons open with a lesson pass; the shortest is offered first and the page offers the others. */
+export const LESSON_PASS = address(PAGES.confirmation, { kind: PASSES, id: 'DAILY' });
+
+/** A-52: the other passes, each a link to its own page; the one on this page is marked. */
+function showPlans(view, document, plans) {
+  const part = view.querySelector('[data-part=plans]');
+  const list = view.querySelector('[data-list=plans]');
+  if (!part || !list || !plans) return;
+  list.replaceChildren(...plans.map(plan => {
+    const choice = element(document, 'a', plan.current
+      ? 'p-gutter-md rounded border-2 border-primary bg-surface-blue-tint font-label text-label-lg text-primary'
+      : 'p-gutter-md rounded border border-outline-subtle font-label text-label-lg text-secondary-blue hover:bg-surface-blue-tint', plan.label);
+    choice.setAttribute('href', address(PAGES.confirmation, { kind: PASSES, id: plan.id }));
+    if (plan.current) choice.setAttribute('aria-current', 'page');
+    return choice;
+  }));
+  part.hidden = false;
+}
 
 /** One way to pay, as a radio button with its label. */
 function methodChoice(document, { value, label }, first) {
@@ -41,6 +62,7 @@ function methodChoice(document, { value, label }, first) {
 export async function bindPurchaseConfirmation(view, { checkout, kind, id, document, navigate }) {
   const item = kind && id ? await found(() => checkout.item(kind, id)) : null;
   if (!item) return say(view, document, notAvailable('item'));
+  if (kind === 'lessons' && item.premium) return lessonsOpenWithAPass(view, document, item);
   if (!item.premium) return say(view, document, `“${item.title}” is free, so there is nothing to buy.`);
   const [options, earlier] = await Promise.all([checkout.options(), checkout.earlier(kind, id)]);
 
@@ -50,6 +72,8 @@ export async function bindPurchaseConfirmation(view, { checkout, kind, id, docum
   write(slot('price'), item.price);
   write(slot('proceed'), `Proceed to Payment • ${item.price}`);
   link(slot('cancel'), address(PAGES.cancelled, { kind, id }));
+  showPlans(view, document, item.plans);
+  if (item.runningUntil) write(slot('running'), `Your lesson pass runs until ${item.runningUntil}. This one starts when it ends, so no day is lost.`);
   const proceed = slot('proceed');
 
   const methods = view.querySelector('[data-list=methods]');
@@ -99,6 +123,14 @@ export async function bindPurchaseConfirmation(view, { checkout, kind, id, docum
     const started = await checkout.buy(item, method, options, { phoneNumber, network });
     navigate(started.redirect ?? address(PAGES.processing, { purchase: started.id }));
   }, document);
+}
+
+/** A-52: a premium lesson is not sold on its own; the page leads to the lesson passes. */
+function lessonsOpenWithAPass(view, document, item) {
+  say(view, document, `“${item.title}” opens with a lesson pass, which opens every premium lesson, in every class, for a day, a week or a month. `);
+  const choose = element(document, 'a', 'font-label text-label-lg text-secondary-blue underline', 'Choose a lesson pass');
+  choose.setAttribute('href', LESSON_PASS);
+  view.append(choose);
 }
 
 /** Where a payment that has ended, or never started, is shown; null while it is pending or once it is refunded. */
@@ -197,7 +229,7 @@ export async function bindPaymentSuccessful(view, context) {
   write(slot('title'), receipt.title);
   write(slot('amount'), receipt.amount);
   write(slot('reference'), receipt.reference);
-  write(slot('open'), `Open ${receipt.noun}`);
+  write(slot('open'), receipt.kind === PASSES ? 'Browse Lessons' : `Open ${receipt.noun}`);
   link(slot('open'), detailsOf(receipt.kind, receipt.resourceId));
 }
 
@@ -219,7 +251,7 @@ export async function bindPaymentFailed(view, context) {
 export function bindPaymentCancelled(view, { kind, id, document }) {
   const back = slots(view, document, 'cancelled')('back');
   const item = id && detailsOf(kind, id);
-  write(back, item ? `Return to ${NOUNS[kind]} Details` : 'Browse Premium Guides');
+  write(back, kind === PASSES ? 'Browse Lessons' : item ? `Return to ${NOUNS[kind]} Details` : 'Browse Premium Guides');
   link(back, item || '/content/pages/premium-guides-catalogue/PremiumGuidesCatalogue.html');
 }
 
