@@ -3,9 +3,13 @@
 // is chosen (SRS 20 item 57), the test provider stands in for it, and no money moves (A-38).
 import { day, money } from '../../shared/format.js';
 
-/** Where each kind of resource lives in the API (content's paths). */
-const KINDS = { LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides' };
-const NOUNS = { LESSON: 'Lesson', ACADEMIC_MATERIAL: 'Material', QUESTION_PAPER: 'Question Paper', PREMIUM_GUIDE: 'Guide' };
+/** Where each kind of resource lives in the API (content's paths); a lesson pass is bought as the kind lesson-passes (A-52). */
+const KINDS = {
+  LESSON: 'lessons', ACADEMIC_MATERIAL: 'materials', QUESTION_PAPER: 'question-papers', PREMIUM_GUIDE: 'premium-guides',
+  LESSON_PASS: 'lesson-passes',
+};
+const NOUNS = { LESSON: 'Lesson', ACADEMIC_MATERIAL: 'Material', QUESTION_PAPER: 'Question Paper', PREMIUM_GUIDE: 'Guide', LESSON_PASS: 'Lesson Pass' };
+export const PASSES = 'lesson-passes';
 const METHODS = { MOBILE_MONEY: 'Mobile Money', CARD: 'Card (Visa or Mastercard)', GOOGLE_PLAY: 'Google Play', APP_STORE: 'App Store' };
 /** SRS 12.3 */
 export const STATUSES = {
@@ -39,9 +43,27 @@ export function createCheckout({ api }) {
     subjects: new Map(subjects.map(subject => [subject.id, subject])),
   })));
 
+  /** A-52: a pass, what it opens and for how long, its price, and the other passes to choose from instead. */
+  async function pass(id) {
+    const { offers, activeUntil } = await api.lessonPasses();
+    const chosen = offers.find(offer => offer.plan === id);
+    if (!chosen) return null;
+    return {
+      kind: PASSES,
+      id,
+      title: chosen.title,
+      place: `Every premium lesson, in every class, for ${chosen.days} ${chosen.days === 1 ? 'day' : 'days'}`,
+      price: money(chosen.price),
+      premium: true,
+      runningUntil: activeUntil ? day(activeUntil) : null,
+      plans: offers.map(offer => ({ id: offer.plan, label: `${offer.title} • ${money(offer.price)}`, current: offer.plan === id })),
+    };
+  }
+
   return {
     /** FR-042, FR-064: what is bought, where it sits in the curriculum and its price, before paying. */
     async item(kind, id) {
+      if (kind === PASSES) return pass(id);
       const resource = await api.describe(kind, id);
       const { levels, subjects } = await names();
       return {
@@ -51,7 +73,8 @@ export function createCheckout({ api }) {
         place: [subjects.get(resource.subjectId)?.name, levels.get(resource.educationLevelId)?.code,
           `Individual ${NOUNS[resource.type] ?? 'Item'}`].filter(Boolean).join(' • '),
         price: resource.price ? money(resource.price) : null,
-        premium: resource.accessLevel === 'PREMIUM' && Boolean(resource.price),
+        // A-52: a premium lesson has no price of its own; a lesson pass opens it
+        premium: resource.accessLevel === 'PREMIUM' && (Boolean(resource.price) || resource.type === 'LESSON'),
       };
     },
 
@@ -74,12 +97,13 @@ export function createCheckout({ api }) {
 
     /**
      * FR-047, SRS 12.2 step 14: the student's earlier purchase of this resource, if it completed (they have it) or is
-     * still pending (paying again could charge them twice).
+     * still pending (paying again could charge them twice). A pass bought before does not count (A-52).
      */
     async earlier(kind, id) {
       const mine = (await api.history()).filter(purchase => KINDS[purchase.type] === kind && purchase.resourceId === id);
       const withStatus = status => mine.find(purchase => purchase.status === status);
-      const [owned, pending] = [withStatus('COMPLETED'), withStatus('PENDING')];
+      // A-52: passes add up, so one bought before does not stop another
+      const [owned, pending] = [kind === PASSES ? null : withStatus('COMPLETED'), withStatus('PENDING')];
       return { owned: owned ? receiptOf(owned) : null, pending: pending ? receiptOf(pending) : null };
     },
 

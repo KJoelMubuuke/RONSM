@@ -102,8 +102,10 @@ public final class PublicationService {
         asAdministrator(actor, ref, "SET_PRICE " + price, resource -> resource.setPrice(price, clock.instant()));
     }
 
+    /** @param price the price, or null for a lesson, which a lesson pass opens (A-52) */
     public void makePremium(Actor actor, ResourceRef ref, Money price) {
-        asAdministrator(actor, ref, "MAKE_PREMIUM " + price, resource -> resource.makePremium(price, clock.instant()));
+        asAdministrator(actor, ref, price == null ? "MAKE_PREMIUM" : "MAKE_PREMIUM " + price,
+                resource -> resource.makePremium(price, clock.instant()));
     }
 
     public void makeFree(Actor actor, ResourceRef ref) {

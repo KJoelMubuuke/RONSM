@@ -5,6 +5,7 @@ import com.learningplatform.accounts.application.ProfileService;
 import com.learningplatform.accounts.application.port.PasswordHasher;
 import com.learningplatform.accounts.infrastructure.Pbkdf2PasswordHasher;
 import com.learningplatform.commerce.application.PurchaseService;
+import com.learningplatform.commerce.application.LessonPassPricing;
 import com.learningplatform.commerce.application.TransactionAdminService;
 import com.learningplatform.commerce.infrastructure.FakePaymentGateway;
 import com.learningplatform.content.application.ContentAccessService;
@@ -97,6 +98,12 @@ class PlatformConfiguration {
     @Bean
     PurchaseService purchaseService(Platform platform) {
         return platform.purchases();
+    }
+
+    /** A-52 */
+    @Bean
+    LessonPassPricing lessonPassPricing(Platform platform) {
+        return platform.lessonPassPricing();
     }
 
     @Bean

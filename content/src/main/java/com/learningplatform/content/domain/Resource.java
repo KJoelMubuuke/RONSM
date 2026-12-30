@@ -54,8 +54,9 @@ public abstract class Resource {
     protected final void restoreState(ResourceState state) {
         Objects.requireNonNull(state, "Stored state must not be null");
         state.price().ifPresent(storedPrice -> {
-            if (accessLevel != AccessLevel.PREMIUM) {
-                throw new IllegalArgumentException("Cannot restore %s: only premium resources have a price".formatted(this));
+            if (accessLevel != AccessLevel.PREMIUM || !pricedOneByOne()) {
+                throw new IllegalArgumentException("Cannot restore %s: only premium resources sold on their own have a price"
+                        .formatted(this));
             }
             requirePositive(storedPrice);
         });
@@ -67,7 +68,7 @@ public abstract class Resource {
         if (published && !state.distributionRightsConfirmed()) {
             throw new IllegalArgumentException("Cannot restore %s: published without confirmed rights".formatted(this));
         }
-        if (published && accessLevel == AccessLevel.PREMIUM && state.price().isEmpty()) {
+        if (published && accessLevel == AccessLevel.PREMIUM && pricedOneByOne() && state.price().isEmpty()) {
             throw new IllegalArgumentException("Cannot restore %s: published premium without a price".formatted(this));
         }
         price = state.price().orElse(null);
@@ -112,7 +113,7 @@ public abstract class Resource {
         if (!distributionRightsConfirmed) {
             throw new IllegalStateException("Cannot publish %s: distribution rights have not been confirmed".formatted(this));
         }
-        if (accessLevel == AccessLevel.PREMIUM && price == null) {
+        if (accessLevel == AccessLevel.PREMIUM && pricedOneByOne() && price == null) {
             throw new IllegalStateException("Cannot publish %s: a premium resource needs a price".formatted(this));
         }
         status = PUBLISHED;
@@ -146,14 +147,27 @@ public abstract class Resource {
         if (accessLevel != AccessLevel.PREMIUM) {
             throw new IllegalStateException("Cannot price %s: only premium resources have a price".formatted(this));
         }
+        requirePricedOneByOne();
         price = requirePositive(newPrice);
         updatedAt = Objects.requireNonNull(now);
     }
 
+    /** @param newPrice the price, or null for a resource that is not sold on its own (A-52) */
     public final void makePremium(Money newPrice, Instant now) {
         requireNotArchived("change access of");
         requireAllowed(AccessLevel.PREMIUM);
-        Money checked = requirePositive(newPrice);
+        Money checked;
+        if (pricedOneByOne()) {
+            if (newPrice == null) {
+                throw new IllegalArgumentException("A premium %s needs a price".formatted(this));
+            }
+            checked = requirePositive(newPrice);
+        } else {
+            if (newPrice != null) {
+                requirePricedOneByOne();
+            }
+            checked = null;
+        }
         accessLevel = AccessLevel.PREMIUM;
         price = checked;
         updatedAt = Objects.requireNonNull(now);
@@ -236,6 +250,21 @@ public abstract class Resource {
     private void requireNotArchived(String action) {
         if (status == ARCHIVED) {
             throw new IllegalStateException("Cannot %s %s: archived resources are read-only".formatted(action, this));
+        }
+    }
+
+    /**
+     * Whether a premium resource of this kind is sold on its own, at its own price (FR-042, FR-049). A-52: premium
+     * lessons are not; a lesson pass opens them.
+     */
+    protected boolean pricedOneByOne() {
+        return true;
+    }
+
+    private void requirePricedOneByOne() {
+        if (!pricedOneByOne()) {
+            throw new IllegalStateException("Cannot price %s: premium lessons are opened with a lesson pass, not sold one by one (A-52)"
+                    .formatted(this));
         }
     }
 

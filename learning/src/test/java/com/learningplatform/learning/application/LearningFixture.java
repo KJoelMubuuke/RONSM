@@ -5,6 +5,7 @@ import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.content.api.ResourceAccessed;
 import com.learningplatform.entitlements.application.EntitlementService;
 import com.learningplatform.entitlements.infrastructure.InMemoryEntitlementRepository;
+import com.learningplatform.entitlements.infrastructure.InMemoryLessonPassRepository;
 import com.learningplatform.learning.infrastructure.InMemoryAccessLog;
 import com.learningplatform.learning.infrastructure.InMemoryBookmarkRepository;
 import com.learningplatform.learning.infrastructure.InMemoryLessonProgressRepository;
@@ -22,7 +23,7 @@ final class LearningFixture {
 
     final MutableClock clock = new MutableClock(Instant.parse("2026-03-01T08:00:00Z"));
     final StubCatalog catalog = new StubCatalog();
-    final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), clock);
+    final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), new InMemoryLessonPassRepository(), clock);
     final InMemoryAccessLog accessLog = new InMemoryAccessLog();
 
     final ProgressService progress = new ProgressService(accessLog, new InMemoryLessonProgressRepository(), catalog, clock);

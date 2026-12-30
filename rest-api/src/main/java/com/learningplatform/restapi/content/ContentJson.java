@@ -88,7 +88,7 @@ public final class ContentJson {
             return new Price(money.amount(), money.currency().getCurrencyCode());
         }
 
-        Money toMoney(String field) {
+        public Money toMoney(String field) {
             String code = required(currency, field + ".currency");
             Currency known;
             try {

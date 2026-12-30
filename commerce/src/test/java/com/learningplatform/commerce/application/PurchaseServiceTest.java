@@ -1,5 +1,6 @@
 package com.learningplatform.commerce.application;
 
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.commerce.api.PurchaseCompleted;
 import com.learningplatform.commerce.api.PurchaseId;
 import com.learningplatform.commerce.api.PaymentMethod;
@@ -45,7 +46,7 @@ class PurchaseServiceTest {
             PurchaseView purchase = purchases.purchase(fx.student, id);
             assertEquals(PaymentStatus.INITIATED, purchase.status());
             assertEquals(PRICE, purchase.price());
-            assertEquals(fx.guide, purchase.resource());
+            assertEquals(PurchaseItem.of(fx.guide), purchase.item());
             assertEquals(PaymentMethod.MOBILE_MONEY, purchase.method());
         }
 
@@ -117,7 +118,7 @@ class PurchaseServiceTest {
         void aCompletedPurchaseIsConfirmed() { // FR-067: Notifications sends the confirmation
             PurchaseId id = fx.buy(fx.student, fx.guide);
 
-            assertEquals(List.of(new PurchaseCompleted(id, fx.student.userId(), fx.guide, PRICE, fx.clock.instant())),
+            assertEquals(List.of(new PurchaseCompleted(id, fx.student.userId(), PurchaseItem.of(fx.guide), PRICE, fx.clock.instant())),
                     fx.events);
         }
 

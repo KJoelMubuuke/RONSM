@@ -1,6 +1,7 @@
 package com.learningplatform.entitlements.application;
 
 import com.learningplatform.entitlements.infrastructure.InMemoryEntitlementRepository;
+import com.learningplatform.entitlements.infrastructure.InMemoryLessonPassRepository;
 import com.learningplatform.sharedkernel.NotFoundException;
 import com.learningplatform.sharedkernel.ResourceRef;
 import com.learningplatform.sharedkernel.ResourceType;
@@ -25,7 +26,7 @@ class EntitlementServiceTest {
 
     private final InMemoryEntitlementRepository repository = new InMemoryEntitlementRepository();
     private final EntitlementService entitlements = new EntitlementService(
-            repository, Clock.fixed(Instant.parse("2026-03-01T10:00:00Z"), ZoneOffset.UTC));
+            repository, new InMemoryLessonPassRepository(), Clock.fixed(Instant.parse("2026-03-01T10:00:00Z"), ZoneOffset.UTC));
     private final UserId student = UserId.generate();
 
     /** FR-048, SRS 17.2: premium guides cannot be accessed without a valid entitlement. */

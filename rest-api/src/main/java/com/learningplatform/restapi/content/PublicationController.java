@@ -94,14 +94,14 @@ class PublicationController {
         publication.setPrice(actor, ResourcePaths.ref(kind, id), body.toMoney("price"));
     }
 
-    /** FR-020, FR-028, FR-049: free, or premium at a price. */
+    /** FR-020, FR-028, FR-049: free, or premium at a price; a premium lesson has none, a lesson pass opens it (A-52). */
     @PutMapping("/{kind}/{id}/access")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void setAccess(Actor actor, @PathVariable String kind, @PathVariable String id, @RequestBody AccessChoice body) {
         switch (oneOf(AccessLevel.class, body.accessLevel(), "accessLevel")) {
             case FREE -> publication.makeFree(actor, ResourcePaths.ref(kind, id));
             case PREMIUM -> publication.makePremium(actor, ResourcePaths.ref(kind, id),
-                    required(body.price(), "price").toMoney("price"));
+                    body.price() == null ? null : body.price().toMoney("price"));
         }
     }
 

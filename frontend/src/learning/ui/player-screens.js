@@ -112,8 +112,9 @@ export async function bindVideoLessonPlayer(view, { player, id, document, leavin
     part('video').hidden = true;
     part('locked').hidden = false;
     favourite.hidden = true;
-    write(slot('locked'), `“${lesson.title}” is a premium lesson (${lesson.price}). Buy it once to watch it whenever you like.`);
-    link(slot('buy'), address(CONFIRMATION, { kind: 'lessons', id: lesson.id }));
+    // A-52: premium lessons are not sold one by one
+    write(slot('locked'), `“${lesson.title}” is a premium lesson. A lesson pass opens it and every other premium lesson, in every class, for a day, a week or a month.`);
+    link(slot('buy'), address(CONFIRMATION, { kind: 'lesson-passes', id: 'DAILY' }));
     return undefined;
   }
   bindFavourite(favourite, { player, lesson, saved: playing.saved, view, document });

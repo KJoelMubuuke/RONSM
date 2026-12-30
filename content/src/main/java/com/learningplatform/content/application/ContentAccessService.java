@@ -91,8 +91,8 @@ public final class ContentAccessService {
     private Resource accessible(Actor actor, ResourceRef ref) {
         Resource resource = visible(actor, ref);
         if (resource.status() == PublicationStatus.PUBLISHED && resource.accessLevel() == AccessLevel.PREMIUM
-                && !privileged(actor, resource) && !entitlements.hasAccess(actor.userId(), ref)) {
-            throw new AccessDeniedException("A purchase is required to open " + resource);
+                && !privileged(actor, resource) && !entitlements.canOpen(actor.userId(), ref)) {
+            throw new AccessDeniedException("A purchase or a lesson pass is required to open " + resource);
         }
         return resource;
     }

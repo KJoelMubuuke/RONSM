@@ -52,17 +52,30 @@ class ContentAccessServiceTest {
     /** FR-048, SRS 7.3, 17.2: premium content cannot be opened without a valid entitlement. */
     @Test
     void premiumContentNeedsAnEntitlement() {
-        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", PRICE);
+        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass");
 
         assertThrows(AccessDeniedException.class, () -> access.open(fx.student, lesson));
     }
 
     @Test
     void anEntitledStudentOpensPremiumContent() {
-        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", PRICE);
+        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass");
         fx.entitle(fx.student, lesson);
 
         assertEquals(lesson, access.open(fx.student, lesson).resource());
+    }
+
+    /** A-52: a running lesson pass opens every premium lesson, but nothing else that is sold. */
+    @Test
+    void aLessonPassOpensEveryPremiumLessonButNoGuide() {
+        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass");
+        ResourceRef transcribed = fx.publishedLessonWithTranscript("Vectors", AccessLevel.PREMIUM);
+        ResourceRef guide = fx.publishedGuide("Solutions", null, PRICE);
+        fx.givePass(fx.student);
+
+        assertEquals(lesson, access.open(fx.student, lesson).resource());
+        assertTrue(access.transcript(fx.student, transcribed).isPresent());
+        assertThrows(AccessDeniedException.class, () -> access.open(fx.student, guide));
     }
 
     /** FR-017: a lesson's transcript is given wherever the lesson itself may be opened. */
@@ -166,11 +179,11 @@ class ContentAccessServiceTest {
     /** FR-012, FR-042, FR-064: a published resource is described before it is bought, so its price can be shown. */
     @Test
     void anyoneSignedInSeesThePriceOfAPublishedPremiumResourceBeforeBuyingIt() {
-        ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", PRICE);
+        ResourceRef guide = fx.publishedGuide("Circuits solutions", null, PRICE);
 
-        ResourceSummary details = access.describe(fx.student, lesson);
+        ResourceSummary details = access.describe(fx.student, guide);
 
-        assertEquals("Circuits masterclass", details.title());
+        assertEquals("Circuits solutions", details.title());
         assertEquals(Optional.of(PRICE), details.price());
     }
 

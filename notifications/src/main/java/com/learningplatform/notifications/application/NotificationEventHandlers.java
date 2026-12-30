@@ -3,6 +3,7 @@ package com.learningplatform.notifications.application;
 import com.learningplatform.accounts.api.PasswordChanged;
 import com.learningplatform.accounts.api.UserRegistered;
 import com.learningplatform.commerce.api.PurchaseCompleted;
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.content.api.ContentCatalog;
 import com.learningplatform.content.api.ResourceArchived;
 import com.learningplatform.content.api.ResourcePublished;
@@ -61,10 +62,21 @@ public final class NotificationEventHandlers {
         }
     }
 
-    /** FR-067. */
+    /** FR-067; A-52: a lesson pass says how long it adds, since it starts when a running pass ends. */
     public void onPurchaseCompleted(PurchaseCompleted event) {
-        String title = catalog.find(event.resource()).map(ResourceSummary::title).orElse(event.resource().toString());
-        notifier.send(event.buyer(), NotificationCategory.PURCHASE_CONFIRMATION, "Purchase confirmed",
-                "You bought \"%s\" for %s. It is now in your library.".formatted(title, event.amount()), event.resource());
+        switch (event.item()) {
+            case PurchaseItem.ResourceItem bought -> {
+                String title = catalog.find(bought.resource()).map(ResourceSummary::title).orElse(bought.resource().toString());
+                notifier.send(event.buyer(), NotificationCategory.PURCHASE_CONFIRMATION, "Purchase confirmed",
+                        "You bought \"%s\" for %s. It is now in your library.".formatted(title, event.amount()),
+                        bought.resource());
+            }
+            case PurchaseItem.LessonPassItem pass -> notifier.send(event.buyer(),
+                    NotificationCategory.PURCHASE_CONFIRMATION, "Lesson pass confirmed",
+                    "You bought a %s lesson pass for %s. It adds %d %s of every premium lesson, in every class."
+                            .formatted(pass.plan().word(), event.amount(), pass.plan().length().toDays(),
+                                    pass.plan().length().toDays() == 1 ? "day" : "days"),
+                    null);
+        }
     }
 }

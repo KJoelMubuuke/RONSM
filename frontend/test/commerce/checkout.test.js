@@ -173,3 +173,58 @@ test('A-43: buying with Flutterwave records the price, starts the mobile money c
   ]);
   assert.deepEqual(started, { id: 'p-1', redirect: 'https://checkout.example/1' });
 });
+
+/** A-52: what GET /api/lesson-passes answers. */
+const passes = (activeUntil = null) => ({
+  offers: [
+    { plan: 'DAILY', title: 'Daily lesson pass', days: 1, price: { amount: 1500, currency: 'UGX' } },
+    { plan: 'WEEKLY', title: 'Weekly lesson pass', days: 7, price: { amount: 8000, currency: 'UGX' } },
+    { plan: 'MONTHLY', title: 'Monthly lesson pass', days: 30, price: { amount: 25000, currency: 'UGX' } },
+  ],
+  activeUntil,
+});
+
+test('A-52: a lesson pass is bought like any item: its name, what it opens and for how long, its price, and the other passes', async () => {
+  const { api, calls } = fakeApi({ lessonPasses: passes() });
+
+  const item = await createCheckout({ api }).item('lesson-passes', 'WEEKLY');
+
+  assert.deepEqual(item, {
+    kind: 'lesson-passes', id: 'WEEKLY', title: 'Weekly lesson pass', place: 'Every premium lesson, in every class, for 7 days',
+    price: 'UGX 8,000', premium: true, runningUntil: null,
+    plans: [
+      { id: 'DAILY', label: 'Daily lesson pass • UGX 1,500', current: false },
+      { id: 'WEEKLY', label: 'Weekly lesson pass • UGX 8,000', current: true },
+      { id: 'MONTHLY', label: 'Monthly lesson pass • UGX 25,000', current: false },
+    ],
+  });
+  assert.deepEqual(calls, [['lessonPasses']]);
+});
+
+test('A-52: a pass bought while one runs says when the running one ends; a pass that does not exist is not for sale', async () => {
+  const checkout = createCheckout({ api: fakeApi({ lessonPasses: passes('2026-12-21T08:00:00Z') }).api });
+
+  assert.equal((await checkout.item('lesson-passes', 'DAILY')).runningUntil, '21 Dec 2026');
+  assert.equal((await checkout.item('lesson-passes', 'DAILY')).place, 'Every premium lesson, in every class, for 1 day');
+  assert.equal(await checkout.item('lesson-passes', 'YEARLY'), null);
+});
+
+test('A-52: passes add up, so a pass bought before does not stop another; one still being paid for does', async () => {
+  const history = [
+    purchase({ id: 'p-2', type: 'LESSON_PASS', resourceId: 'WEEKLY', status: 'COMPLETED', completedAt: '2026-12-01T10:00:00Z' }),
+    purchase({ id: 'p-3', type: 'LESSON_PASS', resourceId: 'DAILY', status: 'PENDING', transactionReference: 'TEST-3' }),
+  ];
+  const checkout = createCheckout({ api: fakeApi({ history }).api });
+
+  assert.deepEqual(await checkout.earlier('lesson-passes', 'WEEKLY'), { owned: null, pending: null });
+  assert.equal((await checkout.earlier('lesson-passes', 'DAILY')).pending.id, 'p-3');
+});
+
+test('A-52: a lesson pass receipt names the pass', () => {
+  const receipt = receiptOf(purchase({ type: 'LESSON_PASS', resourceId: 'WEEKLY', title: 'Weekly lesson pass' }));
+
+  assert.equal(receipt.kind, 'lesson-passes');
+  assert.equal(receipt.resourceId, 'WEEKLY');
+  assert.equal(receipt.noun, 'Lesson Pass');
+  assert.equal(receipt.title, 'Weekly lesson pass');
+});

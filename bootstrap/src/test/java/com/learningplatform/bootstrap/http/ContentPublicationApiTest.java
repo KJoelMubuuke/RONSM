@@ -87,52 +87,79 @@ class ContentPublicationApiTest extends ContentApiTest {
 
 
     @Test
-    void aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase() { // FR-042, FR-048, FR-049, FR-064
-        String id = upload(lesson(unique("Masterclass"), "PREMIUM"));
-        assertEquals(204, http.put("/api/content/lessons/" + id + "/price", money(5000), adminToken).status());
-        publish("lessons", id);
+    void aPremiumMaterialShowsItsPriceButOpensOnlyAfterAPurchase() { // FR-042, FR-048, FR-049, FR-064
+        String id = created("/api/content/materials", material(unique("Notes"), "PREMIUM")).get("id").toString();
+        assertEquals(204, http.put("/api/content/materials/" + id + "/price", money(5000), adminToken).status());
+        publish("materials", id);
 
-        Map<String, Object> price = price(http.get("/api/content/lessons/" + id, studentToken));
+        Map<String, Object> price = price(http.get("/api/content/materials/" + id, studentToken));
         assertEquals(5000, ((Number) price.get("amount")).intValue());
         assertEquals("UGX", price.get("currency"));
+        assertEquals(403, http.post("/api/content/materials/" + id + "/open", null, studentToken).status());
+    }
+
+    @Test
+    void aPremiumLessonIsPublishedWithoutAPriceAndCannotBeGivenOne() { // A-52
+        String id = upload(lesson(unique("Masterclass"), "PREMIUM"));
+
+        assertEquals(409, http.put("/api/content/lessons/" + id + "/price", money(5000), adminToken).status());
+        publish("lessons", id);
+        assertEquals(null, http.get("/api/content/lessons/" + id, studentToken).json().get("price"));
         assertEquals(403, http.post("/api/content/lessons/" + id + "/open", null, studentToken).status());
     }
 
     @Test
-    void onlyAdministratorsSetPrices() { // FR-049
-        String id = upload(lesson(unique("Masterclass"), "PREMIUM"));
+    void aNewGuideCostsTwoThousandShillings() { // A-53
+        String id = created("/api/content/premium-guides",
+                Map.of("details", details(unique("Solutions")), "file", file("PDF"))).get("id").toString();
 
-        assertEquals(403, http.put("/api/content/lessons/" + id + "/price", money(5000), creatorToken).status());
+        assertEquals(2000, ((Number) price(http.get("/api/content/premium-guides/" + id, creatorToken)).get("amount")).intValue());
+    }
+
+    @Test
+    void onlyAdministratorsSetPrices() { // FR-049
+        String id = created("/api/content/materials", material(unique("Notes"), "PREMIUM")).get("id").toString();
+
+        assertEquals(403, http.put("/api/content/materials/" + id + "/price", money(5000), creatorToken).status());
     }
 
     @Test
     void aResourceIsMadeFreeOrPremium() { // FR-020, FR-028, FR-049
-        String id = published(lesson(unique("Was free"), "FREE"), "lessons");
+        String id = published(material(unique("Was free"), "FREE"), "materials");
 
-        assertEquals(204, http.put("/api/content/lessons/" + id + "/access",
+        assertEquals(204, http.put("/api/content/materials/" + id + "/access",
                 Map.of("accessLevel", "PREMIUM", "price", money(3000)), adminToken).status());
-        assertEquals("PREMIUM", http.get("/api/content/lessons/" + id, studentToken).text("accessLevel"));
-        assertEquals(3000, ((Number) price(http.get("/api/content/lessons/" + id, studentToken)).get("amount")).intValue());
+        assertEquals("PREMIUM", http.get("/api/content/materials/" + id, studentToken).text("accessLevel"));
+        assertEquals(3000, ((Number) price(http.get("/api/content/materials/" + id, studentToken)).get("amount")).intValue());
 
-        assertEquals(204, http.put("/api/content/lessons/" + id + "/access", Map.of("accessLevel", "FREE"), adminToken).status());
-        assertEquals(200, http.post("/api/content/lessons/" + id + "/open", null, studentToken).status());
+        assertEquals(204, http.put("/api/content/materials/" + id + "/access", Map.of("accessLevel", "FREE"), adminToken).status());
+        assertEquals(200, http.post("/api/content/materials/" + id + "/open", null, studentToken).status());
     }
 
     @Test
-    void makingAResourcePremiumNeedsAPrice() {
-        String id = upload(lesson(unique("x"), "FREE"));
+    void aLessonIsMadePremiumWithoutAPrice() { // A-52
+        String id = published(lesson(unique("Was free"), "FREE"), "lessons");
 
-        Http.Reply reply = http.put("/api/content/lessons/" + id + "/access", Map.of("accessLevel", "PREMIUM"), adminToken);
+        assertEquals(204, http.put("/api/content/lessons/" + id + "/access", Map.of("accessLevel", "PREMIUM"), adminToken).status());
+
+        assertEquals("PREMIUM", http.get("/api/content/lessons/" + id, studentToken).text("accessLevel"));
+    }
+
+    @Test
+    void makingAMaterialPremiumNeedsAPrice() { // FR-049
+        String id = created("/api/content/materials", material(unique("x"), "FREE")).get("id").toString();
+
+        Http.Reply reply = http.put("/api/content/materials/" + id + "/access", Map.of("accessLevel", "PREMIUM"), adminToken);
 
         assertEquals(400, reply.status());
-        assertTrue(reply.text("detail").contains("'price'"), reply.text("detail"));
+        assertTrue(reply.text("detail").contains("price"), reply.text("detail"));
     }
 
     @Test
     void anUnknownCurrencyIsABadRequest() {
-        String id = upload(lesson(unique("x"), "PREMIUM"));
+        String id = created("/api/content/materials", material(unique("x"), "PREMIUM")).get("id").toString();
 
-        assertEquals(400, http.put("/api/content/lessons/" + id + "/price",
+        assertEquals(400, http.put("/api/content/materials/" + id + "/price",
                 Map.of("amount", 5000, "currency", "XYZ"), adminToken).status());
     }
 

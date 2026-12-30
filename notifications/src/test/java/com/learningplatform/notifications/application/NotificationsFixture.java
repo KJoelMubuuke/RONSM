@@ -10,6 +10,7 @@ import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.entitlements.application.EntitlementService;
 import com.learningplatform.entitlements.infrastructure.InMemoryEntitlementRepository;
+import com.learningplatform.entitlements.infrastructure.InMemoryLessonPassRepository;
 import com.learningplatform.notifications.domain.NotificationCategory;
 import com.learningplatform.notifications.infrastructure.InMemoryNotificationRepository;
 import com.learningplatform.notifications.infrastructure.InMemoryPreferenceRepository;
@@ -34,7 +35,7 @@ final class NotificationsFixture {
     final MutableClock clock = new MutableClock(Instant.parse("2026-03-01T08:00:00Z"));
     final List<AuditEntry> audit = new ArrayList<>();
     final RecordingPushSender push = new RecordingPushSender();
-    final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), clock);
+    final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), new InMemoryLessonPassRepository(), clock);
     final ResourceRef guide = new ResourceRef(ResourceType.PREMIUM_GUIDE, UUID.randomUUID());
 
     final ContentCatalog catalog = new ContentCatalog() {

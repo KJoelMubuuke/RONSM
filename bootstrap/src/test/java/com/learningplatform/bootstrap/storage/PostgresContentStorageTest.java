@@ -149,7 +149,7 @@ class PostgresContentStorageTest {
         lesson.submitForReview();
         lesson.approve();
         lesson.confirmDistributionRights(NOW.plusSeconds(10));
-        lesson.makePremium(Money.of(2000, "UGX"), NOW.plusSeconds(20));
+        lesson.makePremium(null, NOW.plusSeconds(20)); // A-52: a lesson pass opens it
         lesson.publish(NOW.plusSeconds(30));
         lesson.setFeatured(true);
         resources.save(lesson);

@@ -6,6 +6,7 @@ import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.DocumentFile;
 import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.content.api.QuestionPaperId;
+import com.learningplatform.sharedkernel.Money;
 import org.junit.jupiter.api.Test;
 
 import static com.learningplatform.content.domain.TestData.CREATOR;
@@ -31,6 +32,16 @@ class PremiumGuideTest {
 
         assertThrows(IllegalArgumentException.class, () -> guide.makeFree(NOW));
         assertEquals(AccessLevel.PREMIUM, guide.accessLevel());
+    }
+
+    /** A-53: a new guide costs UGX 2,000 until an administrator gives it another price (FR-049). */
+    @Test
+    void aNewGuideCostsTwoThousandShillings() {
+        PremiumGuide guide = guide(null, null);
+
+        assertEquals(Money.of(2000, "UGX"), guide.price().orElseThrow());
+        guide.setPrice(UGX_1000, NOW);
+        assertEquals(UGX_1000, guide.price().orElseThrow());
     }
 
     /** FR-049: an administrator sets the price; then the guide can be published. */

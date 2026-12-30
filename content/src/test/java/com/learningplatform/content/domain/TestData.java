@@ -8,10 +8,13 @@ import com.learningplatform.content.api.DocumentFormat;
 import com.learningplatform.content.api.ResourceDetails;
 import com.learningplatform.content.api.StorageReference;
 
+import com.learningplatform.content.api.AcademicMaterialId;
 import com.learningplatform.content.api.AccessLevel;
+import com.learningplatform.content.api.MaterialType;
 import com.learningplatform.content.api.LessonId;
 import com.learningplatform.content.api.LessonMedia;
 import com.learningplatform.content.domain.lesson.Lesson;
+import com.learningplatform.content.domain.material.AcademicMaterial;
 import com.learningplatform.curriculum.api.EducationLevelId;
 import com.learningplatform.curriculum.api.SubjectId;
 import com.learningplatform.curriculum.api.TopicId;
@@ -51,6 +54,11 @@ public final class TestData {
 
     public static DocumentFile pdf() {
         return new DocumentFile(new StorageReference("documents/" + UUID.randomUUID()), DocumentFormat.PDF, 250_000);
+    }
+
+    public static AcademicMaterial material(String title, AccessLevel accessLevel) {
+        return new AcademicMaterial(AcademicMaterialId.generate(), details(title), accessLevel, MaterialType.NOTES, pdf(),
+                CREATOR, NOW);
     }
 
     public static Lesson lesson(String title, AccessLevel accessLevel) {

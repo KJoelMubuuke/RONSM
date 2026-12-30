@@ -20,7 +20,8 @@ import static com.learningplatform.restapi.http.Fields.id;
 import static com.learningplatform.restapi.http.Fields.required;
 
 /**
- * The student's side of buying a premium resource (SRS 12.1, 12.2):
+ * The student's side of buying a premium resource or a lesson pass, the kind {@code lesson-passes} (SRS 12.1, 12.2,
+ * A-52):
  * <ol>
  *     <li>{@code POST /api/purchases} records the price shown (FR-044, FR-064);</li>
  *     <li>the provider's checkout gives a transaction reference, which {@code POST /api/purchases/{id}/payment}
@@ -58,9 +59,11 @@ class PurchaseController {
     @PostMapping("/api/purchases")
     @ResponseStatus(HttpStatus.CREATED)
     PurchaseJson start(Actor actor, @RequestBody Start body) {
-        PurchaseId id = purchases.initiatePurchase(actor,
-                ResourcePaths.ref(required(body.kind(), "kind"), required(body.id(), "id")),
-                options.require(body.method()));
+        String kind = required(body.kind(), "kind");
+        String item = required(body.id(), "id");
+        PurchaseId id = LessonPasses.KIND.equals(kind)
+                ? purchases.initiateLessonPass(actor, LessonPasses.plan(item), options.require(body.method()))
+                : purchases.initiatePurchase(actor, ResourcePaths.ref(kind, item), options.require(body.method()));
         return PurchaseJson.of(purchases.purchase(actor, id), catalog);
     }
 

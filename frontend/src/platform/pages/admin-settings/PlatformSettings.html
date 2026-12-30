@@ -137,6 +137,19 @@
     <label class="flex items-center justify-between gap-gutter-md py-2 min-h-[44px]"><span class="font-body text-body-md">Keep all Question Papers permanently free <span class="text-text-muted">(fixed by the platform rules)</span></span><input type="checkbox" name="questionPapersFree" disabled class="rounded text-primary-green"></label>
     <p data-settings="status" role="status" class="font-body text-body-sm text-text-muted"></p>
   </div>
+  <form data-form="lesson-pass-prices" method="post" class="bg-surface-card border border-outline-subtle rounded-lg p-gutter-lg flex flex-col gap-gutter-md max-w-2xl">
+    <div>
+      <h2 class="font-title text-title-md text-primary">Lesson pass prices</h2>
+      <p class="font-body text-body-sm text-text-muted">A pass opens every premium lesson, in every class, for its days. A purchase already started keeps the price it showed.</p>
+    </div>
+    <label class="flex items-center justify-between gap-gutter-md min-h-[44px]"><span class="font-body text-body-md">Daily pass (1 day)</span><span class="flex items-center gap-2"><span class="font-label text-label-md text-text-muted">UGX</span><input type="number" name="DAILY" min="1" step="1" required inputmode="numeric" class="w-32 rounded border border-outline-subtle px-3 py-2 font-body text-body-md text-right"></span></label>
+    <label class="flex items-center justify-between gap-gutter-md min-h-[44px]"><span class="font-body text-body-md">Weekly pass (7 days)</span><span class="flex items-center gap-2"><span class="font-label text-label-md text-text-muted">UGX</span><input type="number" name="WEEKLY" min="1" step="1" required inputmode="numeric" class="w-32 rounded border border-outline-subtle px-3 py-2 font-body text-body-md text-right"></span></label>
+    <label class="flex items-center justify-between gap-gutter-md min-h-[44px]"><span class="font-body text-body-md">Monthly pass (30 days)</span><span class="flex items-center gap-2"><span class="font-label text-label-md text-text-muted">UGX</span><input type="number" name="MONTHLY" min="1" step="1" required inputmode="numeric" class="w-32 rounded border border-outline-subtle px-3 py-2 font-body text-body-md text-right"></span></label>
+    <div class="flex items-center gap-gutter-md">
+      <button type="submit" class="inline-flex items-center justify-center gap-2 min-h-[44px] px-gutter-md rounded bg-primary text-on-primary hover:bg-secondary-blue font-label text-label-lg">Save prices</button>
+      <p data-passes="status" role="status" class="font-body text-body-sm text-text-muted"></p>
+    </div>
+  </form>
   </section>
 
         </div>

@@ -109,12 +109,12 @@ class PublicationServiceTest {
     /** FR-049, SRS 4.3, 6.10: only administrators set prices or change premium content. */
     @Test
     void onlyAdministratorsSetPrices() {
-        ResourceRef lesson = fx.draftLesson("Circuits masterclass", AccessLevel.PREMIUM);
+        ResourceRef notes = fx.draftMaterial("Circuits notes", AccessLevel.PREMIUM);
 
-        assertThrows(AccessDeniedException.class, () -> publication.setPrice(fx.creator, lesson, Money.of(1500, "UGX")));
-        publication.setPrice(fx.admin, lesson, Money.of(1500, "UGX"));
+        assertThrows(AccessDeniedException.class, () -> publication.setPrice(fx.creator, notes, Money.of(1500, "UGX")));
+        publication.setPrice(fx.admin, notes, Money.of(1500, "UGX"));
 
-        assertEquals(Money.of(1500, "UGX"), fx.queries.find(lesson).orElseThrow().price().orElseThrow());
+        assertEquals(Money.of(1500, "UGX"), fx.queries.find(notes).orElseThrow().price().orElseThrow());
     }
 
     /** SRS 14.1: the dashboard's content approval queue. */

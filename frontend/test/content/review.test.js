@@ -227,3 +227,11 @@ test('FR-051: one item also gives the fields its edit form starts from, as the A
     origin: 'TEACHER_CREATED', attribution: 'UNEB', price: '15000',
   });
 });
+
+test('A-52: a premium lesson needs no price to be published; a lesson pass opens it', async () => {
+  const { review: use } = review({
+    managedOne: { resource: resource('LESSON', 'l', { accessLevel: 'PREMIUM', price: null }), origin: 'ORIGINAL', rightsConfirmed: true },
+  });
+
+  assert.equal((await use.item('lessons', 'l')).needsPrice, false);
+});

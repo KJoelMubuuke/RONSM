@@ -1,11 +1,14 @@
 package com.learningplatform.commerce.application;
 
+import com.learningplatform.commerce.api.LessonPassPlan;
+import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.api.PurchaseCompleted;
 import com.learningplatform.commerce.api.PurchaseId;
+import com.learningplatform.commerce.api.PurchaseItem;
+import com.learningplatform.commerce.application.port.LessonPassPrices;
 import com.learningplatform.commerce.application.port.PaymentCheck;
 import com.learningplatform.commerce.application.port.PaymentGateway;
 import com.learningplatform.commerce.application.port.PurchaseRepository;
-import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.domain.PaymentStatus;
 import com.learningplatform.commerce.domain.Purchase;
 import com.learningplatform.content.api.AccessLevel;
@@ -20,6 +23,7 @@ import com.learningplatform.sharedkernel.EventPublisher;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.NotFoundException;
 import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.Role;
 
 import java.time.Clock;
@@ -45,17 +49,19 @@ public final class PurchaseService {
     private final PurchaseRepository purchases;
     private final PaymentGateway gateway;
     private final ContentCatalog catalog;
+    private final LessonPassPrices passPrices;
     private final EntitlementQueries entitlementQueries;
     private final EntitlementGrants entitlementGrants;
     private final EventPublisher events;
     private final Clock clock;
 
     public PurchaseService(PurchaseRepository purchases, PaymentGateway gateway, ContentCatalog catalog,
-                           EntitlementQueries entitlementQueries, EntitlementGrants entitlementGrants,
+                           LessonPassPrices passPrices, EntitlementQueries entitlementQueries, EntitlementGrants entitlementGrants,
                            EventPublisher events, Clock clock) {
         this.purchases = Objects.requireNonNull(purchases);
         this.gateway = Objects.requireNonNull(gateway);
         this.catalog = Objects.requireNonNull(catalog);
+        this.passPrices = Objects.requireNonNull(passPrices);
         this.entitlementQueries = Objects.requireNonNull(entitlementQueries);
         this.entitlementGrants = Objects.requireNonNull(entitlementGrants);
         this.events = Objects.requireNonNull(events);
@@ -65,11 +71,25 @@ public final class PurchaseService {
     public PurchaseId initiatePurchase(Actor actor, ResourceRef resource, PaymentMethod method) {
         actor.requireAnyOf(Role.STUDENT);
         Money price = priceOf(resource);
-        settleEarlierAttempts(actor, resource);
+        settleEarlierAttempts(actor, PurchaseItem.of(resource));
         if (entitlementQueries.hasAccess(actor.userId(), resource)) {
             throw new ConflictException("You already have access to " + resource);
         }
         Purchase purchase = new Purchase(PurchaseId.generate(), actor.userId(), resource, price, method, clock.instant());
+        purchases.save(purchase);
+        return purchase.id();
+    }
+
+    /**
+     * A-52: a lesson pass at today's price. A student may buy one while another runs (it starts when that one ends),
+     * but not while a payment for the same pass is still being confirmed (A-25).
+     */
+    public PurchaseId initiateLessonPass(Actor actor, LessonPassPlan plan, PaymentMethod method) {
+        actor.requireAnyOf(Role.STUDENT);
+        PurchaseItem item = PurchaseItem.of(plan);
+        settleEarlierAttempts(actor, item);
+        Purchase purchase = new Purchase(PurchaseId.generate(), actor.userId(), item, passPrices.priceOf(plan), method,
+                clock.instant());
         purchases.save(purchase);
         return purchase.id();
     }
@@ -113,6 +133,11 @@ public final class PurchaseService {
         return PurchaseView.of(purchase);
     }
 
+    /** A-52: when the student's lesson passes stop opening premium lessons, if one runs now. */
+    public Optional<Instant> lessonPassEnds(Actor actor) {
+        return entitlementQueries.lessonPassEnds(actor.userId());
+    }
+
     /** FR-068: the student's own transaction history. */
     public List<PurchaseView> history(Actor actor) {
         return purchases.findByBuyer(actor.userId()).stream().sorted(NEWEST_FIRST).map(PurchaseView::of).toList();
@@ -126,6 +151,9 @@ public final class PurchaseService {
         if (summary.accessLevel() != AccessLevel.PREMIUM) {
             throw new IllegalStateException(resource + " is free and is not sold");
         }
+        if (resource.type() == ResourceType.LESSON) {
+            throw new IllegalStateException("Premium lessons are opened with a lesson pass, not sold one by one (A-52)");
+        }
         return summary.price().orElseThrow(() -> new IllegalStateException(resource + " has no price yet"));
     }
 
@@ -133,9 +161,9 @@ public final class PurchaseService {
      * SRS 12.2 steps 13-14: before a retry, find out what happened to earlier attempts so the student is not
      * charged twice. Unpaid attempts are cancelled; pending ones are checked with the provider (A-25).
      */
-    private void settleEarlierAttempts(Actor actor, ResourceRef resource) {
+    private void settleEarlierAttempts(Actor actor, PurchaseItem item) {
         for (Purchase earlier : purchases.findByBuyer(actor.userId())) {
-            if (!earlier.resource().equals(resource) || !earlier.isOpen()) {
+            if (!earlier.item().equals(item) || !earlier.isOpen()) {
                 continue;
             }
             if (earlier.status() == PaymentStatus.INITIATED) {
@@ -145,7 +173,7 @@ public final class PurchaseService {
             }
             verify(earlier);
             if (earlier.status() == PaymentStatus.PENDING) {
-                throw new ConflictException("An earlier payment for " + resource + " is still pending; check its status first");
+                throw new ConflictException("An earlier payment for " + item + " is still pending; check its status first");
             }
         }
     }
@@ -172,8 +200,12 @@ public final class PurchaseService {
         }
         purchases.save(purchase);
         if (purchase.status() == PaymentStatus.COMPLETED) {
-            entitlementGrants.grantForPurchase(purchase.buyer(), purchase.resource(), purchase.id().asReference());
-            events.publish(new PurchaseCompleted(purchase.id(), purchase.buyer(), purchase.resource(), purchase.price(), now));
+            String reference = purchase.id().asReference();
+            switch (purchase.item()) {
+                case PurchaseItem.ResourceItem bought -> entitlementGrants.grantForPurchase(purchase.buyer(), bought.resource(), reference);
+                case PurchaseItem.LessonPassItem pass -> entitlementGrants.grantLessonPass(purchase.buyer(), pass.plan().length(), reference);
+            }
+            events.publish(new PurchaseCompleted(purchase.id(), purchase.buyer(), purchase.item(), purchase.price(), now));
         }
     }
 

@@ -1,8 +1,10 @@
 package com.learningplatform.notifications.application;
 
 import com.learningplatform.accounts.api.PasswordChanged;
+import com.learningplatform.commerce.api.LessonPassPlan;
 import com.learningplatform.commerce.api.PurchaseCompleted;
 import com.learningplatform.commerce.api.PurchaseId;
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.content.api.ResourceArchived;
 import com.learningplatform.content.api.ResourcePublished;
 import com.learningplatform.notifications.domain.NotificationCategory;
@@ -22,7 +24,7 @@ class NotificationEventHandlersTest {
 
     @Test
     void aCompletedPurchaseIsConfirmedToTheBuyer() { // FR-067
-        fx.handlers.onPurchaseCompleted(new PurchaseCompleted(PurchaseId.generate(), fx.student.userId(), fx.guide,
+        fx.handlers.onPurchaseCompleted(new PurchaseCompleted(PurchaseId.generate(), fx.student.userId(), PurchaseItem.of(fx.guide),
                 Money.of(5000, "UGX"), fx.clock.instant()));
 
         NotificationView confirmation = fx.notifications.inbox(fx.student).getFirst();
@@ -31,6 +33,19 @@ class NotificationEventHandlersTest {
         assertTrue(confirmation.body().contains("UGX 5000"), confirmation.body());
         assertEquals(Optional.of(fx.guide), confirmation.about());
         assertEquals(List.of(), fx.inboxCategories(fx.otherStudent));
+    }
+
+    @Test
+    void aPaidLessonPassIsConfirmedToTheBuyer() { // FR-067, A-52
+        fx.handlers.onPurchaseCompleted(new PurchaseCompleted(PurchaseId.generate(), fx.student.userId(),
+                PurchaseItem.of(LessonPassPlan.WEEKLY), Money.of(8000, "UGX"), fx.clock.instant()));
+
+        NotificationView confirmation = fx.notifications.inbox(fx.student).getFirst();
+        assertEquals(NotificationCategory.PURCHASE_CONFIRMATION, confirmation.category());
+        assertTrue(confirmation.body().contains("weekly lesson pass"), confirmation.body());
+        assertTrue(confirmation.body().contains("UGX 8000"), confirmation.body());
+        assertTrue(confirmation.body().contains("7 days"), confirmation.body());
+        assertEquals(Optional.empty(), confirmation.about());
     }
 
     @Test

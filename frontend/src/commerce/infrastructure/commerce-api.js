@@ -32,6 +32,8 @@ export function createCommerceApi(http) {
     transaction: id => http.get(`/api/admin/transactions/${encode(id)}`),
     /** FR-072: records a refund made with the provider */
     refund: id => http.post(`/api/admin/transactions/${encode(id)}/refund`),
+    /** A-52: the lesson passes on sale, and when the student's own pass ends */
+    lessonPasses: () => http.get('/api/lesson-passes'),
     /** @param kind lessons, materials, question-papers or premium-guides */
     describe: (kind, id) => http.get(`/api/content/${kind}/${encode(id)}`),
     /** FR-049: every premium guide, in any status, for its price */

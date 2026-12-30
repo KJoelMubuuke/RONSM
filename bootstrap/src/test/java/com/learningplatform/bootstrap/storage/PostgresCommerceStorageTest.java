@@ -1,8 +1,11 @@
 package com.learningplatform.bootstrap.storage;
 
+import com.learningplatform.commerce.api.LessonPassPlan;
 import com.learningplatform.commerce.api.PurchaseId;
+import com.learningplatform.commerce.api.PurchaseItem;
 import com.learningplatform.commerce.api.PaymentMethod;
 import com.learningplatform.commerce.domain.Purchase;
+import com.learningplatform.commerce.infrastructure.JdbcLessonPassPrices;
 import com.learningplatform.commerce.infrastructure.JdbcPurchaseRepository;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.ResourceRef;
@@ -43,6 +46,27 @@ class PostgresCommerceStorageTest {
         purchases.save(purchase);
 
         assertThat(purchases.findById(purchase.id())).get().usingRecursiveComparison().isEqualTo(purchase);
+    }
+
+    @Test
+    void aLessonPassPurchaseComesBackWithItsPlan() { // A-52
+        Purchase pass = new Purchase(PurchaseId.generate(), student, PurchaseItem.of(LessonPassPlan.MONTHLY),
+                Money.of(25000, "UGX"), PaymentMethod.MOBILE_MONEY, NOW);
+
+        purchases.save(pass);
+
+        assertThat(purchases.findById(pass.id())).get().usingRecursiveComparison().isEqualTo(pass);
+    }
+
+    @Test
+    void aPassPriceAnAdministratorSetIsKeptAndTheOthersStayStandard() { // A-52
+        JdbcLessonPassPrices prices = new JdbcLessonPassPrices(TestDatabase.jdbc());
+
+        prices.change(LessonPassPlan.WEEKLY, Money.of(7000, "UGX"));
+        prices.change(LessonPassPlan.WEEKLY, Money.of(7500, "UGX"));
+
+        assertThat(prices.priceOf(LessonPassPlan.WEEKLY)).isEqualTo(Money.of(7500, "UGX"));
+        assertThat(prices.priceOf(LessonPassPlan.DAILY)).isEqualTo(Money.of(1500, "UGX"));
     }
 
     /** SRS 12.3: the payment state is kept at every step, including a refund (FR-072). */

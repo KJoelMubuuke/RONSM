@@ -57,7 +57,7 @@ class ContentQueryServiceTest {
         /** FR-012: title, subject, level, topic, duration and access status are displayed. */
         @Test
         void aLessonSummaryShowsWhatTheAppDisplays() {
-            ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass", Money.of(2000, "UGX"));
+            ResourceRef lesson = fx.publishedPremiumLesson("Circuits masterclass");
 
             ResourceSummary summary = queries.find(lesson).orElseThrow();
 
@@ -233,12 +233,11 @@ class ContentQueryServiceTest {
         @Test
         void freeAndPremiumAreDistinguished() {
             fx.publishedFreeLesson("Free one");
-            fx.publishedPremiumLesson("Paid one", Money.of(1000, "UGX"));
+            fx.publishedPremiumLesson("Paid one");
 
             List<ResourceSummary> premium = queries.search(ContentQuery.everything()).stream()
                     .filter(summary -> summary.accessLevel() == AccessLevel.PREMIUM).toList();
             assertEquals(List.of("Paid one"), titles(premium));
-            assertFalse(premium.getFirst().price().isEmpty());
         }
     }
 }

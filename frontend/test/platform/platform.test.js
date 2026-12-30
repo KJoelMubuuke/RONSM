@@ -66,3 +66,11 @@ test('A-42: the settings adapter reads and changes the platform settings', async
   await api.changeSettings({ premiumGuideReviewRequired: false });
   assert.deepEqual(calls, [['get', '/api/admin/settings'], ['put', '/api/admin/settings', { premiumGuideReviewRequired: false }]]);
 });
+
+test('A-52: the lesson pass adapter reads the passes and changes one\'s price', async () => {
+  const { http, calls } = recordingHttp();
+  const api = createPlatformApi(http);
+  await api.lessonPasses();
+  await api.changeLessonPassPrice('WEEKLY', { amount: 7000, currency: 'UGX' });
+  assert.deepEqual(calls, [['get', '/api/lesson-passes'], ['put', '/api/admin/lesson-passes/WEEKLY/price', { amount: 7000, currency: 'UGX' }]]);
+});

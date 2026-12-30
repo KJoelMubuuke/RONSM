@@ -24,6 +24,7 @@ import com.learningplatform.sharedkernel.AuditEntry;
 import com.learningplatform.sharedkernel.DomainEvent;
 import com.learningplatform.sharedkernel.Money;
 import com.learningplatform.sharedkernel.ResourceRef;
+import com.learningplatform.sharedkernel.ResourceType;
 import com.learningplatform.sharedkernel.Role;
 import com.learningplatform.sharedkernel.UserId;
 
@@ -49,6 +50,7 @@ final class ContentFixture {
     final List<DomainEvent> events = new ArrayList<>();
     final List<AuditEntry> audit = new ArrayList<>();
     private final Set<String> grants = new HashSet<>();
+    private final Set<UserId> passHolders = new HashSet<>();
 
     final EducationLevelId s4 = EducationLevelId.generate();
     final EducationLevelId s6 = EducationLevelId.generate();
@@ -87,6 +89,16 @@ final class ContentFixture {
         }
 
         @Override
+        public boolean canOpen(UserId user, ResourceRef resource) {
+            return hasAccess(user, resource) || resource.type() == ResourceType.LESSON && passHolders.contains(user);
+        }
+
+        @Override
+        public Optional<Instant> lessonPassEnds(UserId user) {
+            return Optional.empty();
+        }
+
+        @Override
         public List<ResourceRef> resourcesOf(UserId user) {
             return List.of();
         }
@@ -104,6 +116,11 @@ final class ContentFixture {
 
     void entitle(Actor actor, ResourceRef resource) {
         grants.add(actor.userId().value() + "|" + resource);
+    }
+
+    /** A-52: the student holds a running lesson pass. */
+    void givePass(Actor actor) {
+        passHolders.add(actor.userId());
     }
 
     // ---- building blocks ----
@@ -144,21 +161,21 @@ final class ContentFixture {
         return publish(draftLesson(title, AccessLevel.FREE));
     }
 
-    /** FR-017: a published lesson with a WebVTT transcript (A-37); a premium one is priced first. */
+    /** FR-017: a published lesson with a WebVTT transcript (A-37). */
     ResourceRef publishedLessonWithTranscript(String title, AccessLevel accessLevel) {
         LessonMedia media = new LessonMedia(new StorageReference("videos/" + UUID.randomUUID()), Duration.ofMinutes(15),
                 Optional.of(new StorageReference("transcripts/" + UUID.randomUUID() + ".vtt")));
-        ResourceRef ref = authoring.createLesson(creator, new NewLesson(physicsLessonDetails(title), accessLevel, media)).toRef();
-        if (accessLevel == AccessLevel.PREMIUM) {
-            publication.setPrice(admin, ref, Money.of(1000, "UGX"));
-        }
-        return publish(ref);
+        return publish(authoring.createLesson(creator, new NewLesson(physicsLessonDetails(title), accessLevel, media)).toRef());
     }
 
-    ResourceRef publishedPremiumLesson(String title, Money price) {
-        ResourceRef ref = draftLesson(title, AccessLevel.PREMIUM);
-        publication.setPrice(admin, ref, price);
-        return publish(ref);
+    /** A-52: a premium lesson has no price of its own; a lesson pass opens it. */
+    ResourceRef publishedPremiumLesson(String title) {
+        return publish(draftLesson(title, AccessLevel.PREMIUM));
+    }
+
+    ResourceRef draftMaterial(String title, AccessLevel accessLevel) {
+        return authoring.uploadAcademicMaterial(creator,
+                new NewAcademicMaterial(details(title, s4, physics, electricity), accessLevel, MaterialType.NOTES, pdf())).toRef();
     }
 
     ResourceRef publishedMaterial(String title, MaterialType type, AccessLevel accessLevel) {

@@ -12,7 +12,11 @@ const screens = {
   'audit-log': view => bindAuditLog(view, { auditLog: createAuditLog({ api }), document }),
   reports: view => bindReports(view, { reports: createReports({ api }), document }),
   overview: view => bindOverview(view, { overview: createOverview({ api }), document }),
-  settings: view => bindSettings(view, { settings: { load: api.settings, change: api.changeSettings }, document }),
+  settings: view => bindSettings(view, {
+    settings: { load: api.settings, change: api.changeSettings },
+    passes: { load: api.lessonPasses, change: api.changeLessonPassPrice },
+    document,
+  }),
 };
 
 for (const [name, bind] of Object.entries(screens)) {

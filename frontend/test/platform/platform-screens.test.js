@@ -62,3 +62,27 @@ test('A-42: administrators turn review of premium guides on or off; free papers 
   assert.deepEqual(changed, [{ premiumGuideReviewRequired: false }]);
   assert.match(view.querySelector('[data-settings=status]').text, /Saved/);
 });
+
+test('A-52: administrators set the lesson pass prices; only the prices changed are saved', async () => {
+  const changed = [];
+  const inputs = ['DAILY', 'WEEKLY', 'MONTHLY'].map(plan => el('input', { type: 'number', name: plan }));
+  const status = el('p', { 'data-passes': 'status' });
+  const form = el('form', { 'data-form': 'lesson-pass-prices' }, ...inputs, el('button', { type: 'submit' }), status);
+  const view = el('main', { 'data-view': 'settings' }, el('input', { type: 'checkbox', name: 'premiumGuideReviewRequired' }),
+    el('p', { 'data-settings': 'status' }), form);
+  const offer = (plan, amount) => ({ plan, price: { amount, currency: 'UGX' } });
+  const passes = {
+    load: async () => ({ offers: [offer('DAILY', 1500), offer('WEEKLY', 8000), offer('MONTHLY', 25000)], activeUntil: null }),
+    change: async (plan, price) => { changed.push([plan, price]); },
+  };
+  const settings = { load: async () => ({ premiumGuideReviewRequired: true }), change: async () => {} };
+
+  await bindSettings(view, { settings, passes, document: fakeDocument(view) });
+  assert.deepEqual(inputs.map(input => input.value), ['1500', '8000', '25000']);
+
+  inputs[1].value = '7000';
+  await form.fire('submit');
+
+  assert.deepEqual(changed, [['WEEKLY', { amount: 7000, currency: 'UGX' }]]);
+  assert.equal(status.text, 'Saved. New purchases pay the new prices.');
+});
