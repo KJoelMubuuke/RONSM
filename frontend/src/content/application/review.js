@@ -30,8 +30,8 @@ export function createReview({ api, catalogue }) {
       published: day(resource.publishedAt),
       featured: Boolean(resource.featured),
       source: resource.source ?? '',
-      // FR-049: a premium resource is published only with a price
-      needsPrice: resource.accessLevel === 'PREMIUM' && !resource.price,
+      // FR-049: a premium resource is published only with a price; A-52: except a lesson, which a lesson pass opens
+      needsPrice: resource.accessLevel === 'PREMIUM' && !resource.price && resource.type !== 'LESSON',
     };
   }
 
