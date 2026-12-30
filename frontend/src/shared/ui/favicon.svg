@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>RONSM</title>
+  <!-- An arrow rises from an open book as the stem of the R, with pages fanning out behind it: the RONSM logo,
+       drawn simply enough to read at 16 pixels. favicon.ico and apple-touch-icon.png are made from this file. -->
+  <rect width="64" height="64" rx="14" fill="#173B70"/>
+  <g transform="translate(1.5 1)">
+    <path d="M28 47 L10 32 L13 28 Z" fill="#26B5A8"/>
+    <path d="M28 47 L14 26 L18.5 24 Z" fill="#1FA2D6"/>
+    <path d="M28 47 L20 24 L24 23.5 Z" fill="#5BC8F0"/>
+    <path d="M33 23.5 H38.5 A6 6 0 0 1 38.5 35.5 H33" fill="none" stroke="#8CC63F" stroke-width="6.5"/>
+    <path d="M38 34.5 L47.5 48" stroke="#8CC63F" stroke-width="6.5"/>
+    <rect x="26.5" y="21" width="7" height="27" fill="#F7931E"/>
+    <path d="M21 22.5 L30 7 L39 22.5 Z" fill="#F7931E"/>
+    <path d="M6 46 Q19 40.5 32 46.5 Q45 40.5 58 46 V53.5 Q45 48 32 54 Q19 48 6 53.5 Z" fill="#FFF3DC"/>
+    <path d="M32 46.5 V54" stroke="#C9A36B" stroke-width="1.2"/>
+  </g>
+</svg>
