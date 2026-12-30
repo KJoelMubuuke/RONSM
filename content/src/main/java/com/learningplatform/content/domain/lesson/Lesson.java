@@ -73,4 +73,10 @@ public final class Lesson extends Resource {
         }
         return details;
     }
+
+    /** A-52: a lesson pass opens every premium lesson, so a lesson has no price of its own. */
+    @Override
+    protected boolean pricedOneByOne() {
+        return false;
+    }
 }
