@@ -2,4 +2,6 @@
 <resources>
     <!-- The web app's primary colour (frontend/src/shared/ui/tailwind-config.js). -->
     <color name="primary">#173B70</color>
+    <!-- Behind the logo while the site loads; the logo itself is on white. -->
+    <color name="splash_background">#FFFFFF</color>
 </resources>

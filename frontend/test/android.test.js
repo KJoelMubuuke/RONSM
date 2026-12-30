@@ -49,3 +49,19 @@ test('the app is built and signed on GitHub, and its key never enters the reposi
   assert.match(workflow, /upload-artifact/);
   assert.match(read('.gitignore'), /^\*\.jks$/m);
 });
+
+test('the app shows the RONSM logo while the site loads, instead of a blank screen', () => {
+  assert.match(manifest, /trusted\.SPLASH_IMAGE_DRAWABLE"\s+android:resource="@mipmap\/ic_launcher"/);
+  assert.match(manifest, /trusted\.SPLASH_SCREEN_BACKGROUND_COLOR"\s+android:resource="@color\/splash_background"/);
+  assert.match(read('android/app/src/main/res/values/colors.xml'), /name="splash_background">#FFFFFF</, 'the logo sits on white');
+  // The browser draws the logo from a file the app shares with it.
+  const authority = manifest.match(/trusted\.FILE_PROVIDER_AUTHORITY"\s+android:value="([^"]+)"/)[1];
+  assert.equal(authority, `${applicationId}.fileprovider`);
+  assert.match(manifest, new RegExp(`android:authorities="${authority}"`));
+  assert.match(read('android/app/src/main/res/xml/filepaths.xml'), /<files-path[^>]+path="twa_splash\/"/);
+});
+
+test('on a phone without a browser that can open it full screen, the app still opens full screen in its own view', () => {
+  assert.match(manifest, /trusted\.FALLBACK_STRATEGY"\s+android:value="webview"/);
+  assert.match(manifest, /android:name="com\.google\.androidbrowserhelper\.trusted\.WebViewFallbackActivity"/);
+});
