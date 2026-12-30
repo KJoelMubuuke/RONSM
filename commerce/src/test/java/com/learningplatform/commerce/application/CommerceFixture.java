@@ -8,6 +8,7 @@ import com.learningplatform.content.api.AccessLevel;
 import com.learningplatform.content.api.PublicationStatus;
 import com.learningplatform.entitlements.application.EntitlementService;
 import com.learningplatform.entitlements.infrastructure.InMemoryEntitlementRepository;
+import com.learningplatform.entitlements.infrastructure.InMemoryLessonPassRepository;
 import com.learningplatform.sharedkernel.Actor;
 import com.learningplatform.sharedkernel.AuditEntry;
 import com.learningplatform.sharedkernel.DomainEvent;
@@ -35,7 +36,7 @@ final class CommerceFixture {
 
     final StubCatalog catalog = new StubCatalog();
     final FakePaymentGateway gateway = new FakePaymentGateway();
-    final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), clock);
+    final EntitlementService entitlements = new EntitlementService(new InMemoryEntitlementRepository(), new InMemoryLessonPassRepository(), clock);
     final InMemoryPurchaseRepository purchaseRepository = new InMemoryPurchaseRepository();
 
     final PurchaseService purchases = new PurchaseService(purchaseRepository, gateway, catalog, entitlements,

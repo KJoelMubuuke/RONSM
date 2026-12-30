@@ -106,7 +106,7 @@ public record Platform(
         // Stable modules first: they depend on nothing but the shared kernel.
         CurriculumService curriculum = new CurriculumService(storage.educationLevels(), storage.subjects(),
                 storage.topics(), audit, clock);
-        EntitlementService entitlements = new EntitlementService(storage.entitlements(), clock);
+        EntitlementService entitlements = new EntitlementService(storage.entitlements(), storage.lessonPasses(), clock);
 
         AuthenticationService authentication = new AuthenticationService(storage.accounts(), storage.sessions(),
                 storage.resetTokens(), passwordHasher, new SecureRandomTokenGenerator(), messages,
