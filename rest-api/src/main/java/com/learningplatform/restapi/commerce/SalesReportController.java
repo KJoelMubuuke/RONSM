@@ -1,11 +1,15 @@
 package com.learningplatform.restapi.commerce;
 
+import com.learningplatform.commerce.api.LessonPassPlan;
+import com.learningplatform.commerce.api.PurchaseItem;
+import com.learningplatform.commerce.application.SalesLine;
 import com.learningplatform.commerce.application.SalesReport;
 import com.learningplatform.commerce.application.TransactionAdminService;
 import com.learningplatform.content.application.ContentQueryService;
 import com.learningplatform.content.api.ResourceSummary;
 import com.learningplatform.restapi.content.ResourcePaths;
 import com.learningplatform.sharedkernel.Actor;
+import com.learningplatform.sharedkernel.ResourceRef;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -43,12 +47,21 @@ class SalesReportController {
         SalesReport report = transactions.salesReport(actor, first.atStartOfDay(ZoneOffset.UTC).toInstant(),
                 last.plusDays(1).atStartOfDay(ZoneOffset.UTC).toInstant());
         List<Line> lines = report.lines().stream()
-                .map(line -> new Line(ResourcePaths.path(line.resource()),
-                        catalog.find(line.resource()).map(ResourceSummary::title).orElse(null),
-                        line.purchases(), PurchaseJson.Price.from(line.revenue())))
+                .map(this::line)
                 .toList();
         return new Report(first.toString(), last.toString(), lines,
                 report.totals().values().stream().map(PurchaseJson.Price::from).toList());
+    }
+
+    /** A pass sold is reported as {@code lesson-passes/WEEKLY} (A-52). */
+    private Line line(SalesLine line) {
+        PurchaseJson.Price revenue = PurchaseJson.Price.from(line.revenue());
+        return switch (line.item()) {
+            case PurchaseItem.ResourceItem(ResourceRef resource) -> new Line(ResourcePaths.path(resource),
+                    catalog.find(resource).map(ResourceSummary::title).orElse(null), line.purchases(), revenue);
+            case PurchaseItem.LessonPassItem(LessonPassPlan plan) -> new Line(LessonPasses.KIND + "/" + plan.name(),
+                    LessonPasses.title(plan), line.purchases(), revenue);
+        };
     }
 
     private static LocalDate day(String text, String name) {

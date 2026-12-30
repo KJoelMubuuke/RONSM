@@ -63,6 +63,10 @@ abstract class ContentApiTest extends ApiTest {
                 "videoKey", "videos/" + UUID.randomUUID(), "durationSeconds", 2520);
     }
 
+    Map<String, Object> material(String title, String accessLevel) {
+        return Map.of("details", details(title), "accessLevel", accessLevel, "materialType", "NOTES", "file", file("PDF"));
+    }
+
     Map<String, Object> paper(String title) {
         return Map.of("details", details(title), "examinationType", "PAST_PAPER", "year", 2023, "file", file("PDF"));
     }
