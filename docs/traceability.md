@@ -39,7 +39,7 @@ These tests start the real server:
 | FR-009 | `PUT /api/admin/users/{userId}/role`; 403 for a role that is not allowed | `UserAdminApiTest` |
 | FR-027, SRS 5.1 to 5.3 | `GET`, `POST` and `PUT` under `/api/curriculum` (levels, subjects, topics) | `CurriculumApiTest` |
 | FR-010, FR-011, FR-021, FR-031 to FR-033, FR-040, FR-053 to FR-056 | `GET /api/content` with filters | `ContentCatalogueApiTest.papersAreFilteredByLevelSubjectYearAndType`, `ContentPublicationApiTest.aLessonGoesFromDraftToPublishedAndStudentsFindIt` |
-| FR-012, FR-036, FR-042, FR-064 | `GET /api/content/{kind}/{id}` | `aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase`, `unpublishedWorkIsInvisibleToStudents` |
+| FR-012, FR-036, FR-042, FR-064 | `GET /api/content/{kind}/{id}` | `aPremiumMaterialShowsItsPriceButOpensOnlyAfterAPurchase`, `unpublishedWorkIsInvisibleToStudents` |
 | FR-013, FR-024, FR-034 | `POST /api/content/{kind}/{id}/open` | `ContentAccessApiTest.aStudentOpensAFreeLessonByItsVideo` |
 | FR-018, FR-027, FR-037, FR-051 | `POST /api/content/{lessons,materials,question-papers,premium-guides}`, `PUT …/details`, `GET /api/content/mine` | `ContentAuthoringApiTest` |
 | FR-019, FR-038, SRS 6.10, 16.1 | `POST /api/content/{kind}/{id}/{submit,approve,request-changes,confirm-rights,publish,archive}`, `GET /api/content/review-queue` | `ContentPublicationApiTest` |
@@ -47,7 +47,7 @@ These tests start the real server:
 | FR-025, FR-035 | `POST /api/content/{kind}/{id}/download` | `freeQuestionPapersDownloadButLessonsDoNot` |
 | FR-039 | `GET /api/content/question-papers/{id}/guides` | `theGuidesForAPaperAreListedWithThePaper` |
 | FR-043 | `GET /api/content/premium-guides/{id}/preview` | `aGuidesFreePreviewNeedsNoPurchase`, `aGuideWithoutAPreviewHasNone` |
-| FR-048 | the premium check behind `…/open` and `…/download` (403 without a purchase) | `aPremiumLessonShowsItsPriceButOpensOnlyAfterAPurchase` |
+| FR-048 | the premium check behind `…/open` and `…/download` (403 without a purchase, or for a premium lesson without a running lesson pass, A-52) | `aPremiumMaterialShowsItsPriceButOpensOnlyAfterAPurchase`, `LessonPassApiTest.aPaidPassOpensEveryPremiumLesson` |
 | FR-057 | `GET /api/content/featured`, `GET /api/content/recent`, `PUT …/featured` | `featuredAndRecentlyAddedWorkIsListed` |
 | FR-044, FR-064 | `POST /api/purchases` | `PaymentApiTest.aPurchaseStartsAtThePriceShown`, `onlyStudentsBuyAndFreeResourcesAreNotSold` |
 | FR-045, FR-066, FR-067, SRS 12.1 | `POST /api/purchases/{id}/payment`, `…/check` | `aVerifiedPaymentGivesTheGuide` |

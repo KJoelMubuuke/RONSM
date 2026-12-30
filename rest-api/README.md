@@ -61,7 +61,7 @@ Every content route needs a signed-in user (assumption A-35). A resource lives a
 | `GET /api/content/featured` | signed in | | 200 | FR-057 |
 | `GET /api/content/{kind}/{id}` | signed in | | 200 resource, price included; 404 for unpublished work unless it is yours | FR-012, FR-036, FR-042 |
 | `GET /api/content/question-papers/{id}/guides` | signed in | | 200, the published guides for the paper | FR-039 |
-| `POST /api/content/{kind}/{id}/open` | signed in | | 200 delivery; 403 for premium without a purchase | FR-013, FR-024, FR-034, FR-048 |
+| `POST /api/content/{kind}/{id}/open` | signed in | | 200 delivery; 403 for premium without a purchase, or for a premium lesson without a running lesson pass | FR-013, FR-024, FR-034, FR-048, A-52 |
 | `POST /api/content/{kind}/{id}/download` | signed in | | 200 delivery; 403 for lessons (streamed only) | FR-025, FR-035, SRS 13 |
 | `GET /api/content/lessons/{id}/transcript` | signed in | | 200 `{storageKey, url}`; 404 when the lesson has none; 403 premium not bought | FR-017, A-37 |
 | `GET /api/content/premium-guides/{id}/preview` | signed in | | 200 `{storageKey}`; 404 when there is none | FR-043 |
@@ -77,8 +77,8 @@ Every content route needs a signed-in user (assumption A-35). A resource lives a
 | `POST /api/content/{kind}/{id}/confirm-rights` | administrator | | 204 | FR-038, SRS 16.1 |
 | `POST /api/content/{kind}/{id}/publish` | administrator | | 204 | SRS 6.10 |
 | `POST /api/content/{kind}/{id}/archive` | administrator | | 204 | SRS 6.10, A-18 |
-| `PUT /api/content/{kind}/{id}/price` | administrator | `{amount, currency}` | 204 | FR-049 |
-| `PUT /api/content/{kind}/{id}/access` | administrator | `{accessLevel, price?}` (price needed for `PREMIUM`) | 204 | FR-020, FR-028, FR-049 |
+| `PUT /api/content/{kind}/{id}/price` | administrator | `{amount, currency}` | 204; 409 for a lesson, which a lesson pass opens; a new guide costs UGX 2,000 until changed | FR-049, A-52, A-53 |
+| `PUT /api/content/{kind}/{id}/access` | administrator | `{accessLevel, price?}` (price needed for `PREMIUM`, except for a lesson, which has none) | 204 | FR-020, FR-028, FR-049, A-52 |
 | `PUT /api/content/{kind}/{id}/featured` | administrator | `{featured}` | 204 | FR-057 |
 | `GET /api/content/review-queue` | administrator | | 200, oldest first | SRS 14.1 |
 
@@ -110,7 +110,9 @@ granted only by that answer (FR-045, SRS 7.3). Until a provider is chosen, the t
 | Request | Who | Body | Answer | SRS |
 |---|---|---|---|---|
 | `GET /api/payments/options` | anyone | | 200 `{methods, testMode, provider}`; `provider` is `none`, `test` or the real provider's name, such as `jjuma` or `flutterwave`; `methods` is empty until `PLATFORM_PAYMENTS_MODE` is set, and lists `CARD` when the provider takes cards | FR-065, A-38, A-43, A-44 |
-| `POST /api/purchases` | student | `{kind, id, method}` | 201 purchase, `INITIATED`; 400 for a way to pay that is not offered; 409 for a free resource, one already bought, or a payment for it still pending | FR-044, FR-064, A-24, A-25 |
+| `POST /api/purchases` | student | `{kind, id, method}`; a lesson pass is the kind `lesson-passes` with the id `DAILY`, `WEEKLY` or `MONTHLY` | 201 purchase, `INITIATED`; a pass's `type` is `LESSON_PASS`; 400 for a way to pay that is not offered; 404 for a pass that does not exist; 409 for a free resource, a premium lesson (it opens with a pass), one already bought, or a payment for it still pending | FR-044, FR-064, A-24, A-25, A-52 |
+| `GET /api/lesson-passes` | signed in | | 200 `{offers: [{plan, title, days, price}], activeUntil}`, shortest first; `activeUntil` is when your passes end, or `null` | A-52 |
+| `PUT /api/admin/lesson-passes/{plan}/price` | administrator | `{amount, currency}` | 204; audited; 400 for a price of zero or less, 404 for a pass that does not exist | A-52 |
 | `POST /api/purchases/{id}/payment` | its buyer | `{transactionReference}` | 200 purchase, checked with the provider: `PENDING`, `COMPLETED` or `FAILED` | FR-045, FR-050, FR-066 |
 | `POST /api/purchases/{id}/check` | its buyer, administrator | | 200 purchase, a pending payment checked again | SRS 12.2, FR-072 |
 | `POST /api/purchases/{id}/cancel` | its buyer | | 204, before paying | SRS 12.3 |
@@ -166,7 +168,7 @@ The administrator's audit log and sales reports (SRS 4.3, 14.1, 16; A-41).
 | `GET /api/admin/audit-log` | administrator | | 200 `[{actor, action, target, occurredAt}]`, newest first | 14.1, 16 |
 | `GET /api/admin/settings` | administrator | | 200 `{premiumGuideReviewRequired, questionPapersFree}` | 14.1, A-42 |
 | `PUT /api/admin/settings` | administrator | `{premiumGuideReviewRequired}` | 204; audited | 14.1, A-42 |
-| `GET /api/admin/sales-report?from=2026-11-15&to=2026-12-14` | administrator | | 200 `{from, to, lines: [{resource, title, purchases, revenue}], totals}`, best-selling first; 400 for a bad period | 4.3, 14.1 |
+| `GET /api/admin/sales-report?from=2026-11-15&to=2026-12-14` | administrator | | 200 `{from, to, lines: [{resource, title, purchases, revenue}], totals}`, best-selling first; a pass's `resource` is `lesson-passes/WEEKLY`; 400 for a bad period | 4.3, 14.1 |
 
 ### Learning
 

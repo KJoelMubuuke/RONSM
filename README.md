@@ -102,6 +102,7 @@ The web app has the same rules, checked by its own architecture test.
 - Browse lessons, materials, question papers and premium guides by class, subject and topic
 - Watch recorded lessons with resume and transcripts, and follow their learning progress
 - Download free question papers; preview and buy premium guides with Mobile Money or a card
+- Buy a daily, weekly or monthly lesson pass that opens every premium lesson in every class
 - Keep copies for offline use, save items for later, and see a personal dashboard
 - Ask for help, report errors in guides, and receive notifications
 
@@ -120,7 +121,7 @@ The web app has the same rules, checked by its own architecture test.
 
 - Review, approve, publish, feature, price and archive content
 - Manage users and roles, transactions and refunds, and support requests
-- Read the audit log and sales reports, and change platform settings
+- Read the audit log and sales reports, and change platform settings and lesson pass prices
 
 </details>
 
