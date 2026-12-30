@@ -46,16 +46,17 @@ class RestoringResourcesTest {
         return new ResourceState(price, PublicationStatus.PUBLISHED, true, true, LATER, Optional.of(LATER));
     }
 
+    /** A-52: a premium lesson is opened with a lesson pass, so it comes back without a price. */
     @Test
     void aPublishedPremiumLessonComesBackPublished() {
         LessonId id = LessonId.generate();
 
         Lesson lesson = Lesson.restore(id, details("Ohm's law"), AccessLevel.PREMIUM, video(Duration.ofMinutes(12)), CREATOR, NOW,
-                published(Optional.of(UGX_1000)));
+                published(Optional.empty()));
 
         assertEquals(id, lesson.id());
         assertEquals(AccessLevel.PREMIUM, lesson.accessLevel());
-        assertEquals(Optional.of(UGX_1000), lesson.price());
+        assertEquals(Optional.empty(), lesson.price());
         assertEquals(PublicationStatus.PUBLISHED, lesson.status());
         assertTrue(lesson.distributionRightsConfirmed());
         assertTrue(lesson.featured());
@@ -112,8 +113,10 @@ class RestoringResourcesTest {
         // SRS 16.1, FR-038: nothing is published without confirmed rights.
         assertThrows(IllegalArgumentException.class, () -> restoreLesson(AccessLevel.FREE,
                 new ResourceState(Optional.empty(), PublicationStatus.ARCHIVED, false, false, NOW, Optional.of(NOW))));
-        // FR-042: a published premium resource has a price.
-        assertThrows(IllegalArgumentException.class, () -> restoreLesson(AccessLevel.PREMIUM, published(Optional.empty())));
+        // FR-042: a published premium resource sold on its own has a price; A-52: a lesson never has one.
+        assertThrows(IllegalArgumentException.class, () -> AcademicMaterial.restore(AcademicMaterialId.generate(),
+                details("Notes"), AccessLevel.PREMIUM, MaterialType.NOTES, pdf(), CREATOR, NOW, published(Optional.empty())));
+        assertThrows(IllegalArgumentException.class, () -> restoreLesson(AccessLevel.PREMIUM, published(Optional.of(UGX_1000))));
     }
 
     private static Lesson restoreLesson(AccessLevel accessLevel, ResourceState state) {
