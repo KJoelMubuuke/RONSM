@@ -419,3 +419,48 @@ test('A-43: Payment Processing asks the provider again by itself while the stude
   assert.deepEqual(calls.filter(([name]) => name === 'check').length, 2);
   assert.deepEqual(visited, [`${SUCCESSFUL}?purchase=p-1`]);
 });
+
+test('A-52: a lesson pass\'s page offers the other passes too, the chosen one marked', async () => {
+  const plans = [
+    { id: 'DAILY', label: 'Daily lesson pass • UGX 1,500', current: false },
+    { id: 'WEEKLY', label: 'Weekly lesson pass • UGX 8,000', current: true },
+  ];
+  const { api: checkout } = fakeCheckout({ item: item({ kind: 'lesson-passes', id: 'WEEKLY', title: 'Weekly lesson pass', plans, runningUntil: '21 Dec 2026' }) });
+  const { view, ready } = confirmationScreen(checkout, { kind: 'lesson-passes', id: 'WEEKLY' });
+  const list = el('div', { 'data-list': 'plans' });
+  view.append(el('div', { 'data-part': 'plans', hidden: '' }, list), el('p', { 'data-checkout': 'running' }));
+  await ready;
+
+  const links = list.querySelectorAll('a');
+  assert.equal(view.querySelector('[data-part=plans]').hidden, false);
+  assert.deepEqual(links.map(link => link.text), ['Daily lesson pass • UGX 1,500', 'Weekly lesson pass • UGX 8,000']);
+  assert.equal(links[0].getAttribute('href'), `${CONFIRMATION}?kind=lesson-passes&id=DAILY`);
+  assert.equal(links[1].getAttribute('aria-current'), 'page');
+  assert.equal(view.querySelector('[data-checkout=running]').text,
+    'Your lesson pass runs until 21 Dec 2026. This one starts when it ends, so no day is lost.');
+});
+
+test('A-52: a premium lesson is not sold on its own; its page says a lesson pass opens it', async () => {
+  const { api: checkout } = fakeCheckout({ item: item({ kind: 'lessons', id: 'l-1', title: 'Vectors' }) });
+  const { view, ready } = confirmationScreen(checkout, { kind: 'lessons', id: 'l-1' });
+  await ready;
+
+  assert.match(view.text, /“Vectors” opens with a lesson pass/);
+  assert.equal(view.querySelector('a').getAttribute('href'), `${CONFIRMATION}?kind=lesson-passes&id=DAILY`);
+});
+
+test('A-52: a paid lesson pass leads to the lessons; cancelling one leads back to them too', async () => {
+  const { api: checkout } = fakeCheckout({ receipt: receipt({ status: 'COMPLETED', kind: 'lesson-passes', resourceId: 'WEEKLY', noun: 'Lesson Pass', title: 'Weekly lesson pass' }) });
+  const { ready, shown } = successfulScreen(checkout);
+  await ready;
+
+  assert.equal(shown('noun').text, 'Lesson Pass:');
+  assert.equal(shown('open').text, 'Browse Lessons');
+  assert.equal(shown('open').getAttribute('href'), '/content/pages/lessons-catalogue/LessonsCatalogue.html');
+
+  const back = el('a', { 'data-cancelled': 'back' });
+  const view = el('section', { 'data-view': 'cancelled' }, back);
+  bindPaymentCancelled(view, { kind: 'lesson-passes', id: 'WEEKLY', document: fakeDocument(view) });
+  assert.equal(back.text, 'Browse Lessons');
+  assert.equal(back.getAttribute('href'), '/content/pages/lessons-catalogue/LessonsCatalogue.html');
+});

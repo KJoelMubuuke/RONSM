@@ -157,16 +157,16 @@ test('the favourite button saves the lesson and takes it off again (FR-016)', as
   assert.equal(button.text, 'Save to favourites');
 });
 
-test('a premium lesson not bought shows its price and leads to buying it, not a video (FR-048, FR-044)', async () => {
-  const screen = playerScreen(fakePlayer(loaded({ locked: true, url: null, lesson: described({ access: 'PREMIUM', price: 'UGX 5,000' }) })));
+test('a premium lesson without a running pass leads to a lesson pass, not a video (FR-048, A-52)', async () => {
+  const screen = playerScreen(fakePlayer(loaded({ locked: true, url: null, lesson: described({ access: 'PREMIUM', price: null }) })));
 
   await screen.bind();
 
   assert.equal(screen.find('[data-part=video]').hidden, true);
   assert.equal(screen.find('[data-part=locked]').hidden, false);
-  assert.match(screen.text('locked'), /premium lesson \(UGX 5,000\)/);
+  assert.match(screen.text('locked'), /is a premium lesson\. A lesson pass opens it and every other premium lesson, in every class, for a day, a week or a month\./);
   assert.equal(screen.find('[data-player=buy]').getAttribute('href'),
-    '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html?kind=lessons&id=les-1');
+    '/commerce/pages/purchase-confirmation/PurchaseConfirmation.html?kind=lesson-passes&id=DAILY');
   assert.equal(screen.video.getAttribute('src'), null);
   assert.equal(screen.find('[data-action=favourite]').hidden, true);
 });
