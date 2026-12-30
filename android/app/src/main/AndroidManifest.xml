@@ -33,7 +33,7 @@
             <!-- The RONSM logo on white while the site loads; the browser draws it from a file shared with it. -->
             <meta-data
                 android:name="android.support.customtabs.trusted.SPLASH_IMAGE_DRAWABLE"
-                android:resource="@mipmap/ic_launcher" />
+                android:resource="@drawable/splash" />
             <meta-data
                 android:name="android.support.customtabs.trusted.SPLASH_SCREEN_BACKGROUND_COLOR"
                 android:resource="@color/splash_background" />
