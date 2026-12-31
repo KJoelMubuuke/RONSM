@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The site's icon (frontend/src/shared/ui/favicon.svg) without its navy tile: an arrow rising from an open book as
+     the stem of the R. Its shapes are copied as they are there and scaled into the middle 66 of the 108 units, the part
+     every phone's shape keeps. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.85"
+        android:scaleY="0.85"
+        android:translateX="26.8"
+        android:translateY="28.075">
+        <path android:fillColor="#26B5A8" android:pathData="M28,47 L10,32 L13,28 Z" />
+        <path android:fillColor="#1FA2D6" android:pathData="M28,47 L14,26 L18.5,24 Z" />
+        <path android:fillColor="#5BC8F0" android:pathData="M28,47 L20,24 L24,23.5 Z" />
+        <path
+            android:pathData="M33,23.5 H38.5 A6,6 0 0,1 38.5,35.5 H33"
+            android:strokeColor="#8CC63F"
+            android:strokeWidth="6.5" />
+        <path
+            android:pathData="M38,34.5 L47.5,48"
+            android:strokeColor="#8CC63F"
+            android:strokeWidth="6.5" />
+        <path android:fillColor="#F7931E" android:pathData="M26.5,21 H33.5 V48 H26.5 Z" />
+        <path android:fillColor="#F7931E" android:pathData="M21,22.5 L30,7 L39,22.5 Z" />
+        <path
+            android:fillColor="#FFF3DC"
+            android:pathData="M6,46 Q19,40.5 32,46.5 Q45,40.5 58,46 V53.5 Q45,48 32,54 Q19,48 6,53.5 Z" />
+        <path
+            android:pathData="M32,46.5 V54"
+            android:strokeColor="#C9A36B"
+            android:strokeWidth="1.2" />
+    </group>
+</vector>

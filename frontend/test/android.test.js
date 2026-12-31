@@ -2,7 +2,7 @@
 // shows it without a browser bar only when the app and the site name each other, so these must stay in step.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -51,7 +51,8 @@ test('the app is built and signed on GitHub, and its key never enters the reposi
 });
 
 test('the app shows the RONSM logo while the site loads, instead of a blank screen', () => {
-  assert.match(manifest, /trusted\.SPLASH_IMAGE_DRAWABLE"\s+android:resource="@mipmap\/ic_launcher"/);
+  assert.match(manifest, /trusted\.SPLASH_IMAGE_DRAWABLE"\s+android:resource="@drawable\/splash"/);
+  assert.ok(existsSync(join(ROOT, 'android/app/src/main/res/drawable-xxhdpi/splash.png')), 'the full logo, words and all');
   assert.match(manifest, /trusted\.SPLASH_SCREEN_BACKGROUND_COLOR"\s+android:resource="@color\/splash_background"/);
   assert.match(read('android/app/src/main/res/values/colors.xml'), /name="splash_background">#FFFFFF</, 'the logo sits on white');
   // The browser draws the logo from a file the app shares with it.
@@ -64,4 +65,22 @@ test('the app shows the RONSM logo while the site loads, instead of a blank scre
 test('on a phone without a browser that can open it full screen, the app still opens full screen in its own view', () => {
   assert.match(manifest, /trusted\.FALLBACK_STRATEGY"\s+android:value="webview"/);
   assert.match(manifest, /android:name="com\.google\.androidbrowserhelper\.trusted\.WebViewFallbackActivity"/);
+});
+
+test("the app's home-screen icon is the site's icon, shaped by the phone, on the brand navy", () => {
+  const RES = 'android/app/src/main/res';
+  assert.match(manifest, /android:icon="@mipmap\/ic_launcher"/);
+  const adaptive = read(`${RES}/mipmap-anydpi-v26/ic_launcher.xml`);
+  assert.match(adaptive, /<background android:drawable="@color\/primary"\s*\/>/);
+  assert.match(adaptive, /<foreground android:drawable="@drawable\/ic_launcher_foreground"\s*\/>/);
+  // The same drawing as the browser tab's icon: every colour of favicon.svg but its navy tile.
+  const drawing = read('frontend/src/shared/ui/favicon.svg');
+  const foreground = read(`${RES}/drawable/ic_launcher_foreground.xml`);
+  assert.match(foreground, /android:viewportWidth="108"/);
+  const colours = new Set(drawing.match(/#[0-9A-F]{6}/g).filter(colour => colour !== '#173B70'));
+  assert.ok(colours.size >= 6);
+  for (const colour of colours) assert.match(foreground, new RegExp(colour), colour);
+  // Phones older than Android 8 use a picture of it.
+  const legacy = readFileSync(join(ROOT, `${RES}/mipmap-xxxhdpi/ic_launcher.png`));
+  assert.deepEqual([legacy.readUInt32BE(16), legacy.readUInt32BE(20)], [192, 192]);
 });
