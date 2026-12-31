@@ -41,3 +41,22 @@ function hideMessage(form) {
   const message = form.querySelector('[role=alert]');
   if (message) message.hidden = true;
 }
+
+/**
+ * A button beside a password field that shows what was typed, and hides it again: data-action=reveal-password, with
+ * aria-controls naming the field. Its Material icon and spoken label say what the next press does.
+ */
+export function bindPasswordReveal(root) {
+  for (const button of root.querySelectorAll('[data-action=reveal-password]')) {
+    const field = root.querySelector(`input[id=${button.getAttribute('aria-controls')}]`);
+    if (!field) continue;
+    const icon = button.querySelector('span');
+    button.addEventListener('click', () => {
+      const shown = field.type === 'password';
+      field.setAttribute('type', shown ? 'text' : 'password');
+      button.setAttribute('aria-pressed', String(shown));
+      button.setAttribute('aria-label', shown ? 'Hide password' : 'Show password');
+      if (icon) icon.textContent = shown ? 'visibility_off' : 'visibility';
+    });
+  }
+}

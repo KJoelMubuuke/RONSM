@@ -50,3 +50,16 @@ test('the logo file has no empty border, which would make the logo look smaller 
   const [width, height] = [png.readUInt32BE(16), png.readUInt32BE(20)];
   assert.ok(height <= 170 && width <= 215, `${width}x${height}`);
 });
+
+test("the sign-in screen is in RONSM's colours: a navy panel about RONSM beside the form, the logo above it on phones", () => {
+  const html = page('StudentLogin.html');
+  const panel = html.match(/<aside[^>]*>/)?.[0] ?? '';
+  assert.match(panel, /\bhidden lg:flex\b/, 'the panel shows on wide screens only');
+  assert.match(panel, /\bbg-primary\b/);
+  assert.match(panel, /\btext-on-primary\b/);
+  assert.match(logoOf(html), /\blg:hidden\b/, 'phones show the logo above the form instead');
+  assert.match(html, /<button[^>]*data-action="reveal-password"[^>]*aria-controls="login-pw"/);
+  // only the platform's own colours (shared/ui/tailwind-config.js), never one typed into the page
+  assert.doesNotMatch(html.replace(/<link[^>]*>/g, ''), /#[0-9a-f]{3,8}\b|\[#|rgb\(/i);
+  assert.doesNotMatch(html, /\b(bg|text|border|from|to|via)-(white|black|gray|slate|green|emerald|blue|red|yellow)-?\d*\b/);
+});

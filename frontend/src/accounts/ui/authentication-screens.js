@@ -1,9 +1,10 @@
 // Screens: sign in (student and staff), registration, forgotten password.
-import { onSubmit } from '../../shared/ui/forms.js';
+import { bindPasswordReveal, onSubmit } from '../../shared/ui/forms.js';
 import { SCREENS, homeFor, signInFor } from '../../shared/ui/screens.js';
 
 /** FR-002 */
 export function bindSignIn(form, { authentication, navigate, document }) {
+  bindPasswordReveal(form);
   onSubmit(form, async ({ contact, password }) => {
     const { role } = await authentication.signIn(contact, password);
     navigate(homeFor(role));

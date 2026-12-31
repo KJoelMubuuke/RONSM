@@ -60,7 +60,7 @@ class WebAppHostingTest extends ApiTest {
 
         assertEquals(200, screen.statusCode());
         assertTrue(screen.headers().firstValue("Content-Type").orElse("").startsWith("text/html"));
-        assertTrue(screen.body().contains("Sign in to RONSM"));
+        assertTrue(screen.body().contains("<title>Student Login — RONSM"), "the sign-in screen itself, found by its title");
         assertEquals(200, script.statusCode());
         assertTrue(script.headers().firstValue("Content-Type").orElse("").contains("javascript"), "browsers refuse modules of another type");
     }

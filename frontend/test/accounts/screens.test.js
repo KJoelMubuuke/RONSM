@@ -37,6 +37,27 @@ test('FR-002: a refused sign-in stays on the screen and says why', async () => {
   assert.equal(page.querySelector('[role=alert]').textContent, 'Wrong contact or password.');
 });
 
+test('the password can be shown while it is typed, and hidden again', async () => {
+  const password = el('input', { name: 'password', type: 'password', id: 'login-pw' });
+  const icon = el('span', {});
+  icon.textContent = 'visibility';
+  const reveal = el('button', { type: 'button', 'data-action': 'reveal-password', 'aria-controls': 'login-pw', 'aria-pressed': 'false', 'aria-label': 'Show password' }, icon);
+  const page = form(input('contact'), password, reveal);
+  bindSignIn(page, { authentication: {}, navigate: () => {}, document: fakeDocument(page) });
+
+  await reveal.fire('click');
+  assert.equal(password.type, 'text');
+  assert.equal(reveal.getAttribute('aria-pressed'), 'true');
+  assert.equal(reveal.getAttribute('aria-label'), 'Hide password');
+  assert.equal(icon.textContent, 'visibility_off');
+
+  await reveal.fire('click');
+  assert.equal(password.type, 'password');
+  assert.equal(reveal.getAttribute('aria-pressed'), 'false');
+  assert.equal(reveal.getAttribute('aria-label'), 'Show password');
+  assert.equal(icon.textContent, 'visibility');
+});
+
 test('FR-001: registering continues to the profile setup', async () => {
   const page = form(input('displayName', 'Sarah'), input('contact', 'sarah@student.ug'), input('password', 'a-long-secret'));
   const calls = [];
